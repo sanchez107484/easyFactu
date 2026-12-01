@@ -7,6 +7,7 @@ import {
   ReportTimeGrouping,
 } from '@easyfactura/shared-types';
 import { PAYMENT_METHOD_LABELS } from '@easyfactura/shared-constants';
+import { buildRevenueInvoiceFilter } from '../../invoices/invoice-revenue-filter';
 import { ReportPeriod, PERIOD_KEY_SQL_FORMAT } from '../report-period.helpers';
 import { sqlInList, toAmount, toCount } from '../report-sql.helpers';
 import { DimensionSql, GroupedSource, NULL_TEXT_SQL } from './grouped-source';
@@ -68,6 +69,8 @@ export function buildCollectionsWhere(
 ): Prisma.Sql {
   const conditions = [
     Prisma.sql`p.tenant_id = ${tenantId}`,
+    // Payments of invoices voided by a substitution are superseded by the substitute's own.
+    buildRevenueInvoiceFilter('i'),
     Prisma.sql`p.payment_date >= ${from}`,
     Prisma.sql`p.payment_date <= ${to}`,
   ];

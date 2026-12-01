@@ -59,6 +59,7 @@ import { useInvoices } from '@/hooks/use-invoices';
 import { useExpenses } from '@/hooks/use-expenses';
 import { useHasProfessionalPlan } from '@/hooks/use-current-plan';
 import { cn, formatCurrency } from '@/lib/utils';
+import { countsAsRevenue } from '@/lib/invoice-revenue';
 
 // ==================== CONSTANTS ====================
 
@@ -248,14 +249,11 @@ export default function ClienteDetailPage() {
     getInvoiceSortValue,
   );
 
-  const isActiveForStats = (inv: Invoice) =>
-    [InvoiceStatus.CONFIRMED, InvoiceStatus.SENT, InvoiceStatus.PAID].includes(inv.status);
-
   const totalInvoiced = invoices
-    .filter(isActiveForStats)
+    .filter(countsAsRevenue)
     .reduce((sum, inv) => sum + Number(inv.total), 0);
 
-  const issuedInvoicesCount = invoices.filter(isActiveForStats).length;
+  const issuedInvoicesCount = invoices.filter(countsAsRevenue).length;
 
   const paidInvoiced = invoices
     .filter((inv) => inv.status === InvoiceStatus.PAID)

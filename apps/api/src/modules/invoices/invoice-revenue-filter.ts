@@ -33,3 +33,22 @@ export function buildRevenueInvoiceFilter(alias: string = 'i'): Prisma.Sql {
     )
   `;
 }
+
+const ACTIVE_STATUSES: Prisma.EnumInvoiceStatusFilter = { in: ['CONFIRMED', 'SENT', 'PAID'] };
+
+/** Prisma equivalent of {@link buildRevenueInvoiceFilter} — keep both in sync. */
+export function buildRevenueInvoiceWhere(): Prisma.InvoiceWhereInput {
+  return {
+    OR: [
+      { status: ACTIVE_STATUSES },
+      {
+        status: 'RECTIFIED',
+        supersededBySubstitutionId: null,
+        rectificativeInvoices: {
+          some: { rectificationType: 'DIFFERENCES', status: ACTIVE_STATUSES },
+          none: { rectificationType: 'SUBSTITUTION', status: ACTIVE_STATUSES },
+        },
+      },
+    ],
+  };
+}

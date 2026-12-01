@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { buildRevenueInvoiceFilter } from '../invoices/invoice-revenue-filter';
 
 const MONTH_NAMES = [
   'Ene',
@@ -16,8 +17,6 @@ const MONTH_NAMES = [
   'Nov',
   'Dic',
 ] as const;
-
-const INVOICE_STATUSES = ["'CONFIRMED'", "'SENT'", "'PAID'"];
 
 interface IncomeRow {
   month: number;
@@ -73,7 +72,7 @@ export class ActivitySummaryService {
     const yearStart = new Date(currentYear, 0, 1);
     const yearEnd = new Date(currentYear + 1, 0, 1);
 
-    const statusFilter = `status IN (${INVOICE_STATUSES.join(', ')})`;
+    const revenueFilter = buildRevenueInvoiceFilter('i');
 
     const [
       incomeKpiRows,
@@ -89,17 +88,17 @@ export class ActivitySummaryService {
           SUM(total) FILTER (WHERE issue_date >= ${thisMonthStart} AND issue_date < ${thisMonthEnd})::text AS this_month,
           SUM(total) FILTER (WHERE issue_date >= ${lastMonthStart} AND issue_date < ${lastMonthEnd})::text AS last_month,
           SUM(total) FILTER (WHERE issue_date >= ${yearStart} AND issue_date < ${yearEnd})::text AS this_year
-        FROM invoices
+        FROM invoices i
         WHERE tenant_id = ${tenantId}
-          AND ${Prisma.raw(statusFilter)}
+          AND ${revenueFilter}
       `,
       this.prisma.$queryRaw<IncomeRow[]>`
         SELECT
           EXTRACT(MONTH FROM issue_date)::int AS month,
           SUM(total)::text AS total
-        FROM invoices
+        FROM invoices i
         WHERE tenant_id = ${tenantId}
-          AND ${Prisma.raw(statusFilter)}
+          AND ${revenueFilter}
           AND issue_date >= ${yearStart}
           AND issue_date < ${yearEnd}
         GROUP BY month

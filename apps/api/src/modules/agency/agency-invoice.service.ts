@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
+import { buildRevenueInvoiceWhere } from '../invoices/invoice-revenue-filter';
 
 @Injectable()
 export class AgencyInvoiceService {
@@ -176,7 +177,9 @@ export class AgencyInvoiceService {
     return where;
   }
 
-  private async aggregateInvoicesSummary(where: Prisma.InvoiceWhereInput) {
+  /** Totals count only invoices still in force: substituted ones are replaced by their substitute. */
+  private async aggregateInvoicesSummary(listWhere: Prisma.InvoiceWhereInput) {
+    const where: Prisma.InvoiceWhereInput = { AND: [listWhere, buildRevenueInvoiceWhere()] };
     const [agg, distinctClients] = await Promise.all([
       this.prisma.invoice.aggregate({
         where,

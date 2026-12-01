@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
+import {
+  buildRevenueInvoiceFilter,
+  buildRevenueInvoiceWhere,
+} from '../invoices/invoice-revenue-filter';
 
 @Injectable()
 export class AgencyStatsService {
@@ -47,9 +51,10 @@ export class AgencyStatsService {
         }),
         this.prisma.invoice.aggregate({
           where: {
-            tenantId: { in: clientIds },
-            status: { in: ['CONFIRMED', 'SENT', 'PAID'] },
-            issueDate: { gte: startOfMonth },
+            AND: [
+              { tenantId: { in: clientIds }, issueDate: { gte: startOfMonth } },
+              buildRevenueInvoiceWhere(),
+            ],
           },
           _sum: { total: true },
         }),
@@ -141,9 +146,9 @@ export class AgencyStatsService {
         SUM(total)           AS total_revenue,
         COUNT(*)             AS invoices_count,
         COUNT(DISTINCT tenant_id) AS clients_count
-      FROM invoices
+      FROM invoices i
       WHERE tenant_id = ANY(ARRAY[${Prisma.join(clientIds.map((id) => Prisma.sql`${id}`))}])
-        AND status IN ('CONFIRMED', 'SENT', 'PAID')
+        AND ${buildRevenueInvoiceFilter('i')}
         AND issue_date >= ${startDate}
         AND issue_date <= ${endDate}
     `);

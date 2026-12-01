@@ -2558,6 +2558,39 @@ export class InvoiceService {
     return buildRevenueInvoiceFilter(alias);
   }
 
+  /**
+   * Overdue balance per invoice, net of its pending credit notes (DIFFERENCES).
+   * Credit notes are created without a due date, so they follow their original's;
+   * one with its own due date is already an overdue row of its own and is not joined again.
+   */
+  private fetchOverdueRows(tenantId: string, today: Date) {
+    return this.prisma.$queryRaw<{ count: bigint; amount: string | null }[]>(Prisma.sql`
+      WITH overdue AS (
+        SELECT
+          o.id,
+          (o.total - o.amount_paid) + COALESCE(SUM(a.total - a.amount_paid), 0) AS net
+        FROM invoices o
+        LEFT JOIN invoices a
+          ON a.rectified_invoice_id = o.id
+         AND a.tenant_id = o.tenant_id
+         AND a.rectification_type = 'DIFFERENCES'
+         AND a.status IN ('CONFIRMED', 'SENT', 'PAID')
+         AND a.payment_status IN ('UNPAID', 'PARTIALLY_PAID')
+         AND a.due_date IS NULL
+        WHERE o.tenant_id = ${tenantId}
+          AND ${this.buildRectificationAwareStatusFilter('o')}
+          AND o.payment_status IN ('UNPAID', 'PARTIALLY_PAID')
+          AND o.due_date IS NOT NULL
+          AND o.due_date < ${today}
+        GROUP BY o.id, o.total, o.amount_paid
+      )
+      SELECT
+        COUNT(*) FILTER (WHERE net >= 0.01)::bigint AS count,
+        SUM(net) FILTER (WHERE net >= 0.01)::text   AS amount
+      FROM overdue
+    `);
+  }
+
   async getStats(tenantId: string, year?: number) {
     const now = new Date();
     const targetYear = year ?? now.getFullYear();
@@ -2582,7 +2615,6 @@ export class InvoiceService {
     };
     type PendingRow = { pending: string | null };
     type CollectedRow = { collected: string | null };
-    type OverdueRow = { count: bigint; amount: string | null };
     type VatRow = { vat: string | null; surcharge: string | null };
 
     // 9 parallel SQL aggregates
@@ -2640,23 +2672,15 @@ export class InvoiceService {
       this.prisma.customer.count({ where: { tenantId } }),
       this.prisma.product.count({ where: { tenantId } }),
       this.prisma.$queryRaw<CollectedRow[]>(Prisma.sql`
-        SELECT SUM(amount)::text AS collected
-        FROM payments
-        WHERE tenant_id = ${tenantId}
-          AND payment_date >= ${thisMonthStart}
-          AND payment_date <  ${nextMonthStart}
-      `),
-      this.prisma.$queryRaw<OverdueRow[]>(Prisma.sql`
-        SELECT
-          COUNT(*)::bigint                 AS count,
-          SUM(i.total - i.amount_paid)::text AS amount
-        FROM invoices i
-        WHERE i.tenant_id = ${tenantId}
+        SELECT SUM(p.amount)::text AS collected
+        FROM payments p
+        JOIN invoices i ON i.id = p.invoice_id AND i.tenant_id = p.tenant_id
+        WHERE p.tenant_id = ${tenantId}
           AND ${this.buildRectificationAwareStatusFilter('i')}
-          AND i.payment_status IN ('UNPAID', 'PARTIALLY_PAID')
-          AND i.due_date IS NOT NULL
-          AND i.due_date < ${today}
+          AND p.payment_date >= ${thisMonthStart}
+          AND p.payment_date <  ${nextMonthStart}
       `),
+      this.fetchOverdueRows(tenantId, today),
       this.prisma.$queryRaw<VatRow[]>(Prisma.sql`
         SELECT SUM(i.tax_total)::text AS vat, SUM(i.surcharge_total)::text AS surcharge
         FROM invoices i

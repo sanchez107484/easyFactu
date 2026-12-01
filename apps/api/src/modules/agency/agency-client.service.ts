@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
+import { buildRevenueInvoiceFilter } from '../invoices/invoice-revenue-filter';
 
 @Injectable()
 export class AgencyClientService {
@@ -88,18 +89,18 @@ export class AgencyClientService {
               COUNT(*) FILTER (WHERE status != 'DRAFT') AS total_invoices,
               COUNT(*) FILTER (WHERE status IN ('CONFIRMED', 'SENT')) AS pending_invoices,
               SUM(total) FILTER (
-                WHERE status IN ('CONFIRMED', 'SENT', 'PAID') AND issue_date >= ${startOfMonth}
+                WHERE ${buildRevenueInvoiceFilter('i')} AND issue_date >= ${startOfMonth}
               ) AS monthly_revenue,
               MAX(issue_date) FILTER (WHERE status != 'DRAFT') AS last_activity,
               COUNT(*) FILTER (
                 WHERE status IN ('CONFIRMED', 'SENT', 'PAID')
                 AND NOT EXISTS (
                   SELECT 1 FROM invoice_export_events e
-                  WHERE e.invoice_id = invoices.id
+                  WHERE e.invoice_id = i.id
                   AND e.agency_tenant_id = ${agencyTenantId}
                 )
               ) AS pending_export_count
-            FROM invoices
+            FROM invoices i
             WHERE tenant_id = ANY(ARRAY[${Prisma.join(clientIds.map((id) => Prisma.sql`${id}`))}])
             GROUP BY tenant_id
           `)
@@ -196,9 +197,9 @@ export class AgencyClientService {
           COUNT(*) FILTER (WHERE status != 'DRAFT') AS total_invoices,
           COUNT(*) FILTER (WHERE status IN ('CONFIRMED', 'SENT')) AS pending_invoices,
           SUM(total) FILTER (
-            WHERE status IN ('CONFIRMED', 'SENT', 'PAID') AND issue_date >= ${startOfMonth}
+            WHERE ${buildRevenueInvoiceFilter('i')} AND issue_date >= ${startOfMonth}
           ) AS monthly_revenue
-        FROM invoices
+        FROM invoices i
         WHERE tenant_id = ${clientTenantId}
       `,
       this.prisma.invoice.findMany({
