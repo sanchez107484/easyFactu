@@ -409,14 +409,14 @@ export interface UpdateCustomerInput {
   name?: string;
   legalName?: string;
   nif?: string;
-  email?: string;
-  phone?: string;
+  email?: string | null;
+  phone?: string | null;
   address?: string;
   postalCode?: string;
   city?: string;
   province?: string;
   country?: string;
-  notes?: string;
+  notes?: string | null;
   isReagyp?: boolean;
   hasEquivalenceSurcharge?: boolean;
   isActive?: boolean;
@@ -472,8 +472,8 @@ export interface CreateProductInput {
 export interface UpdateProductInput {
   type?: ProductType;
   name?: string;
-  description?: string;
-  reference?: string;
+  description?: string | null;
+  reference?: string | null;
   unitPrice?: number;
   taxRate?: number;
   unit?: string;
@@ -754,12 +754,12 @@ export interface UpdateInvoiceInput {
   customerId?: string;
   seriesId?: string;
   issueDate?: string;
-  dueDate?: string;
+  dueDate?: string | null;
   lines?: CreateInvoiceLineInput[];
   /** Tipo de factura: 'standard' | 'proforma' | 'simplified' | 'quote'. */
   invoiceType?: string;
   /** Fecha límite de validez (solo presupuestos). Formato YYYY-MM-DD. */
-  validUntil?: string;
+  validUntil?: string | null;
   /** Estado de aceptación del presupuesto */
   quoteAcceptanceStatus?: QuoteAcceptanceStatus;
   discountPercent?: number;
@@ -1302,16 +1302,16 @@ export interface CreateSupplierInput {
 
 export interface UpdateSupplierInput {
   name?: string;
-  legalName?: string;
-  taxId?: string;
-  email?: string;
-  phone?: string;
-  address?: string;
-  postalCode?: string;
-  city?: string;
-  province?: string;
+  legalName?: string | null;
+  taxId?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  postalCode?: string | null;
+  city?: string | null;
+  province?: string | null;
   country?: string;
-  notes?: string;
+  notes?: string | null;
 }
 
 export interface QuerySuppliersInput {

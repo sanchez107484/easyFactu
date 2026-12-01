@@ -174,8 +174,9 @@ export default function EditarProductoPage() {
     await updateMutation.mutateAsync({
       id,
       ...data,
-      description: data.description || undefined,
-      reference: data.reference || undefined,
+      // null (not undefined) so that emptying a field clears it — undefined means "keep"
+      description: data.description || null,
+      reference: data.reference || null,
       unit: data.unit || undefined,
     });
     router.push('/dashboard/productos');

@@ -42,7 +42,12 @@ import {
 import { EQUIVALENCE_SURCHARGE_RATES } from '@easyfactura/shared-constants';
 import { useCustomers, useSharedCustomerPool, useImportFromPool } from '@/hooks/use-customers';
 import { resolveUrl } from '@/lib/utils';
-import { buildPreviewInvoice, buildCreateInput, calculateDueDate } from '@/lib/invoice-helpers';
+import {
+  buildPreviewInvoice,
+  buildCreateInput,
+  buildUpdateInput,
+  calculateDueDate,
+} from '@/lib/invoice-helpers';
 import type { RectificativePreviewInfo } from '@/lib/invoice-helpers';
 import { InvoiceTypeModal, InvoiceTypeOption } from '@/components/facturas/InvoiceTypeModal';
 import {
@@ -432,7 +437,7 @@ function InvoiceForm({
         layoutOverride,
       });
       if (editDraftId) {
-        await updateMutation.mutateAsync({ id: editDraftId, data: input });
+        await updateMutation.mutateAsync({ id: editDraftId, data: buildUpdateInput(input) });
         await createRecurringFromForm(data);
         router.push(`/dashboard/facturas/${editDraftId}`);
       } else {
@@ -484,7 +489,7 @@ function InvoiceForm({
           layoutOverride,
         });
         if (editDraftId) {
-          await updateMutation.mutateAsync({ id: editDraftId, data: input });
+          await updateMutation.mutateAsync({ id: editDraftId, data: buildUpdateInput(input) });
           setShowConfirmDialog(false);
           router.push(`/dashboard/facturas/${editDraftId}`);
         } else {
@@ -520,7 +525,7 @@ function InvoiceForm({
         layoutOverride,
       });
       if (editDraftId) {
-        await updateMutation.mutateAsync({ id: editDraftId, data: input });
+        await updateMutation.mutateAsync({ id: editDraftId, data: buildUpdateInput(input) });
         await confirmMutation.mutateAsync(editDraftId);
         await createRecurringFromForm(resolvedData);
         setShowConfirmDialog(false);

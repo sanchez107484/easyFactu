@@ -254,8 +254,11 @@ export function buildCreateInput(data: InvoiceFormData) {
     issueDate: data.issueDate,
     dueDate: data.dueDate || undefined,
     invoiceType: data.invoiceType ?? 'standard',
-    discountPercent: data.discountPercent || undefined,
-    irpfPercent: data.irpfPercent || undefined,
+    // Always send an explicit number (0 when the field is empty). On update the backend
+    // treats an omitted field as "keep the stored value", so omitting 0 made it impossible
+    // to remove a discount or IRPF from an existing draft/proforma.
+    discountPercent: data.discountPercent ?? 0,
+    irpfPercent: data.irpfPercent ?? 0,
     // Send the user's compensacion choice when it's explicitly set (even 0 means 'no compensation').
     // We only omit it entirely when the user hasn't interacted with a REAGYP tenant context.
     compensacionPercent:
@@ -276,5 +279,19 @@ export function buildCreateInput(data: InvoiceFormData) {
         hideQty: clean.hideQty,
       };
     }),
+  };
+}
+
+// ==================== buildUpdateInput ====================
+
+/**
+ * Adapts a buildCreateInput payload for updating an existing draft/proforma/quote.
+ * On update the backend keeps the stored value for any omitted field, so clearable
+ * fields must be sent as null to actually remove them.
+ */
+export function buildUpdateInput(createInput: ReturnType<typeof buildCreateInput>) {
+  return {
+    ...createInput,
+    dueDate: createInput.dueDate ?? null,
   };
 }

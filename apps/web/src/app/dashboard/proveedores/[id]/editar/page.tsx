@@ -23,16 +23,17 @@ export default function EditarProveedorPage() {
       id,
       data: {
         name: data.name,
-        legalName: data.legalName || undefined,
-        taxId: data.taxId || undefined,
-        email: data.email || undefined,
-        phone: data.phone || undefined,
-        address: data.address || undefined,
-        postalCode: data.postalCode || undefined,
-        city: data.city || undefined,
-        province: data.province || undefined,
+        // null (not undefined) so that emptying a field clears it — undefined means "keep"
+        legalName: data.legalName || null,
+        taxId: data.taxId || null,
+        email: data.email || null,
+        phone: data.phone || null,
+        address: data.address || null,
+        postalCode: data.postalCode || null,
+        city: data.city || null,
+        province: data.province || null,
         country: data.country || 'ES',
-        notes: data.notes || undefined,
+        notes: data.notes || null,
       },
     });
     router.push('/dashboard/proveedores');

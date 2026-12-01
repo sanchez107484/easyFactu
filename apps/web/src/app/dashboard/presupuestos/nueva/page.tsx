@@ -41,7 +41,12 @@ import {
 } from '@easyfactura/shared-types';
 import { resolveUrl } from '@/lib/utils';
 import { PAYMENT_METHOD_LABELS, EQUIVALENCE_SURCHARGE_RATES } from '@easyfactura/shared-constants';
-import { buildPreviewInvoice, buildCreateInput, calculateDueDate } from '@/lib/invoice-helpers';
+import {
+  buildPreviewInvoice,
+  buildCreateInput,
+  buildUpdateInput,
+  calculateDueDate,
+} from '@/lib/invoice-helpers';
 import { formatSeriesPreview } from '@easyfactura/shared-validators';
 import { DueDatePicker } from '@/components/facturas/DueDatePicker';
 import { LiveInvoicePreview } from '@/components/facturas/LiveInvoicePreview';
@@ -266,7 +271,10 @@ function QuoteForm({ defaultValues, editId }: QuoteFormProps) {
       const input = { ...base, validUntil: data.dueDate || undefined };
 
       if (editId) {
-        await updateMutation.mutateAsync({ id: editId, data: input });
+        await updateMutation.mutateAsync({
+          id: editId,
+          data: { ...buildUpdateInput(base), validUntil: data.dueDate || null },
+        });
         router.push(`/dashboard/presupuestos/${editId}`);
       } else {
         const quote = await createMutation.mutateAsync(input);

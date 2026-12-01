@@ -30,14 +30,15 @@ function buildUpdateInput(data: FormData): UpdateCustomerInput {
     name: data.name.trim(),
     legalName: (data.legalName ?? '').trim(),
     nif: data.nif.trim().toUpperCase(),
-    email: data.email?.trim() || undefined,
-    phone: data.phone?.trim() || undefined,
+    // null (not undefined) so that emptying a field clears it — undefined means "keep"
+    email: data.email?.trim() || null,
+    phone: data.phone?.trim() || null,
     address: data.address?.trim() || '',
     postalCode: data.postalCode?.trim() || '',
     city: data.city?.trim() || '',
     province: data.province?.trim() || '',
     country: data.country || 'ES',
-    notes: data.notes?.trim() || undefined,
+    notes: data.notes?.trim() || null,
     isReagyp: data.isReagyp ?? false,
     hasEquivalenceSurcharge: data.hasEquivalenceSurcharge ?? false,
   };
