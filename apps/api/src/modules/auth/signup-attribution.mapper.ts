@@ -11,6 +11,9 @@ type SignupAttributionColumns = Pick<
   | 'signupUtmCampaign'
   | 'signupUtmTerm'
   | 'signupUtmContent'
+  | 'signupGclid'
+  | 'signupGbraid'
+  | 'signupWbraid'
   | 'signupFirstVisitAt'
 >;
 
@@ -38,6 +41,9 @@ export function toSignupAttributionColumns(
     signupUtmCampaign: attribution.utmCampaign ?? null,
     signupUtmTerm: attribution.utmTerm ?? null,
     signupUtmContent: attribution.utmContent ?? null,
+    signupGclid: attribution.gclid ?? null,
+    signupGbraid: attribution.gbraid ?? null,
+    signupWbraid: attribution.wbraid ?? null,
     signupFirstVisitAt: attribution.firstVisitAt ? new Date(attribution.firstVisitAt) : null,
   };
 }

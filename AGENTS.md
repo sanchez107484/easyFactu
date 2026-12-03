@@ -115,6 +115,8 @@ modules/
   payments/               # Payment tracking (full/partial)
   verifactu/              # AEAT VeriFactu: hash, XML, signing, sending, QR
   agency/                 # Gestoría/agency multi-client management (confirmed ✅)
+  partner/                # Cross-tenant internal endpoints. PARTNER_SECRET: stats + tenant delete. N8N_API_KEY (x-api-key, read-only): new-signups + lifecycle candidates for n8n emails; n8n decides which email to send and tracks what it sent
+  email-preferences/      # Public signed-token unsubscribe from lifecycle emails (User.marketingOptOutAt); web page /baja-correos
   reports/                # PRO reports: summary, grouped SALES/EXPENSES/COLLECTIONS (GROUPING SETS engine in grouping/, comparison, sort, top N), RECEIVABLES aging, free-text lines matched to products via `product_aliases` + pg_trgm (invoices never modified) → Excel + history in Supabase Storage bucket `reports`
 ```
 
@@ -243,6 +245,8 @@ async findAll(query: QueryInvoiceDto) {
 | `CERTIFICATE_ENCRYPTION_KEY`    | AES encryption for certs          | **Must be 64 hex chars (32 bytes)**                        |
 | `UPLOAD_DIR`                    | Upload directory path             | Default `uploads`                                          |
 | `CRON_SECRET`                   | Vercel Cron auth (auto-sent as Bearer) | Strong random hex in production                   |
+| `N8N_API_KEY`                   | n8n read-only access (`x-api-key`) | Separate from `PARTNER_SECRET`                         |
+| `EMAIL_UNSUBSCRIBE_SECRET`      | Signs unsubscribe links            | Changing it invalidates every link already sent        |
 
 ### Frontend (`apps/web/.env.local`) — see `apps/web/.env.example`
 

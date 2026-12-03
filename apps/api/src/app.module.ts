@@ -18,6 +18,7 @@ import { EmailModule } from './common/email/email.module';
 import { RecurringInvoiceModule } from './modules/recurring-invoices/recurring-invoice.module';
 import { PaymentModule } from './modules/payments/payment.module';
 import { PartnerModule } from './modules/partner/partner.module';
+import { EmailPreferencesModule } from './modules/email-preferences/email-preferences.module';
 import { ExpenseCategoriesModule } from './modules/expense-categories/expense-categories.module';
 import { SuppliersModule } from './modules/suppliers/suppliers.module';
 import { ExpensesModule } from './modules/expenses/expenses.module';
@@ -65,6 +66,7 @@ import { SignupStatsModule } from './modules/signup-stats/signup-stats.module';
     RecurringInvoiceModule,
     PaymentModule,
     PartnerModule,
+    EmailPreferencesModule,
     ExpenseCategoriesModule,
     SuppliersModule,
     ExpensesModule,

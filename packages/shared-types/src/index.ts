@@ -308,6 +308,10 @@ export interface SignupAttribution {
   utmCampaign?: string;
   utmTerm?: string;
   utmContent?: string;
+  /** Google Ads click ids: the latest ad click, even after the first visit. */
+  gclid?: string;
+  gbraid?: string;
+  wbraid?: string;
   firstVisitAt?: string;
 }
 

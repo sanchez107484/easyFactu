@@ -21,6 +21,7 @@ import { SwitchTenantDto } from './dto/switch-tenant.dto';
 import { ActivateAccountDto } from './dto/activate-account.dto';
 import { JwtValidationCacheService } from './jwt-validation-cache.service';
 import { toSignupAttributionColumns } from './signup-attribution.mapper';
+import { computeActivityUpdate } from './user-activity';
 
 @Injectable()
 export class AuthService {
@@ -86,6 +87,7 @@ export class AuthService {
           lastName: dto.lastName,
           emailVerifyToken,
           lastActiveTenantId: tenant.id,
+          lastActiveAt: new Date(),
           ...toSignupAttributionColumns(dto.attribution),
         },
       });
@@ -351,6 +353,7 @@ export class AuthService {
         refreshToken: tokens.refreshToken,
         lastLoginAt: new Date(),
         lastActiveTenantId: activeTenantId,
+        ...computeActivityUpdate(user, 'login'),
       },
     });
 
@@ -634,6 +637,10 @@ export class AuthService {
         id: true,
         email: true,
         isActive: true,
+        createdAt: true,
+        emailVerifiedAt: true,
+        lastActiveAt: true,
+        firstReturnAt: true,
         tenantUsers: {
           where: { tenantId },
           select: { tenantId: true },
@@ -669,7 +676,7 @@ export class AuthService {
 
     await this.prisma.user.update({
       where: { id: user.id },
-      data: { refreshToken: tokens.refreshToken },
+      data: { refreshToken: tokens.refreshToken, ...computeActivityUpdate(user, 'refresh') },
     });
 
     return tokens;
@@ -763,6 +770,7 @@ export class AuthService {
       where: { id: user.id },
       data: {
         emailVerified: true,
+        emailVerifiedAt: new Date(),
         emailVerifyToken: null,
       },
     });
@@ -1023,10 +1031,12 @@ export class AuthService {
       data: {
         passwordHash,
         emailVerified: true,
+        emailVerifiedAt: new Date(),
         accountActivationToken: null,
         accountActivationExpires: null,
         refreshToken: tokens.refreshToken,
         lastLoginAt: new Date(),
+        lastActiveAt: new Date(),
       },
     });
 
