@@ -51,6 +51,24 @@ export class SignupAttributionDto {
   @MaxLength(MAX_UTM_LENGTH)
   utmContent?: string;
 
+  @ApiProperty({ required: false, description: 'Google Ads click id' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(MAX_UTM_LENGTH)
+  gclid?: string;
+
+  @ApiProperty({ required: false, description: 'Google Ads click id (iOS app traffic)' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(MAX_UTM_LENGTH)
+  gbraid?: string;
+
+  @ApiProperty({ required: false, description: 'Google Ads click id (iOS web traffic)' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(MAX_UTM_LENGTH)
+  wbraid?: string;
+
   @ApiProperty({ required: false, example: '2026-10-26T09:00:00.000Z' })
   @IsOptional()
   @IsDateString()

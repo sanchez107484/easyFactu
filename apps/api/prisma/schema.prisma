@@ -171,7 +171,14 @@ model User {
   signupUtmTerm            String?                  @map("signup_utm_term")
   signupUtmContent         String?                  @map("signup_utm_content")
   signupFirstVisitAt       DateTime?                @map("signup_first_visit_at")
-  agencyExportLogs         AgencyExportLog[]        @relation("AgencyExportLogUser")
+  signupGclid              String?                  @map("signup_gclid")
+  signupGbraid             String?                  @map("signup_gbraid")
+  signupWbraid             String?                  @map("signup_wbraid")
+  emailVerifiedAt          DateTime?                @map("email_verified_at")
+  lastActiveAt             DateTime?                @map("last_active_at")
+  firstReturnAt            DateTime?                @map("first_return_at")
+  marketingOptOutAt        DateTime?                @map("marketing_opt_out_at")
+  agencyExportLogs        AgencyExportLog[]        @relation("AgencyExportLogUser")
   impersonationLogs        AgencyImpersonationLog[] @relation("ImpersonationActor")
   expensesCreated          Expense[]                @relation("ExpenseCreatedBy")
   invoiceExportEvents      InvoiceExportEvent[]     @relation("InvoiceExportEventUser")
@@ -182,6 +189,8 @@ model User {
   tenantUsers              TenantUser[]
 
   @@index([signupLandingPath])
+  @@index([createdAt])
+  @@index([lastActiveAt])
   @@map("users")
 }
 
