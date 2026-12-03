@@ -601,10 +601,10 @@ export class RecurringInvoiceService {
   // ==================== SCHEDULER SUPPORT ====================
 
   /**
-   * Returns all active recurring invoices due today or earlier.
-   * Called exclusively by the scheduler service.
+   * Returns active recurring invoices due today or earlier, oldest first.
+   * Called exclusively by the scheduler service, which works across tenants.
    */
-  async findDueRecurringInvoices() {
+  async findDueRecurringInvoices(limit: number) {
     const now = new Date();
     const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 
@@ -617,34 +617,80 @@ export class RecurringInvoiceService {
         lines: { orderBy: { sortOrder: 'asc' } },
         series: true,
       },
+      orderBy: { nextRunDate: 'asc' },
+      take: limit,
     });
   }
 
   /**
-   * Advances the nextRunDate after a successful generation.
-   * If the new date exceeds endDate, marks the recurring invoice as COMPLETED.
+   * Reserves the current period of a recurring invoice by advancing its nextRunDate
+   * BEFORE the invoice is generated.
+   *
+   * The update only matches while nextRunDate still holds the value we read, so two
+   * overlapping runs (a retried cron, or the cron racing "Generar ahora") can never
+   * both generate the same period. Claiming first also means that if the serverless
+   * function is killed mid-generation, the worst case is one missing invoice, never
+   * a duplicated (and possibly confirmed) one.
+   *
+   * Returns null when another run already claimed this period.
    */
-  async advanceNextRunDate(
-    id: string,
-    frequency: Frequency,
-    dayOfMonth: number,
-    endDate: Date | null
-  ) {
-    const current = await this.prisma.recurringInvoice.findUniqueOrThrow({ where: { id } });
-    const nextDate = RecurringInvoiceService.computeNextRunDate(
-      current.nextRunDate,
-      frequency,
-      dayOfMonth
+  async claimNextRun(recurring: RecurringRunSource): Promise<RecurringRunClaim | null> {
+    const nextRunDate = RecurringInvoiceService.computeNextRunDate(
+      recurring.nextRunDate,
+      recurring.frequency as Frequency,
+      recurring.dayOfMonth
     );
+    const isCompleted = recurring.endDate !== null && nextRunDate > recurring.endDate;
 
-    const isCompleted = endDate !== null && nextDate > endDate;
-
-    await this.prisma.recurringInvoice.update({
-      where: { id },
-      data: {
-        nextRunDate: nextDate,
-        status: isCompleted ? PrismaRecurringStatus.COMPLETED : PrismaRecurringStatus.ACTIVE,
+    const { count } = await this.prisma.recurringInvoice.updateMany({
+      where: {
+        id: recurring.id,
+        tenantId: recurring.tenantId,
+        nextRunDate: recurring.nextRunDate,
+        status: { not: PrismaRecurringStatus.COMPLETED },
       },
+      data: isCompleted ? { nextRunDate, status: PrismaRecurringStatus.COMPLETED } : { nextRunDate },
+    });
+
+    if (count === 0) return null;
+
+    return {
+      id: recurring.id,
+      tenantId: recurring.tenantId,
+      previousRunDate: recurring.nextRunDate,
+      previousStatus: recurring.status,
+      nextRunDate,
+    };
+  }
+
+  /**
+   * Undoes a claim when the invoice could not be created, so the period is retried
+   * on the next run. Only reverts if nothing else has moved the date since.
+   */
+  async releaseClaim(claim: RecurringRunClaim): Promise<void> {
+    await this.prisma.recurringInvoice.updateMany({
+      where: { id: claim.id, tenantId: claim.tenantId, nextRunDate: claim.nextRunDate },
+      data: { nextRunDate: claim.previousRunDate, status: claim.previousStatus },
     });
   }
 }
+
+/** Fields of a recurring invoice needed to claim its next period. */
+export type RecurringRunSource = {
+  id: string;
+  tenantId: string;
+  nextRunDate: Date;
+  status: PrismaRecurringStatus;
+  frequency: string;
+  dayOfMonth: number;
+  endDate: Date | null;
+};
+
+/** A reserved period: enough to revert it if generation fails before the invoice exists. */
+export type RecurringRunClaim = {
+  id: string;
+  tenantId: string;
+  previousRunDate: Date;
+  previousStatus: PrismaRecurringStatus;
+  nextRunDate: Date;
+};
