@@ -1,208 +1,164 @@
-import { Injectable, Logger, ConflictException } from '@nestjs/common';
-import { Cron } from '@nestjs/schedule';
-import { Frequency } from '@easyfactura/shared-types';
+import { Injectable, Logger } from '@nestjs/common';
 import { RecurringInvoiceService } from './recurring-invoice.service';
-import { InvoiceService } from '../invoices/invoice.service';
-import { CreateInvoiceDto } from '../invoices/dto/create-invoice.dto';
-import { RecurringGenerateResult } from '@easyfactura/shared-types';
+import {
+  RecurringInvoiceGeneratorService,
+  RecurringWithLines,
+} from './recurring-invoice-generator.service';
 
-/** Minimal shape of a recurring invoice needed to generate an invoice from it. */
-type RecurringWithLines = {
-  id: string;
-  tenantId: string;
-  customerId: string;
-  seriesId: string | null;
-  frequency: string;
-  dayOfMonth: number;
-  endDate: Date | null;
-  autoConfirm: boolean;
-  discountPercent: unknown;
-  irpfPercent: unknown;
-  /** Stored REAGYP rate override. When set, used instead of the tenant's reaypRate at invoice creation. */
-  compensacionPercent: unknown;
-  paymentMethod: string | null;
-  paymentDetails: unknown;
-  notes: string | null;
-  layoutOverride: unknown;
-  lines: Array<{
-    description: string;
-    quantity: unknown;
-    unitPrice: unknown;
-    taxRate: unknown;
-    irpfRate: unknown;
-    surchargeRate: unknown;
-    discountPercent: unknown;
-    hideQty: boolean;
-    productId: string | null;
-  }>;
+type StopReason = 'no-more-due' | 'time-budget' | 'max-per-run';
+
+export interface RecurringInvoiceSchedulerResult {
+  generatedCount: number;
+  failedCount: number;
+  /** Periods another run claimed first. */
+  skippedCount: number;
+  /** Why the run ended. Anything but 'no-more-due' means work is left for the next run. */
+  stopReason: StopReason;
+  timeBudgetMs: number;
+  durationMs: number;
+}
+
+type RunState = {
+  deadline: number;
+  generatedCount: number;
+  failedCount: number;
+  skippedCount: number;
+  failedIds: Set<string>;
 };
 
+type ProcessOutcome = 'generated' | 'skipped' | 'failed';
+
+/**
+ * Generates the invoices of every recurring invoice that is due.
+ *
+ * Runs inside a Vercel serverless function triggered once a day by Vercel Cron
+ * (see vercel.json). The function is killed at maxDuration, and the cold start of
+ * the NestJS app counts against that limit, so the run stops itself well before it.
+ * Whatever is left is picked up by the next run, oldest period first.
+ */
 @Injectable()
 export class RecurringInvoiceSchedulerService {
   private readonly logger = new Logger(RecurringInvoiceSchedulerService.name);
 
+  /** Must match `maxDuration` of api/index.ts in apps/api/vercel.json. */
+  private static readonly FUNCTION_MAX_DURATION_MS = 30_000;
+  /** Room for the invoice in progress when the budget runs out, plus the response. */
+  private static readonly SAFETY_MARGIN_MS = 8_000;
+  /** Even after a very slow cold start, try at least a couple of invoices. */
+  private static readonly MIN_TIME_BUDGET_MS = 4_000;
+  /** Hard cap per run, on top of the time budget. */
+  private static readonly MAX_INVOICES_PER_RUN = 25;
+
   constructor(
     private readonly recurringInvoiceService: RecurringInvoiceService,
-    private readonly invoiceService: InvoiceService
+    private readonly generatorService: RecurringInvoiceGeneratorService
   ) {}
 
-  /**
-   * Safety cap: maximum number of invoices generated per scheduler run.
-   * Prevents runaway catch-up if the server was down for an extended period
-   * or if a bug causes infinite looping.
-   */
-  private static readonly MAX_INVOICES_PER_RUN = 200;
-
-  @Cron('0 6 * * *', { name: 'generate-recurring-invoices' })
-  async generateDueInvoices() {
-    this.logger.log('Starting recurring invoice generation...');
-
-    // Track recurring IDs that failed so we skip them on subsequent iterations
-    // and avoid retrying a broken recurring invoice forever within the same run.
-    const failedIds = new Set<string>();
-    let totalGenerated = 0;
-
-    // Loop until no recurring invoices remain due. This handles catch-up correctly:
-    // if the server was down for several periods, all missed invoices are generated
-    // in a single scheduler run rather than trickling in over multiple days.
-    while (totalGenerated < RecurringInvoiceSchedulerService.MAX_INVOICES_PER_RUN) {
-      const dueRecurring = (await this.recurringInvoiceService.findDueRecurringInvoices()).filter(
-        (r) => !failedIds.has(r.id)
-      );
-
-      if (dueRecurring.length === 0) break;
-
-      this.logger.log(`Found ${dueRecurring.length} recurring invoice(s) to process.`);
-
-      for (const recurring of dueRecurring) {
-        if (totalGenerated >= RecurringInvoiceSchedulerService.MAX_INVOICES_PER_RUN) break;
-        const success = await this.processOneRecurringInvoice(recurring);
-        if (success) {
-          totalGenerated++;
-        } else {
-          failedIds.add(recurring.id);
-        }
-      }
-    }
-
-    if (totalGenerated === 0 && failedIds.size === 0) {
-      this.logger.log('No recurring invoices due today.');
-    } else {
-      this.logger.log(
-        `Recurring invoice run complete. Generated: ${totalGenerated}, failed: ${failedIds.size}.`
-      );
-    }
-
-    if (totalGenerated >= RecurringInvoiceSchedulerService.MAX_INVOICES_PER_RUN) {
-      this.logger.warn(
-        `Hit safety cap of ${RecurringInvoiceSchedulerService.MAX_INVOICES_PER_RUN} invoices per run. ` +
-          'Some periods may remain pending and will be processed on the next run.'
-      );
-    }
-  }
-
-  // ==================== GENERATION CORE ====================
-
-  /**
-   * Core generation logic shared by the scheduler and the manual trigger.
-   * Throws on any error so the caller can decide whether to catch or propagate.
-   */
-  private async executeInvoiceGeneration(
-    recurring: RecurringWithLines
-  ): Promise<RecurringGenerateResult> {
-    const today = new Date();
-    const issueDateStr = today.toISOString().split('T')[0]!;
-
-    const dto: CreateInvoiceDto = {
-      customerId: recurring.customerId,
-      seriesId: recurring.seriesId ?? undefined,
-      issueDate: issueDateStr,
-      invoiceType: 'standard',
-      discountPercent:
-        recurring.discountPercent != null ? Number(recurring.discountPercent) : undefined,
-      irpfPercent: recurring.irpfPercent != null ? Number(recurring.irpfPercent) : undefined,
-      // If the template stores an explicit REAGYP rate, pass it so the invoice service uses it
-      // directly instead of resolving from the tenant's current reaypRate.
-      ...(recurring.compensacionPercent != null
-        ? { compensacionPercent: Number(recurring.compensacionPercent) }
-        : {}),
-      paymentMethod: recurring.paymentMethod as CreateInvoiceDto['paymentMethod'],
-      paymentDetails: recurring.paymentDetails as Record<string, unknown> | undefined,
-      notes: recurring.notes ?? undefined,
-      layoutOverride: recurring.layoutOverride as Record<string, unknown> | undefined,
-      lines: recurring.lines.map((line) => ({
-        productId: line.productId ?? undefined,
-        description: line.description,
-        quantity: Number(line.quantity),
-        unitPrice: Number(line.unitPrice),
-        taxRate: Number(line.taxRate),
-        hideQty: line.hideQty,
-        ...(line.discountPercent != null && Number(line.discountPercent) > 0
-          ? { discountPercent: Number(line.discountPercent) }
-          : {}),
-        ...(line.surchargeRate != null && Number(line.surchargeRate) > 0
-          ? { surchargeRate: Number(line.surchargeRate) }
-          : {}),
-      })),
+  async execute(): Promise<RecurringInvoiceSchedulerResult> {
+    const startedAt = Date.now();
+    const timeBudgetMs = this.computeTimeBudgetMs();
+    const state: RunState = {
+      deadline: startedAt + timeBudgetMs,
+      generatedCount: 0,
+      failedCount: 0,
+      skippedCount: 0,
+      failedIds: new Set(),
     };
 
-    const invoice = await this.invoiceService.create(recurring.tenantId, null, dto);
+    this.logger.log(`Starting recurring invoice generation (time budget ${timeBudgetMs} ms).`);
+    const stopReason = await this.processDueInBatches(state);
 
-    // Link generated invoice to its recurring template
-    await this.invoiceService.linkToRecurringInvoice(invoice.id, recurring.id);
+    const result: RecurringInvoiceSchedulerResult = {
+      generatedCount: state.generatedCount,
+      failedCount: state.failedCount,
+      skippedCount: state.skippedCount,
+      stopReason,
+      timeBudgetMs,
+      durationMs: Date.now() - startedAt,
+    };
+    this.logResult(result);
+    return result;
+  }
 
-    if (recurring.autoConfirm) {
-      await this.invoiceService.confirm(recurring.tenantId, invoice.id);
-      this.logger.log(
-        `Auto-confirmed invoice ${invoice.id} for recurring ${recurring.id} (tenant ${recurring.tenantId})`
-      );
-    } else {
-      this.logger.log(
-        `Created draft invoice ${invoice.id} for recurring ${recurring.id} (tenant ${recurring.tenantId})`
-      );
+  /**
+   * Re-queries after each batch so that a template several periods behind gets all of
+   * them generated (each claim moves its nextRunDate forward by one period).
+   */
+  private async processDueInBatches(state: RunState): Promise<StopReason> {
+    for (;;) {
+      const due = await this.findDueExcludingFailed(state);
+      if (due.length === 0) return 'no-more-due';
+
+      for (const recurring of due) {
+        const stopReason = this.checkLimits(state);
+        if (stopReason) return stopReason;
+        this.count(state, recurring.id, await this.processOne(recurring));
+      }
     }
+  }
 
-    await this.recurringInvoiceService.advanceNextRunDate(
-      recurring.id,
-      recurring.frequency as Frequency,
-      recurring.dayOfMonth,
-      recurring.endDate
+  private async findDueExcludingFailed(state: RunState): Promise<RecurringWithLines[]> {
+    const due = await this.recurringInvoiceService.findDueRecurringInvoices(
+      RecurringInvoiceSchedulerService.MAX_INVOICES_PER_RUN + state.failedIds.size
     );
-
-    return { invoiceId: invoice.id, invoiceNumber: invoice.number ?? null };
+    return due.filter((recurring) => !state.failedIds.has(recurring.id));
   }
 
-  /**
-   * Scheduler path: wraps executeInvoiceGeneration and returns false on error
-   * so a single failure never blocks other recurring invoices in the same run.
-   */
-  private async processOneRecurringInvoice(recurring: RecurringWithLines): Promise<boolean> {
+  private checkLimits(state: RunState): StopReason | null {
+    if (state.generatedCount >= RecurringInvoiceSchedulerService.MAX_INVOICES_PER_RUN) {
+      return 'max-per-run';
+    }
+    if (Date.now() >= state.deadline) return 'time-budget';
+    return null;
+  }
+
+  /** One failing template must never block the rest of the run. */
+  private async processOne(recurring: RecurringWithLines): Promise<ProcessOutcome> {
     try {
-      await this.executeInvoiceGeneration(recurring);
-      return true;
+      const result = await this.generatorService.generateForNextPeriod(recurring);
+      return result ? 'generated' : 'skipped';
     } catch (error) {
-      // Log but do not rethrow — one failure must not block other recurring invoices
       this.logger.error(
-        `Failed to process recurring invoice ${recurring.id}: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to process recurring invoice ${recurring.id} (tenant ${recurring.tenantId}): ` +
+          (error instanceof Error ? error.message : String(error))
       );
-      return false;
+      return 'failed';
     }
   }
 
-  // ==================== MANUAL TRIGGER ====================
+  private count(state: RunState, recurringId: string, outcome: ProcessOutcome): void {
+    if (outcome === 'generated') state.generatedCount++;
+    if (outcome === 'skipped') state.skippedCount++;
+    if (outcome === 'failed') {
+      state.failedCount++;
+      state.failedIds.add(recurringId);
+    }
+  }
 
   /**
-   * Manual trigger: generates the next invoice for a specific recurring invoice
-   * immediately, regardless of its nextRunDate.
-   * Throws if the recurring invoice is completed.
+   * On a cold start the app is bootstrapped by this very request (api/index.ts), so the
+   * process uptime is time already spent from the function's limit. A process alive for
+   * longer than maxDuration is warm, and its uptime says nothing about this request.
    */
-  async generateNow(tenantId: string, id: string): Promise<RecurringGenerateResult> {
-    const recurring = await this.recurringInvoiceService.findOne(tenantId, id);
+  private computeTimeBudgetMs(): number {
+    const { FUNCTION_MAX_DURATION_MS, SAFETY_MARGIN_MS, MIN_TIME_BUDGET_MS } =
+      RecurringInvoiceSchedulerService;
+    const uptimeMs = process.uptime() * 1000;
+    const coldStartMs = uptimeMs < FUNCTION_MAX_DURATION_MS ? uptimeMs : 0;
 
-    if (recurring.status === 'COMPLETED') {
-      throw new ConflictException('No se puede generar una factura de una plantilla ya completada');
+    return Math.max(
+      MIN_TIME_BUDGET_MS,
+      Math.round(FUNCTION_MAX_DURATION_MS - SAFETY_MARGIN_MS - coldStartMs)
+    );
+  }
+
+  private logResult(result: RecurringInvoiceSchedulerResult): void {
+    this.logger.log(
+      `Recurring invoice run finished in ${result.durationMs} ms: generated ${result.generatedCount}, ` +
+        `failed ${result.failedCount}, skipped ${result.skippedCount}, stop reason ${result.stopReason}.`
+    );
+    if (result.stopReason !== 'no-more-due') {
+      this.logger.warn('Due recurring invoices remain; they will be generated on the next run.');
     }
-
-    return this.executeInvoiceGeneration(recurring);
   }
 }

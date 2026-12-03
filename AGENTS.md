@@ -642,6 +642,7 @@ const invoices = await this.prisma.invoice.findMany({
 - Email: **Resend**
 - CMS: **Sanity** (blog)
 - Static file serving: NestJS serves `uploads/` at `/api/v1/uploads/`
+- **Scheduled jobs**: `@nestjs/schedule` `@Cron` never fires on Vercel (no long-lived process). Use Vercel Cron in `apps/api/vercel.json`, which calls the path with **GET** + `Authorization: Bearer $CRON_SECRET`; protect it with `@Public()` + `SchedulerSecretGuard` and declare it before any `@Get(':id')`. Cold start counts against `maxDuration` (30s), so jobs must stop on a time budget (see `RecurringInvoiceSchedulerService`).
 
 ---
 

@@ -77,6 +77,20 @@ export class RecurringExpensesController {
     return this.schedulerService.getHealthStatus();
   }
 
+  /**
+   * Vercel Cron always calls with GET. Declared before GET ':id' so Express does not
+   * treat it as an id. The POST variant below is kept for manual calls.
+   */
+  @Get('trigger-scheduler')
+  @Public()
+  @UseGuards(SchedulerSecretGuard)
+  @ApiOperation({ summary: '[Vercel Cron] Trigger recurring expense scheduler' })
+  @ApiOkResponse({ description: 'Scheduler executed successfully' })
+  @ApiUnauthorizedResponse({ description: 'Invalid or missing scheduler secret' })
+  triggerSchedulerFromCron(@Req() req: Request) {
+    return this.triggerScheduler(req);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Obtener un gasto recurrente' })
   @ApiOkResponse({ description: 'Gasto recurrente encontrado' })
@@ -124,7 +138,7 @@ export class RecurringExpensesController {
   @HttpCode(HttpStatus.OK)
   @Public()
   @UseGuards(SchedulerSecretGuard)
-  @ApiOperation({ summary: '[Vercel Cron] Trigger recurring expense scheduler' })
+  @ApiOperation({ summary: '[Manual] Trigger recurring expense scheduler' })
   @ApiOkResponse({ description: 'Scheduler executed successfully' })
   @ApiUnauthorizedResponse({ description: 'Invalid or missing scheduler secret' })
   @ApiForbiddenResponse({ description: 'Scheduler secret not configured' })

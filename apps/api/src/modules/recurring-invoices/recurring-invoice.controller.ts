@@ -11,17 +11,19 @@ import {
   UseGuards,
   HttpCode,
   HttpStatus,
-  ForbiddenException,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { RecurringInvoiceService } from './recurring-invoice.service';
 import { RecurringInvoiceSchedulerService } from './recurring-invoice-scheduler.service';
+import { RecurringInvoiceGeneratorService } from './recurring-invoice-generator.service';
+import { SchedulerSecretGuard } from './guards/scheduler-secret.guard';
 import { CreateRecurringInvoiceDto } from './dto/create-recurring-invoice.dto';
 import { UpdateRecurringInvoiceDto } from './dto/update-recurring-invoice.dto';
 import { QueryRecurringInvoiceDto } from './dto/query-recurring-invoice.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentTenant } from '../../common/decorators/current-tenant.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { Public } from '../../common/decorators/public.decorator';
 
 @ApiTags('Recurring Invoices')
 @ApiBearerAuth()
@@ -30,8 +32,21 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 export class RecurringInvoiceController {
   constructor(
     private readonly recurringInvoiceService: RecurringInvoiceService,
-    private readonly schedulerService: RecurringInvoiceSchedulerService
+    private readonly schedulerService: RecurringInvoiceSchedulerService,
+    private readonly generatorService: RecurringInvoiceGeneratorService
   ) {}
+
+  /**
+   * Called once a day by Vercel Cron (GET, with CRON_SECRET as Bearer token).
+   * Declared before GET ':id' so Express does not treat it as an id.
+   */
+  @Get('trigger-scheduler')
+  @Public()
+  @UseGuards(SchedulerSecretGuard)
+  @ApiOperation({ summary: '[Vercel Cron] Generate the invoices of due recurring invoices' })
+  triggerScheduler() {
+    return this.schedulerService.execute();
+  }
 
   @Get()
   @ApiOperation({ summary: 'List all recurring invoices for the current tenant' })
@@ -87,7 +102,7 @@ export class RecurringInvoiceController {
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Manually generate the next invoice for a recurring invoice' })
   generateNow(@CurrentTenant() tenantId: string, @Param('id') id: string) {
-    return this.schedulerService.generateNow(tenantId, id);
+    return this.generatorService.generateNow(tenantId, id);
   }
 
   @Delete(':id')
@@ -95,20 +110,5 @@ export class RecurringInvoiceController {
   @ApiOperation({ summary: 'Delete a recurring invoice' })
   remove(@CurrentTenant() tenantId: string, @Param('id') id: string) {
     return this.recurringInvoiceService.remove(tenantId, id);
-  }
-
-  /**
-   * DEV-ONLY: manually trigger the recurring invoice scheduler.
-   * Returns immediately with a 204 — generation runs synchronously.
-   * Blocked in production.
-   */
-  @Post('trigger-scheduler')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: '[DEV] Trigger recurring invoice scheduler manually' })
-  async triggerScheduler() {
-    if (process.env.NODE_ENV === 'production') {
-      throw new ForbiddenException('This endpoint is only available in development.');
-    }
-    await this.schedulerService.generateDueInvoices();
   }
 }
