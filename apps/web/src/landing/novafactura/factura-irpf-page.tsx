@@ -8,6 +8,7 @@ import RelatedLinksSection from '@/components/RelatedLinksSection';
 import FaqSection from '@/components/FaqSection';
 import FooterLanding from '@/components/FooterLanding';
 import { PricingGuideLink } from '@/components/marketing/pricing-guide-link';
+import { GuideProductCta } from '@/components/marketing/guide-product-cta';
 
 export const novafacturaFacturaIrpfMetadata: Metadata = {
   title: `Factura con IRPF: Retención del 7% y 15% | ${brandConfig.app.name}`,
@@ -203,6 +204,7 @@ export function NovafacturaFacturaIrpfPage(): React.JSX.Element {
               aplica en actividades profesionales y cuando el cliente es una empresa. Aquí te
               explicamos cuándo, cuánto y cómo.
             </p>
+            <GuideProductCta message={`${brandConfig.app.name} calcula el IVA y el IRPF de cada factura por ti.`} />
           </div>
         </section>
 
