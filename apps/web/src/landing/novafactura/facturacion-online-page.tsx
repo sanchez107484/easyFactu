@@ -306,6 +306,9 @@ export function NovafacturaFacturacionOnlinePage(): React.JSX.Element {
               quién te debe dinero y todo desde el móvil. Lo que haces cada semana, en la mitad de
               tiempo.
             </p>
+            <p className="mt-4 text-base font-semibold text-indigo-700">
+              IVA e IRPF calculados solos · Gratis hasta el 30 de junio de 2027
+            </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <Link
                 href="/registro"

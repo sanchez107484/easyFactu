@@ -14,6 +14,7 @@ import {
   InvoiceStats,
 } from '@easyfactura/shared-types';
 import { getApiErrorMessage } from '@/lib/api-error';
+import { trackInvoiceConfirmed } from '@/lib/analytics';
 
 // ==================== QUERY KEYS ====================
 
@@ -136,6 +137,7 @@ export function useConfirmInvoice() {
       // Invalidate (not set) the detail query so the page refetches fresh data from the
       // server — this ensures verifactuQr and hash are present in the rendered detail.
       queryClient.invalidateQueries({ queryKey: invoiceKeys.detail(invoice.id) });
+      trackInvoiceConfirmed();
       toast.success(`Factura ${invoice.number} confirmada correctamente`);
     },
     onError: (error: unknown) => {

@@ -91,7 +91,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     setAccessToken(authData.accessToken);
     setRefreshToken(authData.refreshToken);
-    trackSignUp(registerData.accountType);
+    void trackSignUp(registerData.accountType, registerData.email);
 
     set({
       user: authData.user,

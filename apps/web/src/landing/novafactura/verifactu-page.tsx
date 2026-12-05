@@ -22,6 +22,7 @@ import FaqSection from '@/components/FaqSection';
 import FooterLanding from '@/components/FooterLanding';
 import { PricingGuideLink } from '@/components/marketing/pricing-guide-link';
 import { VerifactuDeadlines } from '@/components/verifactu-deadlines';
+import { VERIFACTU_ANNOUNCED_DEADLINE } from '@/lib/verifactu-deadlines';
 
 export const novafacturaVerifactuMetadata: Metadata = {
   title: `¿Qué es VeriFactu? Guía completa para autónomos y pymes | ${brandConfig.app.name}`,
@@ -335,7 +336,7 @@ export function NovafacturaVerifactuPage(): React.JSX.Element {
           <div className="mx-auto max-w-4xl px-6 text-center">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700">
               <Shield className="h-4 w-4" />
-              Obligatorio desde julio 2025 · Ley Antifraude 11/2021
+              Ley Antifraude 11/2021 · Obligatorio en {VERIFACTU_ANNOUNCED_DEADLINE.label} (anunciado)
             </div>
             <h1 data-speakable className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl md:text-6xl">
               ¿Qué es <span className="text-blue-600">VeriFactu</span>?
