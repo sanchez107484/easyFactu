@@ -16,7 +16,8 @@ export const organizationJsonLd = {
   '@type': 'Organization',
   '@id': ORGANIZATION_ID,
   name: brandConfig.app.name,
-  legalName: brandConfig.app.legalEntity,
+  // Only a registered holder (with NIF) has a legal name to declare
+  ...(brandConfig.app.nif ? { legalName: brandConfig.app.legalEntity } : {}),
   url: BASE_URL,
   logo: {
     '@type': 'ImageObject',

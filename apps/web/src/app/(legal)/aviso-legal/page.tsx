@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { brandConfig } from '@easyfactura/brand-config';
 import { LegalPageWrapper } from '@/components/legal/LegalPageWrapper';
+import { LegalHolderRows } from '@/components/legal/LegalHolderRows';
 import { LegalSection } from '@/components/legal/LegalSection';
 
 export const metadata: Metadata = {
@@ -10,14 +11,14 @@ export const metadata: Metadata = {
 };
 
 export default function AvisoLegalPage() {
-  const { name, legalEntity, nif, address, city, supportEmail, domain } = brandConfig.app;
+  const { name, legalEntity, city, supportEmail, domain } = brandConfig.app;
 
   return (
     <LegalPageWrapper
       path="/aviso-legal"
       title="Aviso Legal"
       subtitle="Información general y condiciones de acceso al sitio web."
-      lastUpdated="14 de abril de 2026"
+      lastUpdated="5 de diciembre de 2026"
     >
       <LegalSection number="1." heading="Información general">
         <p>
@@ -25,22 +26,7 @@ export default function AvisoLegalPage() {
           Electrónico (LSSI‑CE), se informa que el titular de este sitio web es:
         </p>
         <dl className="mt-4 space-y-2 rounded-lg border border-slate-100 bg-slate-50 p-4 text-sm">
-          <div className="flex gap-2">
-            <dt className="min-w-32 font-medium text-slate-700">Titular:</dt>
-            <dd>{legalEntity}</dd>
-          </div>
-          <div className="flex gap-2">
-            <dt className="min-w-32 font-medium text-slate-700">Nombre comercial:</dt>
-            <dd>{name}</dd>
-          </div>
-          <div className="flex gap-2">
-            <dt className="min-w-32 font-medium text-slate-700">NIF/CIF:</dt>
-            <dd>{nif}</dd>
-          </div>
-          <div className="flex gap-2">
-            <dt className="min-w-32 font-medium text-slate-700">Domicilio:</dt>
-            <dd>{address}</dd>
-          </div>
+          <LegalHolderRows holderLabel="Titular:" addressLabel="Domicilio:" />
           <div className="flex gap-2">
             <dt className="min-w-32 font-medium text-slate-700">Correo electrónico:</dt>
             <dd>
@@ -102,7 +88,8 @@ export default function AvisoLegalPage() {
       <LegalSection number="6." heading="Legislación aplicable">
         <p>
           Las presentes condiciones se rigen por la legislación española. Para cualquier
-          controversia las partes se someterán a los tribunales de {city}.
+          controversia las partes se someterán a los{' '}
+          {city ? `tribunales de ${city}` : 'juzgados y tribunales que resulten competentes'}.
         </p>
       </LegalSection>
     </LegalPageWrapper>
