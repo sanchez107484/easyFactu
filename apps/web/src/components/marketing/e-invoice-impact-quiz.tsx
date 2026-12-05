@@ -50,7 +50,7 @@ function getResult(customers: Customers, revenue: Revenue): QuizResult {
   return {
     heading: `Te afectará en ${VERIFACTU_ANNOUNCED_DEADLINE.label}`,
     detail:
-      'Es la fecha anunciada por Hacienda para empresas y autónomos que facturan hasta 8 millones de euros, la misma que VeriFactu (pendiente de BOE).',
+      'Es la fecha para empresas y autónomos que facturan hasta 8 millones de euros, la misma que VeriFactu.',
   };
 }
 

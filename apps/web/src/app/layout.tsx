@@ -83,7 +83,7 @@ export const metadata: Metadata = {
     // Using bare "%s" prevents the double-brand duplication: "Page | Brand | Brand".
     template: `%s`,
   },
-  description: `Tú haces tu factura, nosotros nos encargamos de VeriFactu. Software de facturación para autónomos y pymes. 100% Gratis hasta el 30 de junio de 2027. Sin tarjeta. Sin complicaciones.`,
+  description: `Haz una factura en un minuto con el IVA y el IRPF ya calculados. Programa de facturación para autónomos y pymes, gratis hasta el 30 de junio de 2027 y sin tarjeta. Preparado para VeriFactu.`,
   authors: [{ name: brandConfig.app.legalEntity }],
   creator: brandConfig.app.legalEntity,
   publisher: brandConfig.app.legalEntity,
@@ -93,22 +93,22 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'es_ES',
     url: brandConfig.app.url,
-    title: `${brandConfig.app.name} | Factura sin preocuparte de VeriFactu`,
-    description: `Tú haces tu factura, nosotros nos encargamos de Hacienda. Gratis hasta el 30 de junio de 2027. Sin tarjeta. Para autónomos y pymes.`,
+    title: `${brandConfig.app.name} | Tu factura en un minuto, gratis`,
+    description: `Factura en un minuto con el IVA y el IRPF calculados. Gratis hasta el 30 de junio de 2027 y sin tarjeta. Para autónomos y pymes.`,
     siteName: brandConfig.app.name,
     images: [
       {
         url: `${brandConfig.app.url}${brandConfig.app.ogImage}`, // Crea esta imagen: mockup + texto "Gratis hasta el 30 de junio de 2027"
         width: 1200,
         height: 630,
-        alt: `${brandConfig.app.name} - Software de facturación VeriFactu`,
+        alt: `${brandConfig.app.name} - Programa de facturación para autónomos`,
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${brandConfig.app.name} | Factura sin preocuparte de VeriFactu`,
-    description: `Gratis hasta el 30 de junio de 2027. Sin tarjeta. IVA e IRPF automáticos y VeriFactu incluido.`,
+    title: `${brandConfig.app.name} | Tu factura en un minuto, gratis`,
+    description: `Factura en un minuto con el IVA y el IRPF calculados. Gratis hasta el 30 de junio de 2027 y sin tarjeta. Preparado para VeriFactu.`,
     images: [`${brandConfig.app.url}${brandConfig.app.ogImage}`],
   },
   icons: {

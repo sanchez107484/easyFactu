@@ -27,7 +27,7 @@ import { VERIFACTU_ANNOUNCED_DEADLINE } from '@/lib/verifactu-deadlines';
 export const novafacturaVerifactuMetadata: Metadata = {
   title: `¿Qué es VeriFactu? Guía completa para autónomos y pymes | ${brandConfig.app.name}`,
   description:
-    'VeriFactu es el sistema de verificación de facturas de la AEAT. Hacienda ha anunciado octubre de 2028 (pendiente de BOE) como fecha de obligación para empresas y autónomos. Qué es, a quién afecta y cómo cumplir automáticamente.',
+    `VeriFactu es el sistema de verificación de facturas de la AEAT. ${VERIFACTU_ANNOUNCED_DEADLINE.summary} como fecha de obligación para empresas y autónomos. Qué es, a quién afecta y por qué no tienes que hacer nada todavía.`,
   alternates: { canonical: `${brandConfig.app.url}/verifactu` },
   openGraph: {
     title: `¿Qué es VeriFactu? Guía completa para autónomos y pymes | ${brandConfig.app.name}`,
@@ -50,7 +50,7 @@ export const novafacturaVerifactuMetadata: Metadata = {
     card: 'summary_large_image',
     title: `¿Qué es VeriFactu? Guía completa | ${brandConfig.app.name}`,
     description:
-      'VeriFactu es obligatorio para autónomos y empresas. Descubre qué es, cuándo entra en vigor y cómo cumplir sin complicaciones.',
+      `Qué es VeriFactu, cuándo entra en vigor (${VERIFACTU_ANNOUNCED_DEADLINE.label}) y cómo cumplir sin complicaciones.`,
     images: [`${brandConfig.app.url}${brandConfig.app.ogImage}`],
   },
 };
@@ -60,10 +60,10 @@ const articleJsonLd = {
   '@type': 'Article',
   headline: '¿Qué es VeriFactu? Guía completa para autónomos y pymes',
   description:
-    'VeriFactu es el sistema de verificación de facturas de la AEAT. Hacienda ha anunciado octubre de 2028 (pendiente de BOE) como fecha de obligación para empresas y autónomos. Qué es, a quién afecta y cómo cumplir automáticamente.',
+    `VeriFactu es el sistema de verificación de facturas de la AEAT. ${VERIFACTU_ANNOUNCED_DEADLINE.summary} como fecha de obligación para empresas y autónomos. Qué es, a quién afecta y por qué no tienes que hacer nada todavía.`,
   url: `${brandConfig.app.url}/verifactu`,
   datePublished: '2026-01-01',
-  dateModified: '2026-05-11',
+  dateModified: '2026-12-05',
   wordCount: 2500,
   author: { '@type': 'Organization', name: brandConfig.app.name, url: brandConfig.app.url },
   publisher: {
@@ -116,7 +116,7 @@ const faqJsonLd = {
       name: '¿Cuándo es obligatorio VeriFactu?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Hacienda ha anunciado octubre de 2028 (pendiente de BOE). El Ministerio de Hacienda aplazará las obligaciones pendientes del Reglamento VeriFactu para que coincidan con la factura electrónica obligatoria.',
+        text: `${VERIFACTU_ANNOUNCED_DEADLINE.summary} para empresas y autónomos, la misma fecha que la factura electrónica obligatoria entre empresas.`,
       },
     },
     {
@@ -132,7 +132,7 @@ const faqJsonLd = {
       name: `¿Cómo puedo cumplir con VeriFactu sin complicaciones?`,
       acceptedAnswer: {
         '@type': 'Answer',
-        text: `Usando un software adaptado a VeriFactu. ${brandConfig.app.name} ya genera automáticamente el hash encadenado y el código QR, y el envío de cada registro a la AEAT llegará antes de que sea obligatorio.`,
+        text: `Usando un software adaptado a VeriFactu. ${brandConfig.app.name} ya genera automáticamente el hash encadenado y el código QR, y el envío de cada registro a la AEAT se incluirá en tu plan sin coste extra.`,
       },
     },
   ],
@@ -205,11 +205,11 @@ const TIMELINE = [
     done: true,
   },
   {
-    date: 'Octubre 2028 (anunciado)',
-    datetime: '2028-10',
+    date: '6 octubre 2028',
+    datetime: VERIFACTU_ANNOUNCED_DEADLINE.iso,
     event: 'Obligatorio para empresas y autónomos',
     detail:
-      'Hacienda ha anunciado octubre de 2028 (pendiente de BOE): el Ministerio de Hacienda prevé hacerlo coincidir con la factura electrónica obligatoria.',
+      `${VERIFACTU_ANNOUNCED_DEADLINE.summary}, la misma fecha que la factura electrónica obligatoria entre empresas.`,
     done: false,
   },
 ];
@@ -277,7 +277,7 @@ const FAQS = [
   },
   {
     q: '¿Cuándo es obligatorio VeriFactu en España?',
-    a: 'Hacienda ha anunciado octubre de 2028 (pendiente de BOE). El 5 de octubre de 2026 el Ministerio de Hacienda comunicó que aplazará las obligaciones pendientes del Reglamento VeriFactu hasta octubre de 2028, para que coincidan con la factura electrónica obligatoria. Mientras no se publique en el BOE, el texto vigente mantiene el 1 de enero de 2027 para sociedades y el 1 de julio de 2027 para el resto.',
+    a: `${VERIFACTU_ANNOUNCED_DEADLINE.summary} para sociedades y autónomos. El aplazamiento hace coincidir VeriFactu con la factura electrónica obligatoria entre empresas, y deja sin efecto las fechas anteriores.`,
   },
   {
     q: '¿Qué sanciones prevé la ley?',
@@ -285,7 +285,7 @@ const FAQS = [
   },
   {
     q: '¿Puedo seguir usando Excel o Word para emitir facturas?',
-    a: 'Hoy sí. Cuando VeriFactu sea obligatorio (Hacienda ha anunciado octubre de 2028 (pendiente de BOE)), quien facture con un programa informático deberá usar uno adaptado: Excel o Word permiten modificar o borrar filas sin dejar rastro y no generan el hash encadenado ni los registros de facturación.',
+    a: `Hoy sí. Cuando VeriFactu sea obligatorio (${VERIFACTU_ANNOUNCED_DEADLINE.label}), quien facture con un programa informático deberá usar uno adaptado: Excel o Word permiten modificar o borrar filas sin dejar rastro y no generan el hash encadenado ni los registros de facturación.`,
   },
   {
     q: '¿Qué es el hash encadenado SHA-256 de VeriFactu?',
@@ -297,11 +297,11 @@ const FAQS = [
   },
   {
     q: '¿Qué información muestra el código QR de VeriFactu?',
-    a: 'El código QR incluye el número de la factura, el NIF del emisor, la fecha, el importe total y el hash encadenado. Cualquier persona — tus clientes, la AEAT o un inspector — puede escanearlo para verificar que la factura está registrada correctamente en el sistema de la Agencia Tributaria. Si el QR no encuentra el registro, la factura puede considerarse inválida y tu cliente podría denunciarlo.',
+    a: 'El código QR incluye el número de la factura, el NIF del emisor, la fecha, el importe total y el hash encadenado. Cualquier persona — tus clientes, la AEAT o un inspector — puede escanearlo para verificar que la factura está registrada correctamente en el sistema de la Agencia Tributaria.',
   },
   {
     q: `¿${brandConfig.app.name} está adaptado a VeriFactu?`,
-    a: `Casi, y preferimos decírtelo claro. ${brandConfig.app.name} ya genera en cada factura el hash encadenado SHA-256 y un código QR de verificación. Estamos terminando la firma y el envío automático de los registros a la AEAT, que llegarán incluidos en tu plan antes de que VeriFactu sea obligatorio (octubre de 2028, pendiente de BOE). Cuando estén listos publicaremos la declaración responsable del fabricante.`,
+    a: `Casi, y preferimos decírtelo claro. ${brandConfig.app.name} ya genera en cada factura el hash encadenado SHA-256 y un código QR de verificación. Estamos terminando la firma y el envío automático de los registros a la AEAT, que llegarán incluidos en tu plan, sin coste extra. Cuando estén listos publicaremos la declaración responsable del fabricante.`,
   },
 ];
 
@@ -336,15 +336,15 @@ export function NovafacturaVerifactuPage(): React.JSX.Element {
           <div className="mx-auto max-w-4xl px-6 text-center">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700">
               <Shield className="h-4 w-4" />
-              Ley Antifraude 11/2021 · Obligatorio en {VERIFACTU_ANNOUNCED_DEADLINE.label} (anunciado)
+              Ley Antifraude 11/2021 · Obligatorio desde el {VERIFACTU_ANNOUNCED_DEADLINE.dateLabel}
             </div>
             <h1 data-speakable className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl md:text-6xl">
               ¿Qué es <span className="text-blue-600">VeriFactu</span>?
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-500">
               El sistema de verificación de facturas de la AEAT que obligará a autónomos y empresas a
-              usar software adaptado para emitir facturas. Hacienda ha anunciado octubre de 2028 (pendiente de BOE). Te explicamos todo lo
-              que necesitas saber, sin prisas.
+              usar software adaptado para emitir facturas, a partir del {VERIFACTU_ANNOUNCED_DEADLINE.dateLabel}. Te
+              explicamos lo que necesitas saber, sin prisas: no tienes que hacer nada todavía.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <Link
@@ -524,7 +524,7 @@ export function NovafacturaVerifactuPage(): React.JSX.Element {
                     ¿Cuándo tengo que cambiar de programa?
                   </p>
                   <p className="mt-1 text-sm text-orange-700">
-                    Hacienda ha anunciado octubre de 2028 (pendiente de BOE). Tienes tiempo para elegir un programa adaptado con calma.
+                    {VERIFACTU_ANNOUNCED_DEADLINE.summary}. Tienes tiempo de sobra para elegir un programa adaptado con calma.
                   </p>
                 </div>
               </div>
@@ -632,12 +632,12 @@ export function NovafacturaVerifactuPage(): React.JSX.Element {
                 {
                   icon: Send,
                   title: 'Envío a la AEAT incluido',
-                  desc: 'Antes de que VeriFactu sea obligatorio, cada registro se enviará automáticamente a la Agencia Tributaria. Incluido en tu plan, sin coste extra.',
+                  desc: 'Cada registro se enviará automáticamente a la Agencia Tributaria. Incluido en tu plan, sin coste extra.',
                 },
                 {
                   icon: BadgeCheck,
                   title: 'Hash y QR en cada factura',
-                  desc: `${brandConfig.app.name} ya genera el hash encadenado y el QR. El envío a la AEAT llegará incluido antes de la obligación.`,
+                  desc: `${brandConfig.app.name} ya genera el hash encadenado y el QR. El envío a la AEAT llegará incluido, sin coste extra.`,
                 },
               ].map(({ icon: Icon, title, desc }) => (
                 <div
@@ -657,7 +657,7 @@ export function NovafacturaVerifactuPage(): React.JSX.Element {
             <div className="mt-10 rounded-3xl bg-blue-600 p-8 text-center text-white shadow-xl">
               <h3 className="mb-2 text-2xl font-bold">Gratis hasta el 30 de junio de 2027. Sin tarjeta.</h3>
               <p className="mb-6 text-blue-100">
-                Empieza a facturar con VeriFactu hoy. Completamente gratuito hasta el 30 de junio de 2027.
+                Haz tu factura en un minuto con el IVA y el IRPF calculados. Ya preparado para VeriFactu.
               </p>
               <Link
                 href="/registro"

@@ -746,7 +746,7 @@ export function NovafacturaSoftwareParaAsesoriasPage() {
                   Preparado para VeriFactu 2028
                 </h2>
                 <p className="mt-4 leading-relaxed text-gray-600 dark:text-gray-400">
-                  Hacienda ha anunciado octubre de 2028 (pendiente de BOE) como fecha límite para
+                  El BOE del 25 de noviembre de 2026 fija el 6 de octubre de 2028 como fecha límite para
                   que los sistemas informáticos de facturación cumplan el Reglamento VeriFactu. Con{' '}
                   {brandConfig.app.name}, tu asesoría ya está lista.
                 </p>

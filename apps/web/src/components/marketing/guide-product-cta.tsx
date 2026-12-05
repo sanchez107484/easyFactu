@@ -12,7 +12,7 @@ interface GuideProductCtaProps {
  */
 export function GuideProductCta({ message }: GuideProductCtaProps) {
   return (
-    <div className="mt-8 flex max-w-2xl flex-col gap-4 rounded-2xl border border-indigo-100 bg-indigo-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mt-6 flex max-w-2xl flex-col gap-4 rounded-2xl border border-indigo-100 bg-indigo-50 p-5 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-base text-slate-700">
         {message} <strong>Gratis hasta el 30 de junio de 2027.</strong>
       </p>

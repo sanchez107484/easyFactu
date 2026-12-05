@@ -7,9 +7,9 @@ const BRAND = process.env.NEXT_PUBLIC_BRAND ?? 'novafactura';
 
 const BRAND_INFO = {
   novafactura: {
-    title: 'NovaFactura — Software de facturación VeriFactu',
+    title: 'NovaFactura — Programa de facturación para autónomos',
     description:
-      'Software de facturación para autónomos y pymes. Hash y QR VeriFactu en cada factura, exportación contable. Gratis hasta el 30 de junio de 2027.',
+      'Programa de facturación para autónomos y pymes: tu factura en un minuto, con el IVA y el IRPF calculados. Gratis hasta el 30 de junio de 2027 y sin tarjeta.',
     siteUrl: 'https://novafactura.es',
     feedUrl: 'https://novafactura.es/feed.xml',
     language: 'es-ES',

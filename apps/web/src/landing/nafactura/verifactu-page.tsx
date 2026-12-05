@@ -288,7 +288,7 @@ const FAQS = [
   },
   {
     q: '¿Cuándo es obligatorio para los autónomos navarros?',
-    a: `${VERIFACTU_ANNOUNCED_DEADLINE.summary}, tanto para autónomos navarros en estimación directa como para sociedades con sede en Navarra. Mientras no se publique en el BOE, el texto vigente mantiene el 1 de enero de 2027 para sociedades y el 1 de julio de 2027 para el resto. A partir de julio de 2025, solo se puede adquirir software adaptado en el mercado.`,
+    a: `${VERIFACTU_ANNOUNCED_DEADLINE.summary}, tanto para autónomos navarros en estimación directa como para sociedades con sede en Navarra. A partir de julio de 2025, solo se puede adquirir software adaptado en el mercado.`,
   },
   {
     q: '¿Puedo seguir usando Excel?',

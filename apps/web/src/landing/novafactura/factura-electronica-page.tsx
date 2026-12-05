@@ -86,9 +86,9 @@ const CALENDAR = [
     what: 'Serán las primeras obligadas, según el calendario del reglamento de factura electrónica.',
   },
   {
-    when: `${VERIFACTU_ANNOUNCED_DEADLINE.label} (anunciado)`,
+    when: VERIFACTU_ANNOUNCED_DEADLINE.label,
     who: 'Empresas y autónomos que facturan hasta 8 M€',
-    what: 'Factura electrónica B2B obligatoria, en la misma fecha que VeriFactu. Pendiente de BOE.',
+    what: 'Factura electrónica B2B obligatoria, en la misma fecha que VeriFactu.',
   },
 ];
 
@@ -96,7 +96,7 @@ const faqs = [
   { q: '¿Qué es la factura electrónica?', a: DEFINITION },
   {
     q: '¿Cuándo es obligatoria la factura electrónica?',
-    a: `Para las facturas a la Administración, desde 2015. Entre empresas y autónomos que facturan hasta 8 millones de euros, Hacienda ha anunciado ${VERIFACTU_ANNOUNCED_DEADLINE.label}, la misma fecha que VeriFactu (pendiente de BOE). Las empresas que facturan más irán antes.`,
+    a: `Para las facturas a la Administración, desde 2015. Entre empresas y autónomos que facturan hasta 8 millones de euros, la fecha es el ${VERIFACTU_ANNOUNCED_DEADLINE.dateLabel}, la misma que VeriFactu. Las empresas que facturan más irán antes.`,
   },
   {
     q: '¿La factura electrónica es lo mismo que un PDF enviado por email?',
