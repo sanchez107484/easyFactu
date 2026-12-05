@@ -44,11 +44,11 @@ export const novafacturaVerifactuCuandoMetadata: Metadata = {
 const faqs = [
   {
     q: '¿Cuándo es obligatorio VeriFactu?',
-    a: `${VERIFACTU_ANNOUNCED_DEADLINE.summary}. El 5 de octubre de 2026 el Ministerio de Hacienda comunicó que aplazará las obligaciones pendientes del Reglamento VeriFactu (Real Decreto 1007/2023) hasta ${VERIFACTU_ANNOUNCED_DEADLINE.label}, para que coincidan con la factura electrónica obligatoria para empresas y autónomos que facturan hasta 8 millones de euros al año.`,
+    a: `${VERIFACTU_ANNOUNCED_DEADLINE.summary} como fecha de obligación para empresas y autónomos. El aplazamiento hace coincidir las obligaciones del Reglamento VeriFactu (Real Decreto 1007/2023) con la factura electrónica obligatoria para empresas y autónomos que facturan hasta 8 millones de euros al año.`,
   },
   {
     q: '¿Ya es oficial el aplazamiento a octubre de 2028?',
-    a: 'Todavía no. Es un anuncio del Ministerio de Hacienda que debe aprobarse y publicarse en el BOE. Mientras tanto, el texto vigente (Real Decreto-ley 15/2025) mantiene el 1 de enero de 2027 para sociedades y el 1 de julio de 2027 para el resto. Actualizaremos esta página en cuanto se publique la norma.',
+    a: 'Sí. El Real Decreto-ley que aplaza VeriFactu se publicó en el BOE el 25 de noviembre de 2026 y deja sin efecto las fechas anteriores del Real Decreto-ley 15/2025. La obligación empieza el 6 de octubre de 2028.',
   },
   {
     q: '¿Quién está obligado a usar VeriFactu?',
@@ -127,16 +127,16 @@ const profiles = [
     icon: Users,
     title: 'Autónomos',
     subtitle: 'Persona física que factura con programa informático',
-    obligation: `Anunciado: ${VERIFACTU_ANNOUNCED_DEADLINE.label}`,
-    note: 'Hacienda prevé que coincida con la factura electrónica obligatoria. Pendiente de BOE.',
+    obligation: `Desde el ${VERIFACTU_ANNOUNCED_DEADLINE.dateLabel}`,
+    note: 'Coincide con la factura electrónica obligatoria entre empresas.',
     color: 'blue',
   },
   {
     icon: Building2,
     title: 'Sociedades (SL, SA y demás)',
     subtitle: 'Con facturación anual de hasta 8 millones de euros',
-    obligation: `Anunciado: ${VERIFACTU_ANNOUNCED_DEADLINE.label}`,
-    note: 'Mismo calendario que los autónomos según la nota de Hacienda. Pendiente de BOE.',
+    obligation: `Desde el ${VERIFACTU_ANNOUNCED_DEADLINE.dateLabel}`,
+    note: 'Mismo calendario que los autónomos.',
     color: 'indigo',
   },
   {
@@ -193,15 +193,13 @@ function CuandoHero() {
           ¿Cuándo es obligatorio VeriFactu? Aplazado a 2028
         </h1>
         <p className="mt-6 max-w-2xl text-xl leading-relaxed text-slate-600">
-          <strong>{VERIFACTU_ANNOUNCED_DEADLINE.summary}.</strong> El Ministerio de Hacienda
-          aplazará las obligaciones de VeriFactu para empresas y autónomos hasta{' '}
-          <strong>{VERIFACTU_ANNOUNCED_DEADLINE.label}</strong>, para que coincidan con la factura
-          electrónica obligatoria. Tienes tiempo para planificarlo sin prisas.
+          <strong>{VERIFACTU_ANNOUNCED_DEADLINE.summary}</strong> como fecha de obligación de
+          VeriFactu para empresas y autónomos, la misma que la factura electrónica obligatoria
+          entre empresas. Tienes tiempo para planificarlo sin prisas.
         </p>
         <p className="mt-4 max-w-2xl text-sm text-slate-500">
-          Fuente: <SourceLink />. Hasta que se publique en el BOE, el texto vigente (Real
-          Decreto-ley 15/2025) mantiene el 1 de enero de 2027 para sociedades y el 1 de julio de
-          2027 para el resto.
+          Fuente: <SourceLink />. Las fechas anteriores del Real Decreto-ley 15/2025 quedan sin
+          efecto.
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Link

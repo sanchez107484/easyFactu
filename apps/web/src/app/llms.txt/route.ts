@@ -106,11 +106,11 @@ El Convenio Económico establece el régimen tributario especial de Navarra. Los
 }
 
 function buildNovafacturaContent(): string {
-  return `# NovaFactura — Software de facturación VeriFactu para autónomos y pymes en España
+  return `# NovaFactura — Programa de facturación sencillo para autónomos y pymes en España
 
-> Software de facturación para autónomos, pymes y asesorías con hash encadenado y código QR de verificación en cada factura. El envío automático a la AEAT (VeriFactu) está en desarrollo y llegará antes de que sea obligatorio. Completamente gratuito hasta el 30 de junio de 2027 para autónomos y pymes. Gratis para siempre para asesorías y gestorías.
+> Programa de facturación para autónomos, pymes y asesorías: haces una factura en un minuto y el IVA y el IRPF se calculan solos. Gratis hasta el 30 de junio de 2027 para autónomos y pymes, sin tarjeta. Gratis para siempre para asesorías y gestorías. Ya preparado para VeriFactu: hash encadenado y código QR de verificación en cada factura.
 
-NovaFactura es un software de facturación para autónomos, pymes y asesorías en España. Genera automáticamente el hash encadenado SHA-256 y un código QR de verificación en cada factura. La firma y el envío de los registros a la AEAT están en desarrollo y se incluirán sin coste antes de que VeriFactu sea obligatorio.
+NovaFactura es un programa de facturación para autónomos, pymes y asesorías en España. Rellenas cliente y conceptos, y el programa calcula el IVA y el IRPF, numera la factura y genera el PDF. También genera el hash encadenado SHA-256 y un código QR de verificación en cada factura (VeriFactu). La firma y el envío de los registros a la AEAT están en desarrollo y se incluirán sin coste.
 
 ## ¿Qué es NovaFactura?
 
@@ -123,7 +123,7 @@ NovaFactura es un software de facturación para autónomos, pymes y asesorías e
 
 ## Para autónomos y pymes
 
-NovaFactura permite crear facturas legales en menos de 60 segundos. El software genera automáticamente el hash encadenado y el código QR de verificación. El envío del registro a la Agencia Tributaria llegará antes de que VeriFactu sea obligatorio.
+NovaFactura permite crear facturas legales en menos de 60 segundos, con el IVA y el IRPF calculados. No hace falta tarjeta para empezar. El programa ya genera el hash encadenado y el código QR de verificación de VeriFactu; el envío del registro a la Agencia Tributaria se incluirá sin coste.
 
 ## Para asesorías y gestorías
 
@@ -133,7 +133,7 @@ La conexión funciona en los dos sentidos: la asesoría puede dar de alta o invi
 
 ## ¿Qué es VeriFactu?
 
-VeriFactu es el sistema de verificación de facturas de la Agencia Tributaria española, creado por la Ley Antifraude 11/2021. Exige que cada factura emitida con un programa informático incluya un hash encadenado SHA-256 y un código QR verificable, y que sus registros puedan enviarse a la AEAT. Fecha de obligación: Hacienda ha anunciado octubre de 2028 (pendiente de BOE) — nota informativa del Ministerio de Hacienda del 5 de octubre de 2026 (https://www.hacienda.gob.es/sgt/gabsehacienda/nota-informativa-verifactu.pdf). La AEAT no homologa ni certifica programas: cada fabricante emite una declaración responsable.
+VeriFactu es el sistema de verificación de facturas de la Agencia Tributaria española, creado por la Ley Antifraude 11/2021. Exige que cada factura emitida con un programa informático incluya un hash encadenado SHA-256 y un código QR verificable, y que sus registros puedan enviarse a la AEAT. Fecha de obligación: ${VERIFACTU_ANNOUNCED_DEADLINE.summary} (${VERIFACTU_ANNOUNCED_DEADLINE.source.url}), la misma fecha que la factura electrónica obligatoria entre empresas. La AEAT no homologa ni certifica programas: cada fabricante emite una declaración responsable.
 
 ## Planes
 
@@ -152,7 +152,7 @@ Próximamente en el Plan ${PLAN_NAMES.pro}: ${UPCOMING_PRO_FEATURES.join(' y ')}
 ## Funcionalidades principales
 
 - Hash encadenado y código QR de verificación automáticos en cada factura (VeriFactu)
-- Envío de registros a la AEAT: en desarrollo, incluido antes de la obligación
+- Envío de registros a la AEAT: en desarrollo, se incluirá sin coste
 - Gestión de facturas, presupuestos, clientes y productos
 - Facturas recurrentes y control de cobros (totales o parciales)
 - Gastos, gastos recurrentes con justificantes adjuntos y proveedores (Plan ${PLAN_NAMES.pro})
@@ -165,7 +165,7 @@ Próximamente en el Plan ${PLAN_NAMES.pro}: ${UPCOMING_PRO_FEATURES.join(' y ')}
 
 ## Páginas de referencia
 
-- [Inicio](${BASE}): Software de facturación VeriFactu para autónomos y pymes
+- [Inicio](${BASE}): Programa de facturación gratis para autónomos y pymes
 - [Programa de facturación para autónomos](${BASE}/facturacion-online): Presupuestos que pasan a factura, facturas recurrentes, control de cobros y uso desde el móvil
 - [Funcionalidades](${BASE}/funcionalidades): Cada función del programa explicada una a una, con enlace a su guía
 - [VeriFactu — qué es y cómo funciona](${BASE}/verifactu): Guía completa sobre el sistema de verificación de facturas de la AEAT
@@ -177,7 +177,7 @@ Próximamente en el Plan ${PLAN_NAMES.pro}: ${UPCOMING_PRO_FEATURES.join(' y ')}
 
 ## Páginas VeriFactu
 
-- [¿Cuándo es obligatorio VeriFactu?](${BASE}/verifactu/cuando-es-obligatorio): Hacienda ha anunciado octubre de 2028 (pendiente de BOE), con fuente oficial y calendario actualizado
+- [¿Cuándo es obligatorio VeriFactu?](${BASE}/verifactu/cuando-es-obligatorio): ${VERIFACTU_ANNOUNCED_DEADLINE.summary}, con fuente oficial y calendario actualizado
 - [Cómo saber si tu software cumple VeriFactu](${BASE}/blog/como-saber-si-tu-software-cumple-con-verifactu): Checklist actualizada al calendario de 2028 y prueba gratuita de un programa adaptado
 - [Sanciones de VeriFactu](${BASE}/verifactu/sanciones): Qué dice el artículo 201 bis de la Ley General Tributaria y cuándo se aplica
 

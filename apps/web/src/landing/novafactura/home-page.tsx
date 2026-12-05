@@ -119,7 +119,7 @@ const features = [
   {
     icon: Shield,
     title: 'Preparado para VeriFactu',
-    description: 'Hash encadenado y QR en cada factura. El envío a la AEAT llegará incluido antes de que sea obligatorio.',
+    description: 'Hash encadenado y QR en cada factura. El envío a la AEAT se incluirá en tu plan, sin coste extra.',
   },
 ];
 
@@ -150,11 +150,11 @@ const faqs = [
   },
   {
     q: '¿Cuándo es obligatorio VeriFactu para autónomos?',
-    a: `${VERIFACTU_ANNOUNCED_DEADLINE.summary}: el 5 de octubre de 2026 el Ministerio de Hacienda comunicó que aplazará las obligaciones pendientes del Reglamento VeriFactu hasta ${VERIFACTU_ANNOUNCED_DEADLINE.label}, para que coincidan con la factura electrónica obligatoria. Tienes tiempo para planificar el cambio sin prisas.`,
+    a: `${VERIFACTU_ANNOUNCED_DEADLINE.summary}, la misma fecha que la factura electrónica obligatoria entre empresas. No tienes que hacer nada ahora: si facturas con ${brandConfig.app.name}, ya está preparado.`,
   },
   {
     q: `¿${brandConfig.app.name} está adaptado a VeriFactu?`,
-    a: `Casi, y preferimos decírtelo claro. ${brandConfig.app.name} ya genera en cada factura el hash encadenado SHA-256 y un código QR de verificación. Estamos terminando la firma y el envío automático de los registros a la AEAT, que llegarán incluidos en tu plan antes de que VeriFactu sea obligatorio (octubre de 2028, pendiente de BOE). Cuando estén listos publicaremos la declaración responsable del fabricante.`,
+    a: `Casi, y preferimos decírtelo claro. ${brandConfig.app.name} ya genera en cada factura el hash encadenado SHA-256 y un código QR de verificación. Estamos terminando la firma y el envío automático de los registros a la AEAT, que llegarán incluidos en tu plan, sin coste extra. Cuando estén listos publicaremos la declaración responsable del fabricante.`,
   },
 ];
 
@@ -288,7 +288,7 @@ export async function NovafacturaHomePage() {
               className="mb-6 text-4xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl md:text-6xl"
             >
               Programa de facturación gratis:{' '}
-              <span className="text-blue-600">haz tus facturas en 60 segundos</span>
+              <span className="text-blue-600">haz tu factura en un minuto</span>
             </h1>
 
             <p className="mx-auto mb-8 max-w-2xl text-lg text-slate-500 sm:text-xl">
@@ -557,7 +557,7 @@ export async function NovafacturaHomePage() {
                 Preparado para el futuro
               </span>
               <h2 className="mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">
-                VeriFactu: preparado para cuando sea obligatorio
+                VeriFactu: ya preparado
               </h2>
             </div>
             <div className="space-y-4 text-slate-500">
@@ -570,8 +570,8 @@ export async function NovafacturaHomePage() {
                 <strong className="text-slate-800">{VERIFACTU_ANNOUNCED_DEADLINE.summary}.</strong>
               </p>
               <p>
-                {brandConfig.app.name} ya lo hace en cada factura, sin coste extra: cuando llegue la
-                obligación no tendrás que cambiar de programa.{' '}
+                {brandConfig.app.name} ya lo hace en cada factura, sin coste extra: no tendrás que
+                cambiar de programa ni hacer nada más.{' '}
                 <Link href="/verifactu" className="font-semibold text-blue-600 hover:underline">
                   Guía completa de VeriFactu →
                 </Link>

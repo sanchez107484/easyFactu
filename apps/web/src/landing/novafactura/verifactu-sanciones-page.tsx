@@ -15,7 +15,7 @@ import {
 
 const PAGE_TITLE = `Sanciones VeriFactu: qué dice la ley y cuándo se aplican | ${brandConfig.app.name}`;
 const PAGE_DESCRIPTION =
-  'Qué sanciones prevé el artículo 201 bis de la Ley General Tributaria para los sistemas de facturación, a quién afectan y por qué todavía no se aplican: Hacienda ha anunciado octubre de 2028.';
+  'Qué sanciones prevé el artículo 201 bis de la Ley General Tributaria para los sistemas de facturación, a quién afectan y por qué todavía no se aplican: la obligación empieza el 6 de octubre de 2028.';
 const PAGE_URL = `${brandConfig.app.url}/verifactu/sanciones`;
 const LGT_URL = 'https://www.boe.es/buscar/act.php?id=BOE-A-2003-23186';
 
@@ -57,7 +57,7 @@ const lawSummary = [
 const faqs = [
   {
     q: '¿Se aplican ya las sanciones de VeriFactu?',
-    a: `No para quienes facturan. ${VERIFACTU_ANNOUNCED_DEADLINE.summary}: hasta que no sea obligatorio usar un sistema adaptado, no se puede sancionar por no usarlo. Mientras no se publique el aplazamiento en el BOE, el texto vigente mantiene el 1 de enero de 2027 para sociedades y el 1 de julio de 2027 para el resto.`,
+    a: `No para quienes facturan. ${VERIFACTU_ANNOUNCED_DEADLINE.summary}: hasta que no sea obligatorio usar un sistema adaptado, no se puede sancionar por no usarlo.`,
   },
   {
     q: '¿Qué dice exactamente la ley?',

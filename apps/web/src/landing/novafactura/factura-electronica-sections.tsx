@@ -52,8 +52,8 @@ const DIFFERENCES = [
   },
   {
     aspect: 'Fecha (hasta 8 M€)',
-    fe: `${VERIFACTU_ANNOUNCED_DEADLINE.label} (anunciado)`,
-    vf: `${VERIFACTU_ANNOUNCED_DEADLINE.label} (anunciado)`,
+    fe: VERIFACTU_ANNOUNCED_DEADLINE.label,
+    vf: VERIFACTU_ANNOUNCED_DEADLINE.label,
   },
   { aspect: '¿Son excluyentes?', fe: 'No', vf: 'No: un mismo programa puede cumplir las dos' },
 ];

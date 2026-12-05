@@ -8,6 +8,8 @@ import RelatedLinksSection from '@/components/RelatedLinksSection';
 import FaqSection from '@/components/FaqSection';
 import FooterLanding from '@/components/FooterLanding';
 import { PricingGuideLink } from '@/components/marketing/pricing-guide-link';
+import { GuideProductCta } from '@/components/marketing/guide-product-cta';
+import { VERIFACTU_ANNOUNCED_DEADLINE } from '@/lib/verifactu-deadlines';
 
 export const novafacturaFacturaRectificativaMetadata: Metadata = {
   title: `Factura rectificativa — Qué es y cómo hacerla 2026 | ${brandConfig.app.name}`,
@@ -133,7 +135,7 @@ const requiredFields = [
   'Descripción de la corrección realizada',
   'Base imponible rectificada, tipo de IVA y cuota',
   'Total rectificado (positivo si añades importe, negativo si restas)',
-  'Hash SHA-256 y QR VeriFactu (desde julio 2025)',
+  'Hash SHA-256 y QR VeriFactu, si tu programa está adaptado',
 ];
 
 const faqs = [
@@ -159,7 +161,7 @@ const faqs = [
   },
   {
     q: '¿Una factura rectificativa requiere VeriFactu?',
-    a: 'Sí. Las facturas rectificativas están sujetas a los mismos requisitos VeriFactu que cualquier factura: hash encadenado SHA-256, código QR y transmisión a la AEAT. VeriFactu identifica específicamente el tipo de registro (ordinaria, rectificativa, etc.) para que la Agencia Tributaria pueda hacer el seguimiento completo de la cadena de facturación.',
+    a: `Cuando VeriFactu sea obligatorio (${VERIFACTU_ANNOUNCED_DEADLINE.label}), sí: las rectificativas tienen los mismos requisitos que cualquier factura (hash encadenado SHA-256, código QR y registro en la AEAT). VeriFactu identifica el tipo de registro (ordinaria, rectificativa, etc.) para seguir la cadena de facturación. Si tu programa ya está adaptado, la rectificativa lleva su hash y su QR sin que hagas nada.`,
   },
   {
     q: '¿Qué datos obligatorios debe tener una factura rectificativa?',
@@ -187,7 +189,7 @@ export function NovafacturaFacturaRectificativaPage(): React.JSX.Element {
         <SiteHeader />
 
         {/* Hero */}
-        <section className="bg-gradient-to-b from-orange-50 to-white py-16 md:py-20">
+        <section className="bg-gradient-to-b from-orange-50 to-white py-8 md:py-20">
           <div className="mx-auto max-w-4xl px-6">
             <PageBreadcrumb
               items={[
@@ -196,18 +198,21 @@ export function NovafacturaFacturaRectificativaPage(): React.JSX.Element {
                 { label: 'Factura rectificativa' },
               ]}
             />
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-4 py-2 text-sm font-medium text-orange-700">
+            <div className="mb-6 hidden items-center gap-2 rounded-full sm:inline-flex border border-orange-200 bg-orange-50 px-4 py-2 text-sm font-medium text-orange-700">
               <BookOpen className="h-4 w-4" />
               Corrección de facturas — Guía 2026
             </div>
             <h1 data-speakable className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
               Factura rectificativa: qué es y cómo hacerla
             </h1>
-            <p className="mt-6 text-xl text-slate-600 leading-relaxed max-w-2xl">
+            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate-600 sm:mt-6 sm:text-xl">
               Una factura rectificativa es el único mecanismo legal para corregir una factura ya
               emitida en España. No puedes anular ni eliminar facturas: debes emitir una
               rectificativa que haga referencia a la original.
             </p>
+            <GuideProductCta
+              message={`Con ${brandConfig.app.name} haces la rectificativa en un minuto, enlazada a la factura original.`}
+            />
           </div>
         </section>
 

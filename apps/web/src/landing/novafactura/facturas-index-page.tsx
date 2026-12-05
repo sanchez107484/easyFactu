@@ -70,7 +70,7 @@ const faqs = [
   },
   {
     q: '¿Todas las facturas necesitan VeriFactu?',
-    a: 'Sí, cuando entre en vigor la obligación (Hacienda ha anunciado octubre de 2028 (pendiente de BOE)). Todos los tipos de factura — ordinarias, rectificativas, simplificadas, intracomunitarias — deben cumplir los requisitos VeriFactu una vez entre en vigor el plazo correspondiente.',
+    a: 'Sí, cuando entre en vigor la obligación (El BOE del 25 de noviembre de 2026 fija el 6 de octubre de 2028). Todos los tipos de factura — ordinarias, rectificativas, simplificadas, intracomunitarias — deben cumplir los requisitos VeriFactu una vez entre en vigor el plazo correspondiente.',
   },
 ];
 

@@ -9,6 +9,8 @@ import RelatedLinksSection from '@/components/RelatedLinksSection';
 import FaqSection from '@/components/FaqSection';
 import FooterLanding from '@/components/FooterLanding';
 import { PricingGuideLink } from '@/components/marketing/pricing-guide-link';
+import { GuideProductCta } from '@/components/marketing/guide-product-cta';
+import { VERIFACTU_ANNOUNCED_DEADLINE } from '@/lib/verifactu-deadlines';
 
 export const novafacturaComoHacerFacturaMetadata: Metadata = {
   title: `Cómo hacer una factura en España — Guía paso a paso 2026 | ${brandConfig.app.name}`,
@@ -161,8 +163,7 @@ const requiredFields = [
   { field: 'Total factura', detail: 'Base imponible + cuota IVA − retención IRPF (si aplica).' },
   {
     field: 'Hash SHA-256 + QR VeriFactu',
-    detail: 'Lo genera el software adaptado a VeriFactu. Hacienda ha anunciado octubre de 2028 (pendiente de BOE).',
-    new: true,
+    detail: `Lo genera el programa de facturación adaptado a VeriFactu. Obligatorio desde el ${VERIFACTU_ANNOUNCED_DEADLINE.dateLabel}.`,
   },
 ];
 
@@ -329,8 +330,8 @@ const commonMistakes = [
     consequence: 'Ambas partes pueden tener problemas en la declaración anual.',
   },
   {
-    mistake: 'No usar software VeriFactu',
-    consequence: 'Cuando VeriFactu sea obligatorio tendrás que cambiar de programa con prisas. Hacienda ha anunciado octubre de 2028 (pendiente de BOE).',
+    mistake: 'Calcular la factura a mano en Excel o Word',
+    consequence: 'Es fácil equivocarse en el IVA, el IRPF o la numeración. Un programa lo calcula solo y ya está preparado para VeriFactu.',
   },
 ];
 
@@ -341,7 +342,7 @@ const faqs = [
   },
   {
     q: '¿Puedo hacer una factura a mano en papel?',
-    a: 'Sí, las facturas en papel siguen siendo válidas legalmente cuando el receptor las acepta. Cuando VeriFactu sea obligatorio (Hacienda ha anunciado octubre de 2028 (pendiente de BOE)), quien facture con un programa informático deberá usar uno adaptado, que genera el hash encadenado y el código QR que se imprime en la factura.',
+    a: `Sí, las facturas en papel siguen siendo válidas legalmente cuando el receptor las acepta. Desde el ${VERIFACTU_ANNOUNCED_DEADLINE.dateLabel}, quien facture con un programa informático deberá usar uno adaptado a VeriFactu, que genera el hash encadenado y el código QR que se imprime en la factura.`,
   },
   {
     q: '¿Puedo facturar a clientes de fuera de España?',
@@ -381,7 +382,7 @@ export function NovafacturaComoHacerFacturaPage(): React.JSX.Element {
         <SiteHeader />
 
         {/* Hero */}
-        <section className="bg-gradient-to-b from-slate-50 to-white py-16 md:py-20">
+        <section className="bg-gradient-to-b from-slate-50 to-white py-8 md:py-20">
           <div className="mx-auto max-w-4xl px-6">
             <PageBreadcrumb
               items={[
@@ -390,18 +391,20 @@ export function NovafacturaComoHacerFacturaPage(): React.JSX.Element {
                 { label: 'Cómo hacer una factura' },
               ]}
             />
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600">
+            <div className="mb-6 hidden items-center gap-2 rounded-full sm:inline-flex border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600">
               <BookOpen className="h-4 w-4" />
               Guía actualizada 2026 · 8 pasos
             </div>
             <h1 data-speakable className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
               Cómo hacer una factura correcta en España
             </h1>
-            <p className="mt-6 text-xl text-slate-600 leading-relaxed max-w-2xl">
-              Una factura válida en España debe incluir datos obligatorios del emisor y receptor,
-              número correlativo, base imponible, IVA y — desde julio 2025 — el hash VeriFactu y el
-              código QR.
+            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate-600 sm:mt-6 sm:text-xl">
+              Una factura válida lleva los datos del emisor y del receptor, un número correlativo,
+              la base imponible, el IVA y, si aplicas retención, el IRPF. Te lo explicamos en 8 pasos.
             </p>
+            <GuideProductCta
+              message={`Con ${brandConfig.app.name} haces tu factura en un minuto, con el IVA y el IRPF calculados.`}
+            />
           </div>
         </section>
 
@@ -415,18 +418,11 @@ export function NovafacturaComoHacerFacturaPage(): React.JSX.Element {
               {requiredFields.map((f, i) => (
                 <div
                   key={f.field}
-                  className={`flex items-start gap-3 px-5 py-4 ${i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'} ${f.new ? 'border-l-4 border-blue-500' : ''}`}
+                  className={`flex items-start gap-3 px-5 py-4 ${i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}`}
                 >
                   <BadgeCheck className="mt-0.5 h-5 w-5 flex-shrink-0 text-green-500" />
                   <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <p className="font-semibold text-slate-900 text-sm">{f.field}</p>
-                      {f.new && (
-                        <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700">
-                          Nuevo 2025
-                        </span>
-                      )}
-                    </div>
+                    <p className="font-semibold text-slate-900 text-sm">{f.field}</p>
                     <p className="text-xs text-slate-500 mt-0.5">{f.detail}</p>
                   </div>
                 </div>
@@ -500,14 +496,14 @@ export function NovafacturaComoHacerFacturaPage(): React.JSX.Element {
               label: 'Factura rectificativa — cómo corregir una factura',
             },
             { href: '/facturas/proforma', label: 'Factura proforma — qué es y para qué sirve' },
-            { href: '/verifactu', label: 'VeriFactu — el hash obligatorio en tus facturas' },
+            { href: '/verifactu', label: 'VeriFactu — qué es y cuándo se aplica' },
             { href: '/facturacion-online', label: 'Programa de facturación para autónomos' },
           ]}
         />
 
         <CtaDarkSection
           title="NovaFactura hace esto automáticamente"
-          description="Solo introduces el cliente y el concepto. El software calcula el IVA, aplica el IRPF, genera el hash y el QR de VeriFactu. Todo en 60 segundos."
+          description="Solo introduces el cliente y el concepto. El software calcula el IVA, aplica el IRPF, genera el hash y el QR de VeriFactu. Todo en un minuto."
           ctaText="Empezar gratis — hasta el 30 de junio de 2027 sin coste"
           showArrow
         />

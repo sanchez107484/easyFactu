@@ -355,7 +355,7 @@ const faqs = [
   },
   {
     q: '¿Qué es VeriFactu y cuándo será obligatorio?',
-    a: 'VeriFactu es el sistema de la Ley Antifraude 11/2021 que obliga a que el programa de facturación genere un registro inalterable de cada factura, con hash encadenado y código QR. Hacienda ha anunciado octubre de 2028 (pendiente de BOE), a la vez que la factura electrónica obligatoria. Con este programa ya lo cumples hoy.',
+    a: 'VeriFactu es el sistema de la Ley Antifraude 11/2021 que obliga a que el programa de facturación genere un registro inalterable de cada factura, con hash encadenado y código QR. El BOE del 25 de noviembre de 2026 fija el 6 de octubre de 2028, a la vez que la factura electrónica obligatoria. Con este programa ya lo cumples hoy.',
   },
 ];
 

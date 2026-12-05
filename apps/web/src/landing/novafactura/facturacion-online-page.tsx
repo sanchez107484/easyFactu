@@ -26,7 +26,7 @@ const PAGE_PATH = '/facturacion-online';
 const PAGE_URL = `${brandConfig.app.url}${PAGE_PATH}`;
 const PAGE_TITLE = `Programa de facturación para autónomos online | ${brandConfig.app.name}`;
 const PAGE_DESCRIPTION =
-  'Programa de facturación para autónomos online: presupuestos que pasan a factura, facturas recurrentes, control de cobros y uso desde el móvil. Sin tarjeta.';
+  'Programa de facturación para autónomos online: tu factura en un minuto con IVA e IRPF calculados, presupuestos, recurrentes y cobros. Gratis hasta el 30 de junio de 2027, sin tarjeta.';
 
 const faqs = [
   {
@@ -59,7 +59,7 @@ const faqs = [
   },
   {
     q: `¿${brandConfig.app.name} está adaptado a VeriFactu?`,
-    a: 'Casi. Cada factura ya incluye el hash encadenado y un código QR de verificación. El envío automático de los registros a la AEAT llegará incluido antes de que VeriFactu sea obligatorio, así que no tendrás que cambiar de programa.',
+    a: 'Casi. Cada factura ya incluye el hash encadenado y un código QR de verificación. El envío automático de los registros a la AEAT llegará incluido en tu plan, sin coste extra, así que no tendrás que cambiar de programa.',
   },
 ];
 
@@ -307,7 +307,7 @@ export function NovafacturaFacturacionOnlinePage(): React.JSX.Element {
               tiempo.
             </p>
             <p className="mt-4 text-base font-semibold text-indigo-700">
-              IVA e IRPF calculados solos · Gratis hasta el 30 de junio de 2027
+              Tu factura en un minuto · IVA e IRPF calculados · Gratis hasta el 30 de junio de 2027, sin tarjeta
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <Link

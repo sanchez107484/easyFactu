@@ -54,7 +54,7 @@ const faqs = [
   },
   {
     q: '¿NovaFactura está adaptado a VeriFactu?',
-    a: 'Casi, y preferimos decírtelo claro. NovaFactura ya genera en cada factura, bajo el NIF de cada cliente, el hash encadenado SHA-256 y un código QR de verificación. Estamos terminando la firma y el envío automático de los registros a la AEAT, que llegarán sin coste antes de que VeriFactu sea obligatorio (octubre de 2028, pendiente de BOE). Cuando estén listos publicaremos la declaración responsable del fabricante.',
+    a: 'Casi, y preferimos decírtelo claro. NovaFactura ya genera en cada factura, bajo el NIF de cada cliente, el hash encadenado SHA-256 y un código QR de verificación. Estamos terminando la firma y el envío automático de los registros a la AEAT, que llegarán sin coste sin coste extra. Cuando estén listos publicaremos la declaración responsable del fabricante.',
   },
   {
     q: '¿Hay un límite de facturas que puedo emitir al mes?',
@@ -365,7 +365,7 @@ export function NovafacturaAsesoriaPage() {
                 <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
                 <div>
                   <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
-                    Hacienda ha anunciado octubre de 2028 (pendiente de BOE).
+                    El BOE del 25 de noviembre de 2026 fija el 6 de octubre de 2028.
                   </p>
                   <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">
                     A partir de entonces, los sistemas informáticos de facturación deberán cumplir el
