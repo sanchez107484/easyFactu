@@ -19,10 +19,12 @@ export const nafacturaBrandConfig = {
     domain: 'www.nafactura.es',
     ogImage: '/brand/nafactura/og-imagen.png',
     supportEmail: 'info@nafactura.es',
-    legalEntity: 'NaFactura S.L.',
-    nif: '[NIF/CIF]',
-    address: '[Dirección fiscal completa]',
-    city: '[Ciudad]',
+    legalEntity: 'NaFactura',
+    nif: null,
+    address: null,
+    city: null,
+    legalStatusNotice:
+      'NaFactura es un proyecto en fase de lanzamiento, en proceso de constitución legal.',
     sameAs: ['https://www.linkedin.com/company/nafactura', 'https://www.instagram.com/na.factura'],
   },
   logos: {

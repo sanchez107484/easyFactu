@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { brandConfig } from '@easyfactura/brand-config';
 import { LegalPageWrapper } from '@/components/legal/LegalPageWrapper';
+import { LegalHolderRows } from '@/components/legal/LegalHolderRows';
 import { LegalSection } from '@/components/legal/LegalSection';
 
 export const metadata: Metadata = {
@@ -10,14 +11,14 @@ export const metadata: Metadata = {
 };
 
 export default function TratamientoDatosPage() {
-  const { name, legalEntity, nif, address, supportEmail } = brandConfig.app;
+  const { name, supportEmail } = brandConfig.app;
 
   return (
     <LegalPageWrapper
       path="/tratamiento-datos"
       title="Contrato de Tratamiento de Datos"
       subtitle="Acuerdo de encargo de tratamiento (DPA) conforme al artículo 28 del RGPD."
-      lastUpdated="14 de abril de 2026"
+      lastUpdated="5 de diciembre de 2026"
     >
       <div className="rounded-lg border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800">
         Este documento regula el tratamiento de datos personales realizado por {name} en nombre de
@@ -34,22 +35,7 @@ export default function TratamientoDatosPage() {
 
         <p className="mt-4 font-medium text-slate-700">Encargado del tratamiento</p>
         <dl className="mt-2 space-y-2 rounded-lg border border-slate-100 bg-slate-50 p-4 text-sm">
-          <div className="flex gap-2">
-            <dt className="min-w-32 font-medium text-slate-700">Razón social:</dt>
-            <dd>{legalEntity}</dd>
-          </div>
-          <div className="flex gap-2">
-            <dt className="min-w-32 font-medium text-slate-700">Nombre comercial:</dt>
-            <dd>{name}</dd>
-          </div>
-          <div className="flex gap-2">
-            <dt className="min-w-32 font-medium text-slate-700">NIF/CIF:</dt>
-            <dd>{nif}</dd>
-          </div>
-          <div className="flex gap-2">
-            <dt className="min-w-32 font-medium text-slate-700">Dirección:</dt>
-            <dd>{address}</dd>
-          </div>
+          <LegalHolderRows holderLabel="Titular:" addressLabel="Dirección:" />
           <div className="flex gap-2">
             <dt className="min-w-32 font-medium text-slate-700">Contacto:</dt>
             <dd>

@@ -49,10 +49,14 @@ export interface BrandConfig {
     domain: string;
     ogImage: string;
     supportEmail: string;
+    /** Legal holder name; the trade name until a company is registered */
     legalEntity: string;
-    nif: string;
-    address: string;
-    city: string;
+    /** null until the holder is registered; legal pages then show legalStatusNotice */
+    nif: string | null;
+    address: string | null;
+    city: string | null;
+    /** Shown on legal pages while nif is null (e.g. company being incorporated) */
+    legalStatusNotice: string | null;
     /** Social/entity profile URLs for Schema.org sameAs — brand-specific */
     sameAs: string[];
   };

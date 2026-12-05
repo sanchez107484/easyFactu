@@ -18,10 +18,12 @@ export const novafacturaBrandConfig = {
     domain: 'www.novafactura.es',
     ogImage: '/brand/novafactura/og-image.png',
     supportEmail: 'info@novafactura.es',
-    legalEntity: 'NovaFactura S.L.',
-    nif: '[NIF/CIF]',
-    address: '[Dirección fiscal completa]',
-    city: '[Ciudad]',
+    legalEntity: 'NovaFactura',
+    nif: null,
+    address: null,
+    city: null,
+    legalStatusNotice:
+      'NovaFactura es un proyecto en fase de lanzamiento, en proceso de constitución legal.',
     sameAs: [
       'https://www.linkedin.com/company/novafactura',
       'https://www.instagram.com/nova.factura',

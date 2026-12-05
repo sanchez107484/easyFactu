@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { brandConfig } from '@easyfactura/brand-config';
 import { LegalPageWrapper } from '@/components/legal/LegalPageWrapper';
+import { LegalHolderRows } from '@/components/legal/LegalHolderRows';
 import { LegalSection } from '@/components/legal/LegalSection';
 
 export const metadata: Metadata = {
@@ -10,29 +11,18 @@ export const metadata: Metadata = {
 };
 
 export default function PoliticaPrivacidadPage() {
-  const { name, legalEntity, nif, address, supportEmail } = brandConfig.app;
+  const { name, supportEmail } = brandConfig.app;
 
   return (
     <LegalPageWrapper
       path="/politica-privacidad"
       title="Política de Privacidad"
       subtitle="Cómo recopilamos, usamos y protegemos tus datos personales."
-      lastUpdated="22 de noviembre de 2026"
+      lastUpdated="5 de diciembre de 2026"
     >
       <LegalSection number="1." heading="Responsable del tratamiento">
         <dl className="space-y-2 rounded-lg border border-slate-100 bg-slate-50 p-4 text-sm">
-          <div className="flex gap-2">
-            <dt className="min-w-32 font-medium text-slate-700">Responsable:</dt>
-            <dd>{legalEntity}</dd>
-          </div>
-          <div className="flex gap-2">
-            <dt className="min-w-32 font-medium text-slate-700">NIF/CIF:</dt>
-            <dd>{nif}</dd>
-          </div>
-          <div className="flex gap-2">
-            <dt className="min-w-32 font-medium text-slate-700">Dirección:</dt>
-            <dd>{address}</dd>
-          </div>
+          <LegalHolderRows holderLabel="Responsable:" addressLabel="Dirección:" />
           <div className="flex gap-2">
             <dt className="min-w-32 font-medium text-slate-700">Email:</dt>
             <dd>
