@@ -3,6 +3,7 @@ import { Decimal } from '@prisma/client/runtime/library';
 import * as ExcelJS from 'exceljs';
 
 import type { ExportableInvoice } from './agency-export.service';
+import { isEuCountry } from '@easyfactura/shared-constants';
 
 /**
  * Generates Excel files in the format required by Cegid .
@@ -249,7 +250,7 @@ export class AgencyExportCegidService {
     if (customer.type === 'INTRACOMMUNITY') return 'Intracomunitario';
     const country = (customer.country ?? 'ES').toUpperCase();
     if (country === 'ES') return 'Nacional';
-    if (AgencyExportCegidService.EU_COUNTRIES.has(country)) return 'Intracomunitario';
+    if (isEuCountry(country)) return 'Intracomunitario';
     return 'Exportación';
   }
 
@@ -272,33 +273,4 @@ export class AgencyExportCegidService {
         return 'Otro';
     }
   }
-
-  private static readonly EU_COUNTRIES = new Set([
-    'AT',
-    'BE',
-    'BG',
-    'HR',
-    'CY',
-    'CZ',
-    'DK',
-    'EE',
-    'FI',
-    'FR',
-    'DE',
-    'GR',
-    'HU',
-    'IE',
-    'IT',
-    'LV',
-    'LT',
-    'LU',
-    'MT',
-    'NL',
-    'PL',
-    'PT',
-    'RO',
-    'SK',
-    'SI',
-    'SE',
-  ]);
 }

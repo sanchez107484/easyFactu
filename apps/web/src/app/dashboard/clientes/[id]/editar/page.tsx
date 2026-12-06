@@ -5,7 +5,12 @@ import { useRouter, useParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
-import { CustomerType, UpdateCustomerInput, TaxRegime } from '@easyfactura/shared-types';
+import {
+  CustomerType,
+  UpdateCustomerInput,
+  TaxRegime,
+  isForeignCustomerType,
+} from '@easyfactura/shared-types';
 import { customerFormSchema, CustomerFormData } from '@/lib/validators/customer.schema';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -103,16 +108,18 @@ function EditCustomerForm({ customerId, defaultValues, originalNif }: EditFormPr
   const handleTypeSelect = useCallback(
     (type: CustomerType) => {
       form.setValue('type', type, { shouldValidate: false });
-      // Solo reset del NIF si cambia de/a intracomunitario
-      if (type === CustomerType.INTRACOMMUNITY || selectedType === CustomerType.INTRACOMMUNITY) {
+      const isForeignType = isForeignCustomerType(type);
+      const wasForeignType = isForeignCustomerType(selectedType);
+      // Solo reset del NIF si cambia a/desde un identificador no español
+      if (type !== selectedType && (isForeignType || wasForeignType)) {
         form.resetField('nif');
       }
       form.resetField('legalName');
-      if (type === CustomerType.INTRACOMMUNITY) {
+      if (isForeignType && type !== selectedType) {
         form.setValue('country', '');
         form.resetField('province');
         form.resetField('postalCode');
-      } else if (selectedType === CustomerType.INTRACOMMUNITY) {
+      } else if (!isForeignType && wasForeignType) {
         form.setValue('country', 'ES');
       }
     },

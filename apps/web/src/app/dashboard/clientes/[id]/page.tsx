@@ -40,6 +40,7 @@ import {
   Briefcase,
   Building2,
   Globe,
+  Plane,
   Landmark,
   TrendingUp,
   Receipt,
@@ -90,6 +91,10 @@ const TYPE_CONFIG: Record<
   [CustomerType.INTRACOMMUNITY]: {
     label: 'Intracomunitario',
     icon: <Globe className="h-3.5 w-3.5" />,
+    variant: 'outline',
+  },  [CustomerType.FOREIGN]: {
+    label: 'Extranjero',
+    icon: <Plane className="h-3.5 w-3.5" />,
     variant: 'outline',
   },
 };

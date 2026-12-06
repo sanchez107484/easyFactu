@@ -46,6 +46,8 @@ interface InvoiceLineItemProps {
   autoFocusDescription?: boolean;
   /** True when the tenant is in REAGYP regime — IVA does not apply per line. */
   isReagyp?: boolean;
+  /** EU / non-EU customer: catalog products come in at 0 % VAT (the user can still change it) */
+  isVatFreeCustomer?: boolean;
   /** True cuando la factura es rectificativa — permite precios/totales negativos */
   allowNegativePrice?: boolean;
 }
@@ -230,6 +232,7 @@ export function InvoiceLineItem({
   onFocus,
   autoFocusDescription = false,
   isReagyp = false,
+  isVatFreeCustomer = false,
   allowNegativePrice = false,
 }: InvoiceLineItemProps) {
   const line: ExtendedLineData = useWatch({ control: form.control, name: `lines.${index}` }) ?? {};
@@ -378,8 +381,10 @@ export function InvoiceLineItem({
             form.setValue(`lines.${index}.unitPrice`, Number(product.unitPrice), {
               shouldValidate: true,
             });
-            // In REAGYP, IVA = 0 — compensation applies at invoice level
-            form.setValue(`lines.${index}.taxRate`, isReagyp ? 0 : Number(product.taxRate), {
+            // In REAGYP, IVA = 0 — compensation applies at invoice level.
+            // EU / non-EU customers are normally invoiced without Spanish VAT.
+            const isVatFree = isReagyp || isVatFreeCustomer;
+            form.setValue(`lines.${index}.taxRate`, isVatFree ? 0 : Number(product.taxRate), {
               shouldValidate: true,
             });
             form.setValue(`lines.${index}.productId`, product.id);

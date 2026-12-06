@@ -23,6 +23,7 @@ import {
   useInvoice,
 } from '@/hooks/use-invoices';
 import { InvoiceLineItem } from '@/components/facturas/InvoiceLineItem';
+import { ForeignCustomerTaxNotice } from '@/components/facturas/ForeignCustomerTaxNotice';
 import { useDefaultTemplate } from '@/hooks/use-invoice-templates';
 import { useInvoiceSeries } from '@/hooks/use-invoice-series';
 import { useTenant } from '@/hooks/use-tenant';
@@ -38,6 +39,7 @@ import {
   InvoiceDefaults,
   Frequency,
   TaxRegime,
+  CustomerType,
 } from '@easyfactura/shared-types';
 import { EQUIVALENCE_SURCHARGE_RATES } from '@easyfactura/shared-constants';
 import { useCustomers, useSharedCustomerPool, useImportFromPool } from '@/hooks/use-customers';
@@ -61,7 +63,8 @@ import { useCreateRecurringInvoice } from '@/hooks/use-recurring-invoices';
 import { SaveAsDefaultBanner } from '@/components/facturas/SaveAsDefaultBanner';
 import { useInvoiceFormKeyDown } from '@/hooks/use-invoice-form-key-down';
 import { useDebounce } from '@/hooks/use-debounce';
-import { useIntracommunityLegalNotes } from '@/hooks/use-intracommunity-legal-notes';
+import { useCustomerLegalNotes } from '@/hooks/use-customer-legal-notes';
+import { useForeignCustomerTaxDefaults } from '@/hooks/use-foreign-customer-tax-defaults';
 import { InvoiceFormHeader } from './_components/invoice-form-header';
 import { InvoiceGeneralDataCard } from './_components/invoice-general-data-card';
 import { DiscountsSectionGeneral } from '@/components/facturas/DiscountsSectionGeneral';
@@ -247,11 +250,6 @@ function InvoiceForm({
 
   const [lastAddedIndex, setLastAddedIndex] = useState<number | null>(null);
 
-  const handleAddLine = () => {
-    append({ ...EMPTY_LINE });
-    setLastAddedIndex(fields.length);
-  };
-
   const handleDuplicateLine = (index: number) => {
     const line = form.getValues(`lines.${index}`);
     append({ ...line });
@@ -267,7 +265,7 @@ function InvoiceForm({
     customers.find((c) => c.id === watchedValues.customerId) ??
     (editDraftId ? (sourceCustomer ?? undefined) : undefined);
 
-  const hasIntracommunityNote = useIntracommunityLegalNotes(
+  const hasCustomerLegalNote = useCustomerLegalNotes(
     selectedCustomer?.type,
     (watchedValues.lines ?? []).map((line) => line._mode),
     {
@@ -275,6 +273,24 @@ function InvoiceForm({
       setNotes: (notes) => form.setValue('notes', notes, { shouldDirty: true }),
     },
   );
+
+  const { isForeignCustomer, removeSpanishTaxes } = useForeignCustomerTaxDefaults(
+    watchedValues.customerId,
+    selectedCustomer?.type,
+    !!(editDraftId || isDuplicate),
+    {
+      getLineTaxRates: () => (form.getValues('lines') ?? []).map((line) => line.taxRate),
+      setLineTaxRate: (index, rate) =>
+        form.setValue(`lines.${index}.taxRate`, rate, { shouldDirty: true }),
+      getIrpfPercent: () => form.getValues('irpfPercent'),
+      setIrpfPercent: (percent) => form.setValue('irpfPercent', percent, { shouldDirty: true }),
+    },
+  );
+
+  const handleAddLine = () => {
+    append({ ...EMPTY_LINE, taxRate: isForeignCustomer ? 0 : EMPTY_LINE.taxRate });
+    setLastAddedIndex(fields.length);
+  };
 
   // Auto-populate compensacionPercent when the customer or tenant changes.
   // This sets the sensible default but leaves the user free to override it.
@@ -748,6 +764,7 @@ function InvoiceForm({
                         onFocus={() => setActiveSection('lines-section')}
                         autoFocusDescription={index === lastAddedIndex}
                         isReagyp={showCompensacion}
+                        isVatFreeCustomer={isForeignCustomer}
                         allowNegativePrice={isRectificativa}
                       />
                     ))}
@@ -783,6 +800,14 @@ function InvoiceForm({
                   )}
                 </CardContent>
               </Card>
+
+              {isForeignCustomer && (
+                <ForeignCustomerTaxNotice
+                  taxedLineCount={linesData.filter((line) => line.taxRate > 0).length}
+                  irpfPercent={watchedValues.irpfPercent}
+                  onRemoveTaxes={removeSpanishTaxes}
+                />
+              )}
 
               {/* ── Descuentos y retenciones ── */}
               <Card>
@@ -878,11 +903,11 @@ function InvoiceForm({
                       placeholder="Información adicional para el cliente..."
                       rows={3}
                     />
-                    {hasIntracommunityNote && (
+                    {hasCustomerLegalNote && (
                       <p className="mt-2 text-xs text-muted-foreground">
-                        Cliente intracomunitario: hemos añadido la mención legal obligatoria
-                        (entrega de bienes o inversión del sujeto pasivo). Revísala antes de
-                        confirmar.
+                        {selectedCustomer?.type === CustomerType.FOREIGN
+                          ? 'Cliente extranjero: hemos añadido la mención legal obligatoria (exportación o servicio no sujeto a IVA en España). Revísala antes de confirmar; si el cliente es un particular, puede corresponder IVA español.'
+                          : 'Cliente intracomunitario: hemos añadido la mención legal obligatoria (entrega de bienes o inversión del sujeto pasivo). Revísala antes de confirmar.'}
                       </p>
                     )}
                   </section>

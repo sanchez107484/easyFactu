@@ -1,6 +1,9 @@
 export { validateNif, isValidNif, getNifType, NifType } from './nif-validator';
 export type { NifValidationResult } from './nif-validator';
 
+export { validateForeignTaxId, normalizeForeignTaxId } from './foreign-tax-id-validator';
+export type { ForeignTaxIdValidationResult } from './foreign-tax-id-validator';
+
 export { validateIban, isValidIban, formatIban } from './iban-validator';
 export type { IbanValidationResult } from './iban-validator';
 

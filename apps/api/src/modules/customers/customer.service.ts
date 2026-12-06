@@ -3,23 +3,29 @@ import {
   NotFoundException,
   ConflictException,
   ForbiddenException,
+  BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma, AccountType, CustomerType as PrismaCustomerType } from '@prisma/client';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { UpdateCustomerDto } from './dto/update-customer.dto';
 import { QueryCustomerDto } from './dto/query-customer.dto';
-import { validateNif } from '@easyfactura/shared-validators';
+import { CustomerType, isForeignCustomerType } from '@easyfactura/shared-types';
+import {
+  CustomerTaxFields,
+  findCustomerTaxFieldsError,
+  haveTaxFieldsChanged,
+  normalizeCustomerTaxId,
+} from './customer-tax-fields';
 
 @Injectable()
 export class CustomerService {
   constructor(private prisma: PrismaService) {}
 
   async create(tenantId: string, dto: CreateCustomerDto) {
-    const nif = dto.nif?.toUpperCase().trim();
-    if (!validateNif(nif)) {
-      throw new ConflictException('El NIF/DNI/NIE no es válido');
-    }
+    const nif = normalizeCustomerTaxId(dto.type, dto.nif);
+    const country = this.resolveCountry(dto.type, dto.country);
+    this.assertTaxFieldsMatchType({ type: dto.type, nif, postalCode: dto.postalCode, country });
 
     // Check if NIF already exists for this tenant (case-insensitive)
     const existing = await this.prisma.customer.findFirst({
@@ -36,8 +42,10 @@ export class CustomerService {
     return this.prisma.customer.create({
       data: {
         ...dto,
+        ...this.spanishRegimeFlags(dto.type),
         type: dto.type as unknown as PrismaCustomerType,
         nif,
+        country: country ?? undefined,
         tenantId,
       },
     });
@@ -128,11 +136,23 @@ export class CustomerService {
 
   async update(tenantId: string, id: string, dto: UpdateCustomerDto) {
     const customer = await this.findOne(tenantId, id);
+    const storedTaxFields: CustomerTaxFields = {
+      type: customer.type as unknown as CustomerType,
+      nif: customer.nif,
+      postalCode: customer.postalCode,
+      country: customer.country,
+    };
+    const taxFields = this.mergeTaxFields(customer, dto);
+    // Customers saved before these rules (e.g. imported) stay editable while
+    // their tax data is left as it is.
+    if (haveTaxFieldsChanged(storedTaxFields, taxFields)) {
+      this.assertTaxFieldsMatchType(taxFields);
+    }
 
     // If updating NIF, check it's not already used by another customer
-    if (dto.nif && dto.nif !== customer.nif) {
+    if (taxFields.nif !== customer.nif) {
       const existing = await this.prisma.customer.findFirst({
-        where: { tenantId, nif: dto.nif, id: { not: id } },
+        where: { tenantId, nif: { equals: taxFields.nif, mode: 'insensitive' }, id: { not: id } },
       });
 
       if (existing) {
@@ -142,6 +162,9 @@ export class CustomerService {
 
     const data: Prisma.CustomerUpdateInput = {
       ...dto,
+      ...this.spanishRegimeFlags(taxFields.type),
+      nif: haveTaxFieldsChanged(storedTaxFields, taxFields) ? taxFields.nif : undefined,
+      country: taxFields.country ?? undefined,
       type: dto.type as unknown as PrismaCustomerType,
       legalName: dto.legalName !== undefined ? dto.legalName.trim() || null : undefined,
     };
@@ -150,6 +173,44 @@ export class CustomerService {
       where: { id },
       data,
     });
+  }
+
+  /** Spanish customer types are always ES; foreign ones keep the given ISO code. */
+  private resolveCountry(type: CustomerType, country: string | null | undefined) {
+    const countryCode = country?.trim().toUpperCase() || null;
+    return isForeignCustomerType(type) ? countryCode : (countryCode ?? 'ES');
+  }
+
+  /** Tax fields as they will be after the update: the DTO over the stored customer. */
+  private mergeTaxFields(
+    customer: {
+      type: PrismaCustomerType;
+      nif: string;
+      postalCode: string | null;
+      country: string | null;
+    },
+    dto: UpdateCustomerDto
+  ): CustomerTaxFields {
+    const type = dto.type ?? (customer.type as unknown as CustomerType);
+    return {
+      type,
+      nif: normalizeCustomerTaxId(type, dto.nif ?? customer.nif),
+      postalCode: dto.postalCode !== undefined ? dto.postalCode : customer.postalCode,
+      country:
+        dto.country !== undefined || dto.type !== undefined
+          ? this.resolveCountry(type, dto.country ?? customer.country)
+          : customer.country,
+    };
+  }
+
+  /** REAGYP and Recargo de Equivalencia are Spanish regimes: never on an EU or non-EU customer. */
+  private spanishRegimeFlags(type: CustomerType) {
+    return isForeignCustomerType(type) ? { isReagyp: false, hasEquivalenceSurcharge: false } : {};
+  }
+
+  private assertTaxFieldsMatchType(fields: CustomerTaxFields): void {
+    const error = findCustomerTaxFieldsError(fields);
+    if (error) throw new BadRequestException(error);
   }
 
   async remove(tenantId: string, id: string) {

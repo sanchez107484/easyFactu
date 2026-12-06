@@ -37,6 +37,16 @@ export enum CustomerType {
   SELF_EMPLOYED = 'SELF_EMPLOYED',
   PUBLIC_ENTITY = 'PUBLIC_ENTITY',
   INTRACOMMUNITY = 'INTRACOMMUNITY',
+  /** Business or individual outside Spain and the EU (e.g. a US company) */
+  FOREIGN = 'FOREIGN',
+}
+
+/**
+ * Customers identified by a non-Spanish tax ID (EU VAT number or a foreign
+ * identifier), whose country is not Spain.
+ */
+export function isForeignCustomerType(type: CustomerType | string | undefined | null): boolean {
+  return type === CustomerType.INTRACOMMUNITY || type === CustomerType.FOREIGN;
 }
 
 export enum ProductType {
@@ -625,7 +635,7 @@ export interface Invoice {
   rectificationReason: string | null;
   rectificationType: RectificationType | null;
   rectifiedInvoice?: Invoice | null;
-   rectificativeInvoices?: Array<{
+  rectificativeInvoices?: Array<{
     id: string;
     number: string | null;
     issueDate: string;

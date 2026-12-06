@@ -1,4 +1,5 @@
 import { InvoiceLayout, Invoice, Tenant } from '@easyfactura/shared-types';
+import { DEFAULT_COUNTRY, getCountryName } from '@easyfactura/shared-constants';
 
 interface HeaderBlockProps {
   layout: InvoiceLayout;
@@ -61,7 +62,12 @@ function CustomerInfo({ invoice }: { invoice: Invoice }) {
     : invoice.customer?.postalCode;
   const city = hasSnapshot ? invoice.customerSnapshotCity : invoice.customer?.city;
   const province = hasSnapshot ? invoice.customerSnapshotProvince : invoice.customer?.province;
+  const country = hasSnapshot ? invoice.customerSnapshotCountry : invoice.customer?.country;
   const email = hasSnapshot ? invoice.customerSnapshotEmail : invoice.customer?.email;
+  const cityLine = [[postalCode, city].filter(Boolean).join(' '), province]
+    .filter(Boolean)
+    .join(', ');
+  const isAbroad = !!country && country.toUpperCase() !== DEFAULT_COUNTRY;
 
   if (!name && !nif) return null;
   return (
@@ -73,11 +79,8 @@ function CustomerInfo({ invoice }: { invoice: Invoice }) {
       {legalName && legalName !== name && <span>{legalName}</span>}
       <span>{nif}</span>
       {address && <span>{address}</span>}
-      {(postalCode || city || province) && (
-        <span>
-          {postalCode} {city}, {province}
-        </span>
-      )}
+      {cityLine && <span>{cityLine}</span>}
+      {isAbroad && <span>{getCountryName(country)}</span>}
       {email && <span>{email}</span>}
     </div>
   );

@@ -21,6 +21,7 @@ import {
   Building2,
   Globe,
   Landmark,
+  Plane,
   AlertCircle,
   CheckCircle2,
   UserCheck,
@@ -43,7 +44,9 @@ interface TypeOption {
   nifHint: string;
   showLegalName: boolean;
   legalNameLabel: string;
-  isIntracommunity: boolean;
+  /** Non-Spanish tax ID: free format, own country and postal code */
+  isForeign: boolean;
+  countryPlaceholder: string;
 }
 
 export const TYPE_OPTIONS: TypeOption[] = [
@@ -57,7 +60,8 @@ export const TYPE_OPTIONS: TypeOption[] = [
     nifHint: 'DNI (8 dígitos + letra) o NIE (X/Y/Z + 7 dígitos + letra)',
     showLegalName: false,
     legalNameLabel: '',
-    isIntracommunity: false,
+    isForeign: false,
+    countryPlaceholder: 'ES',
   },
   {
     value: CustomerType.SELF_EMPLOYED,
@@ -69,7 +73,8 @@ export const TYPE_OPTIONS: TypeOption[] = [
     nifHint: 'DNI (8 dígitos + letra) o NIE (X/Y/Z + 7 dígitos + letra)',
     showLegalName: false,
     legalNameLabel: '',
-    isIntracommunity: false,
+    isForeign: false,
+    countryPlaceholder: 'ES',
   },
   {
     value: CustomerType.COMPANY,
@@ -81,7 +86,8 @@ export const TYPE_OPTIONS: TypeOption[] = [
     nifHint: 'CIF de la sociedad (una letra + 7 dígitos)',
     showLegalName: true,
     legalNameLabel: 'Razón social',
-    isIntracommunity: false,
+    isForeign: false,
+    countryPlaceholder: 'ES',
   },
   {
     value: CustomerType.PUBLIC_ENTITY,
@@ -93,7 +99,8 @@ export const TYPE_OPTIONS: TypeOption[] = [
     nifHint: 'CIF de la entidad pública (P/Q/S + 7 dígitos + letra de control)',
     showLegalName: true,
     legalNameLabel: 'Nombre oficial',
-    isIntracommunity: false,
+    isForeign: false,
+    countryPlaceholder: 'ES',
   },
   {
     value: CustomerType.INTRACOMMUNITY,
@@ -105,7 +112,21 @@ export const TYPE_OPTIONS: TypeOption[] = [
     nifHint: 'Número de IVA intracomunitario del país de origen',
     showLegalName: false,
     legalNameLabel: '',
-    isIntracommunity: true,
+    isForeign: true,
+    countryPlaceholder: 'DE',
+  },
+  {
+    value: CustomerType.FOREIGN,
+    label: 'Extranjero',
+    description: 'Empresa o particular de fuera de la UE (EE. UU., Reino Unido, Suiza…)',
+    icon: <Plane className="h-5 w-5" />,
+    nifLabel: 'Identificador fiscal',
+    nifPlaceholder: '12-3456789',
+    nifHint: 'El identificador fiscal de su país (por ejemplo, el EIN en EE. UU.)',
+    showLegalName: true,
+    legalNameLabel: 'Razón social',
+    isForeign: true,
+    countryPlaceholder: 'US',
   },
 ];
 
@@ -248,7 +269,7 @@ export function CustomerFormFields({
                   id="nif"
                   {...form.register('nif', {
                     onChange: (e) => {
-                      if (!currentTypeOption.isIntracommunity) {
+                      if (!currentTypeOption.isForeign) {
                         e.target.value = e.target.value.toUpperCase();
                       }
                     },
@@ -256,9 +277,9 @@ export function CustomerFormFields({
                   placeholder={currentTypeOption.nifPlaceholder}
                   className={cn(
                     'pr-8',
-                    !currentTypeOption.isIntracommunity && 'uppercase font-mono tracking-wider',
+                    !currentTypeOption.isForeign && 'uppercase font-mono tracking-wider',
                   )}
-                  maxLength={currentTypeOption.isIntracommunity ? 20 : 9}
+                  maxLength={currentTypeOption.isForeign ? 20 : 9}
                   autoComplete="off"
                 />
                 {isSearching && (
@@ -355,29 +376,22 @@ export function CustomerFormFields({
             />
           </div>
 
-          {!currentTypeOption.isIntracommunity && (
-            <div className="col-span-2 space-y-2">
-              <Label htmlFor="postalCode">
-                C. Postal{' '}
-                <span className="text-muted-foreground text-xs font-normal">(opcional)</span>
-              </Label>
-              <Input
-                id="postalCode"
-                {...form.register('postalCode')}
-                placeholder="28001"
-                maxLength={5}
-                autoComplete="postal-code"
-              />
-              <FieldError message={form.formState.errors.postalCode?.message} />
-            </div>
-          )}
+          <div className="col-span-2 space-y-2">
+            <Label htmlFor="postalCode">
+              C. Postal{' '}
+              <span className="text-muted-foreground text-xs font-normal">(opcional)</span>
+            </Label>
+            <Input
+              id="postalCode"
+              {...form.register('postalCode')}
+              placeholder={currentTypeOption.isForeign ? '' : '28001'}
+              maxLength={currentTypeOption.isForeign ? 10 : 5}
+              autoComplete="postal-code"
+            />
+            <FieldError message={form.formState.errors.postalCode?.message} />
+          </div>
 
-          <div
-            className={cn(
-              'space-y-2',
-              currentTypeOption.isIntracommunity ? 'col-span-6' : 'col-span-4',
-            )}
-          >
+          <div className="col-span-4 space-y-2">
             <Label htmlFor="city">
               Ciudad <span className="text-muted-foreground text-xs font-normal">(opcional)</span>
             </Label>
@@ -389,7 +403,7 @@ export function CustomerFormFields({
             />
           </div>
 
-          {!currentTypeOption.isIntracommunity && (
+          {!currentTypeOption.isForeign && (
             <div className="col-span-4 space-y-2">
               <Label>
                 Provincia{' '}
@@ -414,14 +428,11 @@ export function CustomerFormFields({
           )}
 
           <div
-            className={cn(
-              'space-y-2',
-              currentTypeOption.isIntracommunity ? 'col-span-6' : 'col-span-2',
-            )}
+            className={cn('space-y-2', currentTypeOption.isForeign ? 'col-span-4' : 'col-span-2')}
           >
             <Label htmlFor="country">
               País
-              {currentTypeOption.isIntracommunity ? (
+              {currentTypeOption.isForeign ? (
                 <span className="text-destructive"> *</span>
               ) : (
                 <span className="text-muted-foreground text-xs font-normal"> (opcional)</span>
@@ -430,13 +441,19 @@ export function CustomerFormFields({
             <Input
               id="country"
               {...form.register('country')}
-              placeholder={currentTypeOption.isIntracommunity ? 'DE' : 'ES'}
+              placeholder={currentTypeOption.countryPlaceholder}
               maxLength={2}
               className="uppercase"
-              readOnly={!currentTypeOption.isIntracommunity}
+              readOnly={!currentTypeOption.isForeign}
             />
-            {currentTypeOption.isIntracommunity && (
-              <p className="text-xs text-muted-foreground">Código ISO alpha-2</p>
+            {currentTypeOption.isForeign && (
+              <p className="text-xs text-muted-foreground">
+                Código ISO de 2 letras ({currentTypeOption.countryPlaceholder}
+                {currentTypeOption.value === CustomerType.FOREIGN
+                  ? ' = Estados Unidos'
+                  : ' = Alemania'}
+                )
+              </p>
             )}
             <FieldError message={form.formState.errors.country?.message} />
           </div>
@@ -444,7 +461,7 @@ export function CustomerFormFields({
       </div>
 
       {/* ── FILA 4: REAGYP (solo si el tenant emisor está en REAGYP) ── */}
-      {showReagypToggle && (
+      {showReagypToggle && !currentTypeOption.isForeign && (
         <div className="rounded-xl border bg-card p-5">
           <SectionLabel>Régimen fiscal del cliente</SectionLabel>
           <div className="flex items-center justify-between gap-4">
@@ -471,31 +488,34 @@ export function CustomerFormFields({
         </div>
       )}
 
-      {/* ── FILA 5: Recargo de Equivalencia ── */}
-      <div className="rounded-xl border bg-card px-4 py-3">
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <SectionLabel>Recargo de Equivalencia</SectionLabel>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Aplica el recargo de equivalencia (Art. 161 LIVA). Tipos: 21%→5,2% | 10%→1,4% | 4%→0,5%.
-              {showReagypToggle && ' Incompatible con REAGYP.'}
-            </p>
-            {showReagypToggle && form.watch('isReagyp') && (
-              <p className="flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-400 mt-1.5">
-                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                Desactiva REAGYP para activar el Recargo de Equivalencia.
+      {/* ── FILA 5: Recargo de Equivalencia (solo clientes españoles) ── */}
+      {!currentTypeOption.isForeign && (
+        <div className="rounded-xl border bg-card px-4 py-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <SectionLabel>Recargo de Equivalencia</SectionLabel>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Aplica el recargo de equivalencia (Art. 161 LIVA). Tipos: 21%→5,2% | 10%→1,4% |
+                4%→0,5%.
+                {showReagypToggle && ' Incompatible con REAGYP.'}
               </p>
-            )}
-            <FieldError message={form.formState.errors.hasEquivalenceSurcharge?.message} />
+              {showReagypToggle && form.watch('isReagyp') && (
+                <p className="flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-400 mt-1.5">
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                  Desactiva REAGYP para activar el Recargo de Equivalencia.
+                </p>
+              )}
+              <FieldError message={form.formState.errors.hasEquivalenceSurcharge?.message} />
+            </div>
+            <Switch
+              id="hasEquivalenceSurcharge"
+              checked={form.watch('hasEquivalenceSurcharge') ?? false}
+              disabled={showReagypToggle && !!form.watch('isReagyp')}
+              onCheckedChange={(checked) => form.setValue('hasEquivalenceSurcharge', checked)}
+            />
           </div>
-          <Switch
-            id="hasEquivalenceSurcharge"
-            checked={form.watch('hasEquivalenceSurcharge') ?? false}
-            disabled={showReagypToggle && !!form.watch('isReagyp')}
-            onCheckedChange={(checked) => form.setValue('hasEquivalenceSurcharge', checked)}
-          />
         </div>
-      </div>
+      )}
 
       {/* ── FILA 6: Notas internas ── */}
       <div className="rounded-xl border bg-card p-5">

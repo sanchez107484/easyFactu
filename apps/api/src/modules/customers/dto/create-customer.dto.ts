@@ -9,8 +9,6 @@ import {
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CustomerType } from '@easyfactura/shared-types';
-import { IsValidNif } from '../../../common/validators/is-valid-nif.validator';
-import { IsValidSpanishPostalCode } from '../../../common/validators/is-valid-postal-code.validator';
 import { IsNotReagypAndEquivalenceSurcharge } from '../../../common/validators/is-not-reagyp-and-equivalence-surcharge.validator';
 
 export class CreateCustomerDto {
@@ -30,9 +28,14 @@ export class CreateCustomerDto {
   @IsEnum(CustomerType, { message: 'Tipo de cliente no válido' })
   type!: CustomerType;
 
-  @ApiProperty({ description: 'NIF/CIF/NIE del cliente (según tipo)' })
+  /** Format checked against `type` in CustomerService (findCustomerTaxFieldsError). */
+  @ApiProperty({
+    description:
+      'NIF/CIF/NIE para clientes españoles; NIF-IVA o identificador fiscal extranjero para INTRACOMMUNITY y FOREIGN',
+  })
   @IsString()
-  @IsValidNif()
+  @MinLength(2, { message: 'El identificador fiscal es obligatorio' })
+  @MaxLength(20, { message: 'El identificador fiscal no puede superar los 20 caracteres' })
   nif!: string;
 
   @ApiPropertyOptional({ description: 'Dirección del cliente' })
@@ -41,10 +44,10 @@ export class CreateCustomerDto {
   @MaxLength(200, { message: 'La dirección no puede superar los 200 caracteres' })
   address?: string;
 
-  @ApiPropertyOptional({ description: 'Código postal (5 dígitos)' })
+  @ApiPropertyOptional({ description: 'Código postal (5 dígitos en España)' })
   @IsOptional()
   @IsString()
-  @IsValidSpanishPostalCode()
+  @MaxLength(10, { message: 'El código postal no puede superar los 10 caracteres' })
   postalCode?: string;
 
   @ApiPropertyOptional({ description: 'Ciudad' })

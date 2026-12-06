@@ -952,6 +952,7 @@ enum CustomerType {
   SELF_EMPLOYED
   INTRACOMMUNITY
   PUBLIC_ENTITY
+  FOREIGN
 }
 
 enum ProductType {

@@ -65,6 +65,7 @@ const TYPE_LABELS: Record<CustomerType, string> = {
   [CustomerType.COMPANY]: 'Empresa',
   [CustomerType.PUBLIC_ENTITY]: 'Entidad Pública',
   [CustomerType.INTRACOMMUNITY]: 'Intracomunitario',
+  [CustomerType.FOREIGN]: 'Extranjero',
 };
 
 const TYPE_BADGE_VARIANT: Record<CustomerType, 'default' | 'secondary' | 'outline'> = {
@@ -73,6 +74,7 @@ const TYPE_BADGE_VARIANT: Record<CustomerType, 'default' | 'secondary' | 'outlin
   [CustomerType.COMPANY]: 'default',
   [CustomerType.PUBLIC_ENTITY]: 'default',
   [CustomerType.INTRACOMMUNITY]: 'outline',
+  [CustomerType.FOREIGN]: 'outline',
 };
 
 // ==================== SUB-COMPONENTS ====================

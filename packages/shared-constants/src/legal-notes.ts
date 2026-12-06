@@ -15,3 +15,15 @@ export const INTRACOMMUNITY_LEGAL_NOTES = {
 } as const;
 
 export type IntracommunityLegalNoteKind = keyof typeof INTRACOMMUNITY_LEGAL_NOTES;
+
+/**
+ * Mandatory legal mentions for invoices to customers outside the EU
+ * (Ley 37/1992 del IVA and art. 6.1.j of the Reglamento de facturación).
+ */
+export const EXPORT_LEGAL_NOTES = {
+  /** Goods shipped outside the EU */
+  GOODS: 'Exportación exenta de IVA según el artículo 21 de la Ley 37/1992.',
+  /** B2B services to a business established outside the EU */
+  SERVICES:
+    'Operación no sujeta a IVA en España por reglas de localización (artículo 69 de la Ley 37/1992).',
+} as const satisfies Record<IntracommunityLegalNoteKind, string>;

@@ -5,7 +5,12 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
-import { CustomerType, CreateCustomerInput, TaxRegime } from '@easyfactura/shared-types';
+import {
+  CustomerType,
+  CreateCustomerInput,
+  TaxRegime,
+  isForeignCustomerType,
+} from '@easyfactura/shared-types';
 import { customerFormSchema, CustomerFormData } from '@/lib/validators/customer.schema';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Loader2, Upload } from 'lucide-react';
@@ -69,7 +74,7 @@ export default function NuevoClientePage() {
       form.setValue('type', type, { shouldValidate: false });
       form.resetField('nif');
       form.resetField('legalName');
-      if (type === CustomerType.INTRACOMMUNITY) {
+      if (isForeignCustomerType(type)) {
         form.setValue('country', '');
         form.resetField('province');
         form.resetField('postalCode');

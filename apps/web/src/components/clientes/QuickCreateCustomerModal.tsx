@@ -3,7 +3,12 @@
 import { useCallback, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CustomerType, CreateCustomerInput, Customer } from '@easyfactura/shared-types';
+import {
+  CustomerType,
+  CreateCustomerInput,
+  Customer,
+  isForeignCustomerType,
+} from '@easyfactura/shared-types';
 import { customerFormSchema, CustomerFormData } from '@/lib/validators/customer.schema';
 import { Button } from '@/components/ui/button';
 import {
@@ -81,7 +86,7 @@ export function QuickCreateCustomerModal({
       form.setValue('type', type, { shouldValidate: false });
       form.resetField('nif');
       form.resetField('legalName');
-      if (type === CustomerType.INTRACOMMUNITY) {
+      if (isForeignCustomerType(type)) {
         form.setValue('country', '');
         form.resetField('province');
         form.resetField('postalCode');

@@ -1,10 +1,7 @@
 import { useEffect } from 'react';
-import { CustomerType } from '@easyfactura/shared-types';
+import type { CustomerType } from '@easyfactura/shared-types';
 import type { LineMode } from '@/lib/invoice-line-types';
-import {
-  requiredIntracommunityNotes,
-  syncIntracommunityNotes,
-} from '@/lib/intracommunity-legal-notes';
+import { requiredLegalNotes, syncLegalNotes } from '@/lib/customer-legal-notes';
 
 interface NotesAccessor {
   getNotes: () => string | undefined;
@@ -12,28 +9,25 @@ interface NotesAccessor {
 }
 
 /**
- * Keeps the intra-EU legal mention in the invoice notes while the selected
- * customer is intracommunity. Runs only when the customer or the kind of lines
- * (goods / services) changes, so a mention the user deletes stays deleted.
+ * Keeps the VAT legal mention (intra-EU or export) in the invoice notes while
+ * the selected customer needs one. Runs only when the customer or the kind of
+ * lines (goods / services) changes, so a mention the user deletes stays deleted.
  * Does nothing until the customer is known (e.g. while the list loads).
  *
- * @returns whether the invoice currently needs an intracommunity mention.
+ * @returns whether the invoice currently needs a legal mention.
  */
-export function useIntracommunityLegalNotes(
+export function useCustomerLegalNotes(
   customerType: CustomerType | undefined,
   lineModes: readonly LineMode[],
   { getNotes, setNotes }: NotesAccessor,
 ): boolean {
-  const required = requiredIntracommunityNotes(
-    customerType === CustomerType.INTRACOMMUNITY,
-    lineModes,
-  );
-  const requiredKey = required.join(',');
+  const required = requiredLegalNotes(customerType, lineModes);
+  const requiredKey = required.join('\n');
 
   useEffect(() => {
     if (customerType === undefined) return;
     const currentNotes = getNotes() ?? '';
-    const nextNotes = syncIntracommunityNotes(currentNotes, required);
+    const nextNotes = syncLegalNotes(currentNotes, required);
     if (nextNotes !== currentNotes) setNotes(nextNotes);
     // `required` is derived from requiredKey; listing it would re-run on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps

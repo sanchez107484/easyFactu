@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { validateNif } from '@easyfactura/shared-validators';
-import { CustomerType } from '@easyfactura/shared-types';
+import { validateForeignTaxId, validateNif } from '@easyfactura/shared-validators';
+import { CustomerType, isForeignCustomerType } from '@easyfactura/shared-types';
+import { isEuCountry } from '@easyfactura/shared-constants';
 
 /**
  * Esquema Zod compartido para los formularios de creación y edición de clientes.
@@ -24,28 +25,51 @@ export const customerFormSchema = z
     hasEquivalenceSurcharge: z.boolean().default(false).optional(),
   })
   .superRefine((data, ctx) => {
-    if (data.type !== CustomerType.INTRACOMMUNITY && data.nif) {
+    const addIssue = (path: 'nif' | 'country', message: string) =>
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message, path: [path] });
+
+    if (isForeignCustomerType(data.type)) {
+      const foreignIssue = findForeignIssue(data.type, data.nif, data.country);
+      if (foreignIssue) addIssue(foreignIssue.path, foreignIssue.message);
+    } else if (data.nif) {
       const cleanedNif = data.nif
         .toUpperCase()
         .trim()
         .replace(/[\s.-]/g, '');
-      const result = validateNif(cleanedNif);
-      if (!result.isValid) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'NIF/CIF no válido para el tipo seleccionado',
-          path: ['nif'],
-        });
+      if (!validateNif(cleanedNif).isValid) {
+        addIssue('nif', 'NIF/CIF no válido para el tipo seleccionado');
       }
     }
     if (data.isReagyp && data.hasEquivalenceSurcharge) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message:
-          'Un cliente no puede estar simultáneamente en REAGYP y en Recargo de Equivalencia',
+        message: 'Un cliente no puede estar simultáneamente en REAGYP y en Recargo de Equivalencia',
         path: ['hasEquivalenceSurcharge'],
       });
     }
   });
 
 export type CustomerFormData = z.infer<typeof customerFormSchema>;
+
+/** Mirrors the API rules (customer-tax-fields.ts) for intra-EU and non-EU customers. */
+function findForeignIssue(
+  type: CustomerType,
+  nif: string,
+  country: string | undefined,
+): { path: 'nif' | 'country'; message: string } | null {
+  const taxIdResult = validateForeignTaxId(nif);
+  if (!taxIdResult.isValid) {
+    return { path: 'nif', message: taxIdResult.message ?? 'Identificador fiscal no válido' };
+  }
+  const countryCode = country?.trim().toUpperCase();
+  if (!countryCode || countryCode === 'ES') {
+    return { path: 'country', message: 'Indica el país del cliente (distinto de España)' };
+  }
+  if (type === CustomerType.INTRACOMMUNITY && !isEuCountry(countryCode)) {
+    return { path: 'country', message: 'Debe ser un país de la UE. Si no lo es, elige Extranjero' };
+  }
+  if (type === CustomerType.FOREIGN && isEuCountry(countryCode)) {
+    return { path: 'country', message: 'Es un país de la UE: elige Intracomunitario' };
+  }
+  return null;
+}

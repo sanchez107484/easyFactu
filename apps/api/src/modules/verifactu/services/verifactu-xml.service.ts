@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { Invoice, InvoiceLine, Customer, Tenant } from '@prisma/client';
-import { RectificationType } from '@easyfactura/shared-types';
+import { CustomerType, RectificationType } from '@easyfactura/shared-types';
 
 interface InvoiceWithRelations extends Invoice {
   customer: Customer;
@@ -67,7 +67,6 @@ export class VerifactuXmlService {
       tenant.businessName;
 
     const custName = invoice.customerSnapshotName ?? invoice.customer.name;
-    const custNif = invoice.customerSnapshotNif ?? invoice.customer.nif ?? '';
 
     const tipoFactura = invoice.isRectificative ? 'R4' : 'F1';
     const tipoRectificativa = invoice.isRectificative
@@ -102,7 +101,7 @@ export class VerifactuXmlService {
     <Destinatarios>
       <IDDestinatario>
         <NombreRazon>${this.escapeXml(custName)}</NombreRazon>
-        <NIF>${custNif}</NIF>
+        ${this.buildRecipientId(invoice)}
       </IDDestinatario>
     </Destinatarios>
     <Desglose>
@@ -119,6 +118,31 @@ export class VerifactuXmlService {
   }
 
   /**
+   * Recipient identification. Spanish customers go in <NIF>; the AEAT rejects any
+   * other ID there, so EU and non-EU customers go in <IDOtro> with their country:
+   * IDType 02 = NIF-IVA (intra-EU VAT number), 04 = official document issued by
+   * the country of residence (e.g. a US EIN).
+   */
+  private buildRecipientId(invoice: InvoiceWithRelations): string {
+    const taxId = this.escapeXml(invoice.customerSnapshotNif ?? invoice.customer.nif ?? '');
+    const type = invoice.customerSnapshotType ?? invoice.customer.type;
+    const idType = VerifactuXmlService.FOREIGN_ID_TYPES[type];
+    if (!idType) return `<NIF>${taxId}</NIF>`;
+
+    const country = (invoice.customerSnapshotCountry ?? invoice.customer.country).toUpperCase();
+    return `<IDOtro>
+          <CodigoPais>${this.escapeXml(country)}</CodigoPais>
+          <IDType>${idType}</IDType>
+          <ID>${taxId}</ID>
+        </IDOtro>`;
+  }
+
+  private static readonly FOREIGN_ID_TYPES: Readonly<Record<string, string>> = {
+    [CustomerType.INTRACOMMUNITY]: '02',
+    [CustomerType.FOREIGN]: '04',
+  };
+
+  /**
    * Build tax breakdown section.
    *
    * For REAGYP invoices (compensacionPercent is set), emits a single block with
@@ -129,9 +153,7 @@ export class VerifactuXmlService {
     // ── REAGYP path ────────────────────────────────────────────────────────────
     if (invoice.compensacionPercent != null && invoice.compensacionAmount != null) {
       const base = invoice.lines.reduce((s, l) => s + Number(l.subtotal), 0);
-      const discountedBase = invoice.discountAmount
-        ? base - Number(invoice.discountAmount)
-        : base;
+      const discountedBase = invoice.discountAmount ? base - Number(invoice.discountAmount) : base;
       const compensacionPercent = Number(invoice.compensacionPercent);
       const compensacionAmount = Number(invoice.compensacionAmount);
       const irpfAmount = invoice.irpfTotal ? Number(invoice.irpfTotal) : 0;
@@ -229,10 +251,7 @@ export class VerifactuXmlService {
   }
 
   private buildImporteRectificacion(invoice: InvoiceWithRelations): string {
-    if (
-      !invoice.isRectificative ||
-      invoice.rectificationType !== RectificationType.DIFFERENCES
-    ) {
+    if (!invoice.isRectificative || invoice.rectificationType !== RectificationType.DIFFERENCES) {
       return '';
     }
 

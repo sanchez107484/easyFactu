@@ -17,6 +17,7 @@ import { PrismaService } from '../../../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
 import { PdfStorageService } from './pdf-storage.service';
 import { formatCurrency } from '../../../common/utils/format';
+import { getCountryName } from '@easyfactura/shared-constants';
 
 @Injectable()
 export class InvoicePdfService {
@@ -312,8 +313,10 @@ export class InvoicePdfService {
     doc.fontSize(12).font('Helvetica-Bold').text('Cliente:', 40, undefined);
     doc.fontSize(10).text(custLegalName || '');
     doc.text(custAddress || '');
-    doc.text(`${custPostalCode || ''} ${custCity || ''}`);
-    doc.text(`${custProvince || ''} (${custCountry || ''})`);
+    doc.text([custPostalCode, custCity].filter(Boolean).join(' '));
+    doc.text(
+      [custProvince, custCountry ? getCountryName(custCountry) : null].filter(Boolean).join(', '),
+    );
     doc.text(`NIF: ${custNif || ''}`);
     doc.text(`Email: ${custEmail || ''}`);
 
