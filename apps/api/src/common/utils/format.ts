@@ -14,7 +14,6 @@ export function formatCurrency(value: number | string | null | undefined): strin
     }).format(n) + '\u00A0€'
   );
 }
-
 /**
  * Formats a unit price with 2–4 decimal places (no trailing zeros beyond 2).
  * Used for the Precio/ud column in invoice PDFs.
