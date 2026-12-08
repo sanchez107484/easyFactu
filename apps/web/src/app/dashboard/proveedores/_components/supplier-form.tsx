@@ -9,7 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowLeft, Loader2, User, Mail, Phone, MapPin, FileText } from 'lucide-react';
+import { SupplierCountrySelect } from '@/components/proveedores/supplier-country-select';
+import { ArrowLeft, Loader2, User, Mail, Phone, MapPin, FileText, Globe } from 'lucide-react';
+import { DEFAULT_COUNTRY } from '@easyfactura/shared-constants';
 import { Supplier } from '@easyfactura/shared-types';
 
 const supplierSchema = z.object({
@@ -78,6 +80,9 @@ export function SupplierForm({
     }
   }, [supplier, form]);
 
+  const country = form.watch('country');
+  const isSpanish = country === DEFAULT_COUNTRY;
+
   const handleSubmit = async (data: SupplierFormData) => {
     await onSubmit(data);
   };
@@ -134,34 +139,52 @@ export function SupplierForm({
 
                   <div className="space-y-2">
                     <Label htmlFor="taxId" className="text-sm font-medium flex items-center gap-2">
-                      NIF/CIF{' '}
+                      {isSpanish ? 'NIF/CIF' : 'Identificación fiscal'}{' '}
                       <span className="text-xs text-muted-foreground font-normal">(opcional)</span>
                     </Label>
                     <Input
                       id="taxId"
                       {...form.register('taxId')}
-                      placeholder="Ej: B12345678"
+                      placeholder={isSpanish ? 'Ej: B12345678' : 'Ej: FR12345678901'}
                       disabled={isPending || readOnly}
                       className="h-11"
                     />
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <Label
-                    htmlFor="legalName"
-                    className="text-sm font-medium flex items-center gap-2"
-                  >
-                    Razón social{' '}
-                    <span className="text-xs text-muted-foreground font-normal">(opcional)</span>
-                  </Label>
-                  <Input
-                    id="legalName"
-                    {...form.register('legalName')}
-                    placeholder="Ej: Proveedores Sociedad Limitada"
-                    disabled={isPending || readOnly}
-                    className="h-11"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label
+                      htmlFor="legalName"
+                      className="text-sm font-medium flex items-center gap-2"
+                    >
+                      Razón social{' '}
+                      <span className="text-xs text-muted-foreground font-normal">(opcional)</span>
+                    </Label>
+                    <Input
+                      id="legalName"
+                      {...form.register('legalName')}
+                      placeholder="Ej: Proveedores Sociedad Limitada"
+                      disabled={isPending || readOnly}
+                      className="h-11"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="country" className="text-sm font-medium flex items-center gap-2">
+                      <Globe className="h-3.5 w-3.5 text-muted-foreground" />
+                      País
+                    </Label>
+                    <SupplierCountrySelect
+                      id="country"
+                      value={country}
+                      onChange={(countryCode) =>
+                        form.setValue('country', countryCode, { shouldDirty: true })
+                      }
+                      disabled={isPending || readOnly}
+                      className="h-11"
+                    />
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -17,6 +17,7 @@ import {
 import { PROVINCES } from '@easyfactura/shared-constants';
 import { cn } from '@/lib/utils';
 import { SectionLabel } from '@/components/common/section-label';
+import { SupplierCountrySelect } from './supplier-country-select';
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
@@ -82,25 +83,12 @@ export function SupplierFormFields({ form, isSubmitting }: SupplierFormFieldsPro
 
             <div className="space-y-2">
               <Label htmlFor="sup-country">País</Label>
-              <Select
-                value={form.watch('country') || 'ES'}
-                onValueChange={(v) => form.setValue('country', v)}
+              <SupplierCountrySelect
+                id="sup-country"
+                value={form.watch('country')}
+                onChange={(countryCode) => form.setValue('country', countryCode)}
                 disabled={isSubmitting}
-              >
-                <SelectTrigger id="sup-country">
-                  <SelectValue placeholder="Selecciona país" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ES">España</SelectItem>
-                  <SelectItem value="FR">Francia</SelectItem>
-                  <SelectItem value="PT">Portugal</SelectItem>
-                  <SelectItem value="DE">Alemania</SelectItem>
-                  <SelectItem value="IT">Italia</SelectItem>
-                  <SelectItem value="GB">Reino Unido</SelectItem>
-                  <SelectItem value="US">Estados Unidos</SelectItem>
-                  <SelectItem value="OTHER">Otro</SelectItem>
-                </SelectContent>
-              </Select>
+              />
             </div>
           </div>
         </div>
