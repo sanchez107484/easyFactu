@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
+/** Private bucket — files are only served through the authenticated download endpoint. */
 const BUCKET = 'expense-attachments';
 
 @Injectable()
@@ -9,6 +10,7 @@ export class ExpenseAttachmentStorageService {
   private readonly logger = new Logger(ExpenseAttachmentStorageService.name);
   private readonly supabase: SupabaseClient | null = null;
   private readonly enabled: boolean;
+  private isBucketReady = false;
 
   constructor(private readonly config: ConfigService) {
     const url = this.config.get<string>('SUPABASE_URL');
@@ -36,6 +38,7 @@ export class ExpenseAttachmentStorageService {
       throw new Error('Expense attachment storage not configured');
     }
 
+    await this.ensureBucket(this.supabase);
     const path = this.buildPath(tenantId, fileId);
 
     const { error } = await this.supabase.storage.from(BUCKET).upload(path, buffer, {
@@ -49,6 +52,21 @@ export class ExpenseAttachmentStorageService {
     }
 
     return path;
+  }
+
+  /** Creates the private bucket on first use so no manual Supabase setup is needed. */
+  private async ensureBucket(supabase: SupabaseClient): Promise<void> {
+    if (this.isBucketReady) return;
+
+    const { data } = await supabase.storage.getBucket(BUCKET);
+    if (!data) {
+      const { error } = await supabase.storage.createBucket(BUCKET, { public: false });
+      if (error && !error.message.toLowerCase().includes('already exists')) {
+        this.logger.error(`Failed to create bucket ${BUCKET}: ${error.message}`);
+        throw error;
+      }
+    }
+    this.isBucketReady = true;
   }
 
   async getPublicUrl(storagePath: string): Promise<string> {

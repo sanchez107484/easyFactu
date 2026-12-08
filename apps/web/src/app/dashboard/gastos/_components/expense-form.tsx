@@ -48,8 +48,9 @@ import { useSuppliers } from '@/hooks/use-suppliers';
 import { useCustomers } from '@/hooks/use-customers';
 import { useRecentCategories } from '@/hooks/use-recent-categories';
 import {
-  useUploadExpenseAttachment,
+  MAX_ATTACHMENT_SIZE_MB,
   useDeleteExpenseAttachment,
+  useDownloadExpenseAttachment,
 } from '@/hooks/use-expense-attachments';
 import { Image } from 'lucide-react';
 import { QuickCreateSupplierModal } from '@/components/proveedores/QuickCreateSupplierModal';
@@ -131,6 +132,7 @@ function AttachmentsSection({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const deleteMutation = useDeleteExpenseAttachment();
+  const downloadMutation = useDownloadExpenseAttachment();
 
   const handleFile = (file: File) => {
     if (file.type.startsWith('image/') && file.type !== 'image/gif') {
@@ -169,7 +171,7 @@ function AttachmentsSection({
 
   const handleDownload = () => {
     if (!attachment) return;
-    window.open(`/api/expense-attachments/${attachment.id}/download`, '_blank');
+    downloadMutation.mutate({ id: attachment.id, fileName: attachment.fileName });
   };
 
   const showPreview = previewUrl || (pendingFile && pendingFile.type.startsWith('image/') && pendingFile.type !== 'image/gif');
@@ -221,6 +223,7 @@ function AttachmentsSection({
                 size="sm"
                 className="h-8 w-8 p-0"
                 onClick={handleDownload}
+                disabled={downloadMutation.isPending}
                 title="Descargar"
               >
                 <Download className="h-4 w-4" />
@@ -263,7 +266,7 @@ function AttachmentsSection({
             <Upload className="h-5 w-5 text-muted-foreground" />
           </div>
           <p className="text-sm font-medium">Arrastra un archivo o haz clic para subir</p>
-          <p className="text-xs text-muted-foreground">JPG, PNG, WEBP, GIF o PDF (máx. 5MB)</p>
+          <p className="text-xs text-muted-foreground">JPG, PNG, WEBP, GIF o PDF (máx. {MAX_ATTACHMENT_SIZE_MB}MB)</p>
           <input
             ref={fileInputRef}
             type="file"
@@ -349,6 +352,10 @@ export function ExpenseForm({
   const baseAmount = form.watch('baseAmount') || 0;
   const vatRate = form.watch('vatRate') || 0;
   const isRecurring = form.watch('isRecurring') ?? false;
+  // Cleared as soon as the attachment is deleted, so a replacement can be picked.
+  // Never shown when duplicating: it belongs to the original expense and deleting it would lose the file.
+  const attachmentId = form.watch('attachmentId');
+  const currentAttachment = mode === 'edit' && attachmentId ? expense?.attachment : undefined;
   const vatAmount = round2(baseAmount * (vatRate / 100));
   const totalAmount = round2(baseAmount + vatAmount);
 
@@ -366,7 +373,7 @@ export function ExpenseForm({
       form.setValue('vatRate', vat);
       form.setValue('totalAmount', total);
       form.setValue('notes', expense.notes ?? '');
-      form.setValue('attachmentId', expense.attachmentId ?? '');
+      form.setValue('attachmentId', '');
       form.setValue('isRecurring', !!expense.recurringExpense?.id);
       form.setValue('recurringFrequency', expense.recurringExpense?.frequency ?? RecurringExpenseFrequency.MONTHLY);
       form.setValue('recurringDayOfMonth', 1);
@@ -668,7 +675,7 @@ export function ExpenseForm({
                     <h2 className="text-sm font-semibold">Concepto e importes</h2>
                     <p className="text-xs text-muted-foreground">Describe el gasto y sus importes</p>
                   </div>
-                  {!pendingFile && !expense?.attachment && !readOnly && (
+                  {!pendingFile && !currentAttachment && !readOnly && (
                     <button
                       type="button"
                       onClick={() => {
@@ -707,10 +714,10 @@ export function ExpenseForm({
                       <span className="font-medium">{pendingFile.name}</span>
                     </div>
                   )}
-                  {expense?.attachment && !pendingFile && (
+                  {currentAttachment && !pendingFile && (
                     <div className="flex items-center gap-1.5 rounded-md bg-primary/10 px-2.5 py-1.5 text-xs text-primary">
                       <Paperclip className="h-3.5 w-3.5" />
-                      <span className="font-medium">{expense?.attachment?.fileName}</span>
+                      <span className="font-medium">{currentAttachment.fileName}</span>
                     </div>
                   )}
                 </div>
@@ -981,7 +988,7 @@ export function ExpenseForm({
 
                 <AttachmentsSection
                   expenseId={expense?.id}
-                  attachment={expense?.attachment}
+                  attachment={currentAttachment}
                   readOnly={readOnly}
                   onAttachmentChange={(id) =>
                     form.setValue('attachmentId', id ?? '', { shouldValidate: true })

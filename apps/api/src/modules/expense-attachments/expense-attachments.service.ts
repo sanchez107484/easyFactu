@@ -8,7 +8,7 @@ import { ExpenseAttachmentStorageService } from './expense-attachment-storage.se
 import type { Express } from 'express';
 import { randomUUID } from 'crypto';
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_FILE_SIZE = 4 * 1024 * 1024; // 4MB — Vercel rejects request bodies over 4.5MB
 const ALLOWED_MIME_TYPES = [
   'image/jpeg',
   'image/png',

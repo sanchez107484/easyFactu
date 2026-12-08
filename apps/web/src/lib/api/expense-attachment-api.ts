@@ -1,4 +1,5 @@
 import { apiClient } from '../api-client';
+import { unwrapApiResponse, ApiResponse } from '../api-response';
 import { ExpenseAttachment } from '@easyfactura/shared-types';
 
 export interface UploadAttachmentInput {
@@ -14,14 +15,17 @@ export const expenseAttachmentApi = {
       formData.append('expenseId', input.expenseId);
     }
 
-    const response = await apiClient.post('/expense-attachments', formData, {
+    const response = await apiClient.post<ApiResponse<ExpenseAttachment>>('/expense-attachments', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
-    return response.data;
+    return unwrapApiResponse(response);
   },
 
-  async downloadUrl(id: string): Promise<string> {
-    return `${process.env.NEXT_PUBLIC_API_URL}/expense-attachments/${id}/download`;
+  async download(id: string): Promise<Blob> {
+    const response = await apiClient.get<Blob>(`/expense-attachments/${id}/download`, {
+      responseType: 'blob',
+    });
+    return response.data;
   },
 
   async remove(id: string): Promise<void> {

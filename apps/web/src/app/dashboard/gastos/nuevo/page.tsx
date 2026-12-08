@@ -7,7 +7,6 @@ import { useCreateExpense, useExpense } from '@/hooks/use-expenses';
 import { useCreateRecurringExpense, useGenerateRecurringExpenses } from '@/hooks/use-recurring-expenses';
 import { useUploadExpenseAttachment } from '@/hooks/use-expense-attachments';
 import { ExpenseForm, ExpenseFormData } from '../_components/expense-form';
-import { compressImage } from '@/lib/image-compression';
 import { ConfirmBackfillDialog, BackfillDialogData } from '@/components/ui/confirm-backfill-dialog';
 
 function DuplicateExpenseForm() {
@@ -39,20 +38,7 @@ function DuplicateExpenseForm() {
     let attachmentId: string | null = null;
 
     if (pendingFile) {
-      let fileToUpload = pendingFile;
-
-      const isImage = pendingFile.type.startsWith('image/') && pendingFile.type !== 'image/gif';
-      if (isImage) {
-        const compressed = await compressImage(pendingFile, {
-          maxWidth: 1920,
-          maxHeight: 1920,
-          maxSizeKB: 1024,
-          quality: 0.8,
-        });
-        fileToUpload = compressed.file;
-      }
-
-      const uploaded = await uploadMutation.mutateAsync({ file: fileToUpload });
+      const uploaded = await uploadMutation.mutateAsync({ file: pendingFile });
       attachmentId = uploaded.id;
     }
 
@@ -115,7 +101,8 @@ function DuplicateExpenseForm() {
     }
   };
 
-  const isPending = createMutation.isPending || createRecurringMutation.isPending;
+  const isPending =
+    uploadMutation.isPending || createMutation.isPending || createRecurringMutation.isPending;
 
   if (isLoading) {
     return <div className="p-8 text-center text-muted-foreground">Cargando datos del gasto...</div>;

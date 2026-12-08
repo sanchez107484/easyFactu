@@ -4,12 +4,25 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { expenseAttachmentApi, UploadAttachmentInput } from '@/lib/api/expense-attachment-api';
 import { getApiErrorMessage } from '@/lib/api-error';
+import { triggerBlobDownload } from '@/lib/blob-download';
+import { compressImage } from '@/lib/image-compression';
+
+/** Keep in sync with the API limit. Vercel rejects request bodies over 4.5MB. */
+export const MAX_ATTACHMENT_SIZE_MB = 4;
+
+async function uploadAttachment(input: UploadAttachmentInput) {
+  const { file } = await compressImage(input.file);
+  if (file.size > MAX_ATTACHMENT_SIZE_MB * 1024 * 1024) {
+    throw new Error(`El archivo no puede superar los ${MAX_ATTACHMENT_SIZE_MB}MB`);
+  }
+  return expenseAttachmentApi.upload({ ...input, file });
+}
 
 export function useUploadExpenseAttachment() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: UploadAttachmentInput) => expenseAttachmentApi.upload(input),
+    mutationFn: uploadAttachment,
     onSuccess: (_attachment, variables) => {
       queryClient.invalidateQueries({ queryKey: ['expenses', 'list'] });
       if (variables.expenseId) {
@@ -23,6 +36,17 @@ export function useUploadExpenseAttachment() {
   });
 }
 
+export function useDownloadExpenseAttachment() {
+  return useMutation({
+    mutationFn: async ({ id, fileName }: { id: string; fileName: string }) => {
+      triggerBlobDownload(await expenseAttachmentApi.download(id), fileName);
+    },
+    onError: () => {
+      toast.error('No se pudo descargar el adjunto');
+    },
+  });
+}
+
 export function useDeleteExpenseAttachment() {
   const queryClient = useQueryClient();
 
@@ -30,6 +54,8 @@ export function useDeleteExpenseAttachment() {
     mutationFn: (id: string) => expenseAttachmentApi.remove(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['expenses', 'list'] });
+      // Mark stale without refetching: a refetch would reset amounts being edited in the form.
+      queryClient.invalidateQueries({ queryKey: ['expenses', 'detail'], refetchType: 'none' });
       toast.success('Adjunto eliminado correctamente');
     },
     onError: (error) => {

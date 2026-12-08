@@ -110,7 +110,7 @@ describe('ExpenseAttachmentsService security', () => {
     ).rejects.toThrow(NotFoundException);
   });
 
-  it('should reject files larger than 5MB', async () => {
+  it('should reject files larger than 4MB', async () => {
     await expect(
       attachmentsService.upload(tenantAId, userAId, createMulterFile({ size: 6 * 1024 * 1024 }))
     ).rejects.toThrow(BadRequestException);

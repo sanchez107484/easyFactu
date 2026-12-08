@@ -2,6 +2,7 @@
 
 import { useRouter, useParams } from 'next/navigation';
 import { useExpense, useUpdateExpense } from '@/hooks/use-expenses';
+import { useUploadExpenseAttachment } from '@/hooks/use-expense-attachments';
 import { useRecurringExpense, useUpdateRecurringExpense, useCreateRecurringExpense, useDeleteRecurringExpense } from '@/hooks/use-recurring-expenses';
 import { useHasProfessionalPlan } from '@/hooks/use-current-plan';
 import { ExpenseForm, ExpenseFormData } from '../_components/expense-form';
@@ -23,6 +24,7 @@ export default function EditarGastoPage() {
   const { data: expense, isLoading: isLoadingExpense, error: errorExpense } = useExpense(id);
   const { data: recurringExpense, isLoading: isLoadingRecurring, error: errorRecurring } = useRecurringExpense(id);
   const updateMutation = useUpdateExpense();
+  const uploadMutation = useUploadExpenseAttachment();
   const createRecurringMutation = useCreateRecurringExpense();
   const deleteRecurringMutation = useDeleteRecurringExpense();
   const updateRecurringMutation = useUpdateRecurringExpense();
@@ -36,7 +38,12 @@ export default function EditarGastoPage() {
   const hasExpenseData = expense && !errorExpense;
   const hasRecurringData = recurringExpense && !errorRecurring;
 
-  const onSubmit = async (data: ExpenseFormData, _pendingFile: File | null) => {
+  const onSubmit = async (data: ExpenseFormData, pendingFile: File | null) => {
+    // Upload first: if it fails, nothing else is modified.
+    const uploaded = pendingFile
+      ? await uploadMutation.mutateAsync({ file: pendingFile })
+      : undefined;
+
     const originalIsRecurring = !!expense?.recurringExpense?.id;
     const nowIsRecurring = data.isRecurring ?? false;
 
@@ -95,7 +102,8 @@ export default function EditarGastoPage() {
         vatRate: data.vatRate,
         totalAmount: data.totalAmount,
         notes: data.notes || null,
-        attachmentId: data.attachmentId || null,
+        // Omitted when there is no new file: deleting an attachment already unlinks it in the API.
+        attachmentId: uploaded?.id,
       },
     });
     router.push('/dashboard/gastos');
@@ -173,7 +181,7 @@ export default function EditarGastoPage() {
       mode="edit"
       expense={expense}
       onSubmit={onSubmit}
-      isPending={updateMutation.isPending}
+      isPending={uploadMutation.isPending || updateMutation.isPending}
       readOnly={!canWrite}
     />
   );
