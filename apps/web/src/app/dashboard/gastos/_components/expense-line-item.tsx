@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { round2 } from '@/lib/math';
+import { parseAmount } from '@/lib/parse-amount';
 import { ExpenseCategory } from '@easyfactura/shared-types';
 import { TAX_RATE_SELECT_OPTIONS } from '@easyfactura/shared-constants';
 import type { ExpenseFormData } from './expense-form';
@@ -25,6 +26,8 @@ interface ExpenseLineItemProps {
   onBaseAmountBlur: () => void;
   onTotalRawChange: (value: string) => void;
   onTotalBlur: () => void;
+  /** Total typed by the user, or null to calculate it from base and VAT */
+  onTotalOverride: (total: number | null) => void;
   onCategoryChange?: (categoryId: string) => void;
   isPending?: boolean;
   readOnly?: boolean;
@@ -39,6 +42,7 @@ export function ExpenseLineItem({
   onBaseAmountBlur,
   onTotalRawChange,
   onTotalBlur,
+  onTotalOverride,
   onCategoryChange,
   isPending = false,
   readOnly = false,
@@ -132,9 +136,9 @@ export function ExpenseLineItem({
               disabled={isPending || readOnly}
               onChange={(e) => {
                 onBaseAmountRawChange(e.target.value);
-                const normalized = e.target.value.replace(',', '.');
-                const num = parseFloat(normalized);
+                const num = parseAmount(e.target.value);
                 if (!isNaN(num) && num >= 0) {
+                  onTotalOverride(null);
                   form.setValue('baseAmount', num, { shouldValidate: false });
                   const newTotal = round2(num * (1 + vatRate / 100));
                   onTotalRawChange(newTotal.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
@@ -154,6 +158,7 @@ export function ExpenseLineItem({
               onValueChange={(v) => {
                 const newVat = parseFloat(v);
                 form.setValue('vatRate', newVat);
+                onTotalOverride(null);
                 const currentTotal = round2(baseAmount * (1 + newVat / 100));
                 onTotalRawChange(currentTotal.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
               }}
@@ -183,10 +188,9 @@ export function ExpenseLineItem({
               disabled={isPending || readOnly}
               onChange={(e) => {
                 onTotalRawChange(e.target.value);
-                const raw = e.target.value;
-                const normalized = raw.replace(',', '.');
-                const num = parseFloat(normalized);
+                const num = parseAmount(e.target.value);
                 if (!isNaN(num) && num >= 0) {
+                  onTotalOverride(num);
                   const calculatedBase = round2(num / (1 + vatRate / 100));
                   form.setValue('baseAmount', calculatedBase, { shouldValidate: true });
                   onBaseAmountRawChange(calculatedBase.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));

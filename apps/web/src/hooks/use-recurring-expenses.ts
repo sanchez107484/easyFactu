@@ -96,6 +96,7 @@ export function useGenerateRecurringExpenses() {
       queryClient.invalidateQueries({ queryKey: ['recurring-expenses', 'detail', variables.id] });
       queryClient.invalidateQueries({ queryKey: ['expenses', 'list'] });
       queryClient.invalidateQueries({ queryKey: ['expenses', 'summary'] });
+      queryClient.invalidateQueries({ queryKey: ['suppliers'] });
       toast.success(`Se han generado ${result.generatedCount} gasto(s)`);
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),

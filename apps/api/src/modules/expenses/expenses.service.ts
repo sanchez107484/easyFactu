@@ -122,7 +122,7 @@ export class ExpensesService {
     // Stable ordering: primary field + createdAt desc as tie-breaker.
     const primarySort = EXPENSE_SORT_FIELDS[sortBy ?? ''] ? sortBy! : 'date';
     const orderBy: Prisma.ExpenseOrderByWithRelationInput[] = [
-      { [primarySort]: sortOrder },
+      sortBy === 'category' ? { category: { name: sortOrder } } : { [primarySort]: sortOrder },
       { createdAt: 'desc' },
     ];
 

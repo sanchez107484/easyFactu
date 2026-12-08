@@ -57,7 +57,7 @@ export class SuppliersController {
   @ApiOperation({ summary: 'Obtener un proveedor' })
   @ApiOkResponse({ description: 'Proveedor encontrado' })
   findOne(@CurrentTenant() tenantId: string, @Param('id') id: string) {
-    return this.suppliersService.findOne(tenantId, id);
+    return this.suppliersService.findOneWithStats(tenantId, id);
   }
 
   @Put(':id')

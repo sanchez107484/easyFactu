@@ -47,6 +47,7 @@ export function useCreateExpense() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['expenses', 'list'] });
       queryClient.invalidateQueries({ queryKey: ['expenses', 'summary'] });
+      queryClient.invalidateQueries({ queryKey: ['suppliers'] });
       toast.success('Gasto creado correctamente');
     },
     onError: (error) => {
@@ -63,6 +64,7 @@ export function useUpdateExpense() {
     onSuccess: (expense) => {
       queryClient.invalidateQueries({ queryKey: ['expenses', 'list'] });
       queryClient.invalidateQueries({ queryKey: ['expenses', 'summary'] });
+      queryClient.invalidateQueries({ queryKey: ['suppliers'] });
       queryClient.setQueryData(['expenses', 'detail', expense.id], expense);
       toast.success('Gasto actualizado correctamente');
     },
@@ -80,6 +82,7 @@ export function useDeleteExpense() {
     onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: ['expenses', 'list'] });
       queryClient.invalidateQueries({ queryKey: ['expenses', 'summary'] });
+      queryClient.invalidateQueries({ queryKey: ['suppliers'] });
       queryClient.removeQueries({ queryKey: ['expenses', 'detail', id] });
       toast.success('Gasto eliminado correctamente');
     },

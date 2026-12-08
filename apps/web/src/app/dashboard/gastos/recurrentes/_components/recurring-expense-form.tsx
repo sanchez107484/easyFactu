@@ -35,6 +35,7 @@ import {
 } from '@easyfactura/shared-types';
 import { VALID_TAX_RATES } from '@easyfactura/shared-constants';
 import { useExpenseCalculations } from '@/hooks/use-expense-calculations';
+import { getSelectableSuppliers } from '@/lib/selectable-suppliers';
 
 const formSchema = z.object({
   description: z.string().min(2, 'Mínimo 2 caracteres').max(255),
@@ -61,6 +62,23 @@ const FREQUENCY_LABELS: Record<RecurringExpenseFrequency, string> = {
   [RecurringExpenseFrequency.YEARLY]: 'Anual',
 };
 
+function getFormValues(recurringExpense?: RecurringExpense): FormValues {
+  return {
+    description: recurringExpense?.description ?? '',
+    categoryId: recurringExpense?.categoryId ?? '',
+    supplierId: recurringExpense?.supplierId ?? null,
+    clientId: recurringExpense?.clientId ?? null,
+    baseAmount: Number(recurringExpense?.baseAmount ?? 0),
+    totalAmount: Number(recurringExpense?.totalAmount ?? 0),
+    vatRate: Number(recurringExpense?.vatRate ?? 21),
+    frequency: recurringExpense?.frequency ?? RecurringExpenseFrequency.MONTHLY,
+    startDate: (recurringExpense?.startDate ?? new Date().toISOString()).split('T')[0],
+    endDate: recurringExpense?.endDate?.split('T')[0] ?? null,
+    notes: recurringExpense?.notes ?? '',
+    isActive: recurringExpense?.isActive ?? true,
+  };
+}
+
 interface RecurringExpenseFormProps {
   recurringExpense?: RecurringExpense;
   categories: ExpenseCategory[];
@@ -82,48 +100,26 @@ export function RecurringExpenseForm({
 }: RecurringExpenseFormProps) {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      description: '',
-      categoryId: '',
-      supplierId: null,
-      clientId: null,
-      baseAmount: 0,
-      totalAmount: 0,
-      vatRate: 21,
-      frequency: RecurringExpenseFrequency.MONTHLY,
-      startDate: new Date().toISOString().split('T')[0],
-      endDate: null,
-      notes: '',
-      isActive: true,
-    },
+    // Loaded from the first render: Radix selects emit '' when their value is filled in later
+    defaultValues: getFormValues(recurringExpense),
   });
 
-  const calculations = useExpenseCalculations();
+  const vatRate = form.watch('vatRate');
+  const calculations = useExpenseCalculations({ vatRate });
+  // Stable reference: depending on the whole object would reset the form on every render
+  const { initializeFromExpense } = calculations;
 
   useEffect(() => {
     if (recurringExpense) {
-      const base = Number(recurringExpense.baseAmount) || 0;
-      const total = Number(recurringExpense.totalAmount) || 0;
-      form.reset({
-        description: recurringExpense.description,
-        categoryId: recurringExpense.categoryId,
-        supplierId: recurringExpense.supplierId,
-        clientId: recurringExpense.clientId,
-        baseAmount: base,
-        vatRate: Number(recurringExpense.vatRate),
-        totalAmount: total,
-        frequency: recurringExpense.frequency,
-        startDate: recurringExpense.startDate.split('T')[0],
-        endDate: recurringExpense.endDate ? recurringExpense.endDate.split('T')[0] : null,
-        notes: recurringExpense.notes,
-        isActive: recurringExpense.isActive,
-      });
-      calculations.initializeFromExpense(base, total);
+      form.reset(getFormValues(recurringExpense));
+      initializeFromExpense(
+        Number(recurringExpense.baseAmount) || 0,
+        Number(recurringExpense.totalAmount) || 0,
+      );
     }
-  }, [recurringExpense, form, calculations]);
+  }, [recurringExpense, form, initializeFromExpense]);
 
   const title = recurringExpense ? 'Editar gasto recurrente' : 'Nuevo gasto recurrente';
-  const vatRate = form.watch('vatRate');
   const baseAmount = form.watch('baseAmount') || 0;
 
   return (
@@ -148,11 +144,7 @@ export function RecurringExpenseForm({
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit((values) => {
-          const base = values.baseAmount || 0;
-          const vat = values.vatRate || 0;
-          const { total } = calculations.computed;
-          const totalToSend = calculations.userEnteredTotal ?? values.totalAmount ?? total;
-          onSubmit({ ...values, totalAmount: totalToSend });
+          return onSubmit({ ...values, totalAmount: calculations.computed.total });
         })} className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-6">
@@ -250,7 +242,7 @@ export function RecurringExpenseForm({
                             </FormControl>
                             <SelectContent>
                               <SelectItem value="NONE">Sin proveedor</SelectItem>
-                              {suppliers.map((supplier) => (
+                              {getSelectableSuppliers(suppliers, field.value).map((supplier) => (
                                 <SelectItem key={supplier.id} value={supplier.id}>
                                   {supplier.name}
                                 </SelectItem>
@@ -325,7 +317,7 @@ export function RecurringExpenseForm({
                                 });
                               }}
                               onBlur={() => {
-                                const result = calculations.handleBaseAmountBlur(vatRate, (v, validate) => {
+                                calculations.handleBaseAmountBlur((v, validate) => {
                                   form.setValue('baseAmount', v, { shouldValidate: validate });
                                 });
                               }}
@@ -390,11 +382,8 @@ export function RecurringExpenseForm({
                             });
                           }}
                           onBlur={() => {
-                            const result = calculations.handleTotalBlur(vatRate, (v, validate) => {
+                            calculations.handleTotalBlur((v, validate) => {
                               form.setValue('baseAmount', v, { shouldValidate: validate });
-                              if (result.totalAmount !== undefined) {
-                                form.setValue('totalAmount', result.totalAmount, { shouldValidate: true });
-                              }
                             });
                           }}
                           disabled={readOnly}

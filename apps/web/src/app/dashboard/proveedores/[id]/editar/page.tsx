@@ -3,7 +3,8 @@
 import { useRouter, useParams } from 'next/navigation';
 import { useSupplier, useUpdateSupplier } from '@/hooks/use-suppliers';
 import { useHasProfessionalPlan } from '@/hooks/use-current-plan';
-import { SupplierForm, SupplierFormData } from '../../_components/supplier-form';
+import { SupplierFormData } from '@/lib/validators/supplier.schema';
+import { SupplierForm } from '../../_components/supplier-form';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AlertCircle } from 'lucide-react';

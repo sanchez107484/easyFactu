@@ -45,6 +45,7 @@ import {
 import { TAX_RATE_SELECT_OPTIONS } from '@easyfactura/shared-constants';
 import { useExpenseCategories } from '@/hooks/use-expense-categories';
 import { useSuppliers } from '@/hooks/use-suppliers';
+import { getSelectableSuppliers } from '@/lib/selectable-suppliers';
 import { useCustomers } from '@/hooks/use-customers';
 import { useRecentCategories } from '@/hooks/use-recent-categories';
 import {
@@ -60,6 +61,7 @@ import { CustomerCombobox } from '@/components/clientes/CustomerCombobox';
 import { SupplierCombobox } from '@/components/ui/supplier-combobox';
 import { ExpenseLineItem } from './expense-line-item';
 import { round2 } from '@/lib/math';
+import { parseAmount } from '@/lib/parse-amount';
 import { cn } from '@/lib/utils';
 
 const FREQUENCY_LABELS: Record<RecurringExpenseFrequency, string> = {
@@ -100,6 +102,8 @@ interface ExpenseFormProps {
   mode: 'create' | 'edit';
   readOnly?: boolean;
   defaultRecurring?: boolean;
+  /** Supplier preselected when creating an expense from the supplier page */
+  defaultSupplierId?: string;
 }
 
 function formatCurrency(amount: number) {
@@ -302,6 +306,7 @@ export function ExpenseForm({
   mode,
   readOnly = false,
   defaultRecurring = false,
+  defaultSupplierId = '',
 }: ExpenseFormProps) {
   const form = useForm<ExpenseFormData>({
     resolver: zodResolver(expenseSchema),
@@ -312,7 +317,7 @@ export function ExpenseForm({
       supplierId: expense.supplierId ?? '',
       clientId: expense.clientId ?? '',
       baseAmount: Number(expense.baseAmount) || 0,
-      vatRate: Number(expense.vatRate) || 21,
+      vatRate: Number(expense.vatRate),
       totalAmount: Number(expense.totalAmount) || 0,
       notes: expense.notes ?? '',
       attachmentId: expense.attachmentId ?? '',
@@ -330,7 +335,7 @@ export function ExpenseForm({
       date: new Date().toISOString().split('T')[0],
       description: '',
       categoryId: '',
-      supplierId: '',
+      supplierId: defaultSupplierId,
       clientId: '',
       baseAmount: 0,
       vatRate: 21,
@@ -361,7 +366,8 @@ export function ExpenseForm({
   const { data: customersData } = useCustomers({ limit: 500 });
   const { sortedCategories: sortedCategories, trackUsage: trackCategoryUsage } = useRecentCategories(categories ?? []);
 
-  const suppliers = suppliersData?.data ?? [];
+  const supplierId = form.watch('supplierId') || '';
+  const suppliers = getSelectableSuppliers(suppliersData?.data ?? [], supplierId);
   const customers = customersData?.data ?? [];
 
   const baseAmount = form.watch('baseAmount') || 0;
@@ -378,7 +384,7 @@ export function ExpenseForm({
     if (expense && mode === 'create') {
       const base = Number(expense.baseAmount) || 0;
       const total = Number(expense.totalAmount) || 0;
-      const vat = Number(expense.vatRate) || 21;
+      const vat = Number(expense.vatRate);
       form.setValue('date', new Date().toISOString().split('T')[0]);
       form.setValue('description', `Copia de ${expense.description}`);
       form.setValue('categoryId', expense.categoryId);
@@ -408,7 +414,7 @@ export function ExpenseForm({
     if (mode === 'edit' && expense) {
       const base = Number(expense.baseAmount) || 0;
       const total = Number(expense.totalAmount) || 0;
-      const vat = Number(expense.vatRate) || 21;
+      const vat = Number(expense.vatRate);
       setBaseAmountRaw(base > 0 ? formatBaseAmount(base) : '');
       setTotalRaw(total > 0 ? formatTotal(total) : '');
       setUserEnteredTotal(total > 0 ? total : null);
@@ -427,10 +433,10 @@ export function ExpenseForm({
             date: draft.date || new Date().toISOString().split('T')[0],
             description: draft.description || '',
             categoryId: draft.categoryId || '',
-            supplierId: draft.supplierId || '',
+            supplierId: defaultSupplierId || draft.supplierId || '',
             clientId: draft.clientId || '',
             baseAmount: draft.baseAmount || 0,
-            vatRate: draft.vatRate || 21,
+            vatRate: draft.vatRate ?? 21,
             notes: draft.notes || '',
             attachmentId: draft.attachmentId || '',
             isRecurring: draft.isRecurring || false,
@@ -442,7 +448,7 @@ export function ExpenseForm({
           });
           if (draft.baseAmount) {
             setBaseAmountRaw(formatBaseAmount(draft.baseAmount));
-            setTotalRaw(formatTotal(round2(draft.baseAmount * (1 + (draft.vatRate || 21) / 100))));
+            setTotalRaw(formatTotal(round2(draft.baseAmount * (1 + (draft.vatRate ?? 21) / 100))));
           }
           setDraftRestored(true);
         }
@@ -450,7 +456,7 @@ export function ExpenseForm({
         localStorage.removeItem(DRAFT_STORAGE_KEY);
       }
     }
-  }, [form, mode, draftRestored, DRAFT_STORAGE_KEY]);
+  }, [form, mode, draftRestored, DRAFT_STORAGE_KEY, defaultSupplierId]);
 
   useEffect(() => {
     if (mode !== 'create' || !draftRestored) return;
@@ -490,6 +496,26 @@ export function ExpenseForm({
       maximumFractionDigits: 2,
     }).format(value);
   }
+
+  // A total typed by the user is kept as is; null means "calculate it from base and VAT"
+  const overrideTotal = (total: number | null) => {
+    setUserEnteredTotal(total);
+    form.setValue('totalAmount', total ?? undefined);
+  };
+
+  // Amounts are computed while typing, so leaving a field only normalises its text
+  const handleAmountBlur = (raw: string, setRaw: (value: string) => void) => {
+    const amount = parseAmount(raw);
+    if (isNaN(amount) || amount < 0) {
+      setBaseAmountRaw('');
+      setTotalRaw('');
+      overrideTotal(null);
+      form.setValue('baseAmount', 0, { shouldValidate: true });
+      return;
+    }
+    setRaw(formatTotal(amount));
+    void form.trigger('baseAmount');
+  };
 
   const handleFormSubmit = async (data: ExpenseFormData) => {
     await onSubmit(data, pendingFile);
@@ -655,7 +681,7 @@ export function ExpenseForm({
                   date: new Date().toISOString().split('T')[0],
                   description: '',
                   categoryId: '',
-                  supplierId: '',
+                  supplierId: defaultSupplierId,
                   clientId: '',
                   baseAmount: 0,
                   vatRate: 21,
@@ -763,50 +789,9 @@ export function ExpenseForm({
                   onBaseAmountRawChange={setBaseAmountRaw}
                   onTotalRawChange={setTotalRaw}
                   onCategoryChange={trackCategoryUsage}
-                  onBaseAmountBlur={() => {
-                    setUserEnteredTotal(null);
-                    const num = parseFloat(baseAmountRaw.replace(',', '.'));
-                    if (isNaN(num) || num < 0) {
-                      setBaseAmountRaw('');
-                      setTotalRaw('');
-                      form.setValue('baseAmount', 0, { shouldValidate: true });
-                      form.setValue('totalAmount', undefined);
-                    } else {
-                      setBaseAmountRaw(new Intl.NumberFormat('es-ES', {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      }).format(num));
-                      form.setValue('baseAmount', num, { shouldValidate: true });
-                      form.setValue('totalAmount', undefined);
-                      setTotalRaw(new Intl.NumberFormat('es-ES', {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      }).format(round2(num * (1 + vatRate / 100))));
-                    }
-                  }}
-                  onTotalBlur={() => {
-                    const num = parseFloat(totalRaw.replace(',', '.'));
-                    if (isNaN(num) || num < 0) {
-                      setTotalRaw('');
-                      setBaseAmountRaw('');
-                      setUserEnteredTotal(null);
-                      form.setValue('baseAmount', 0, { shouldValidate: true });
-                      form.setValue('totalAmount', undefined);
-                    } else {
-                      const calculatedBase = round2(num / (1 + vatRate / 100));
-                      setUserEnteredTotal(num);
-                      setTotalRaw(new Intl.NumberFormat('es-ES', {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      }).format(num));
-                      setBaseAmountRaw(new Intl.NumberFormat('es-ES', {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      }).format(calculatedBase));
-                      form.setValue('baseAmount', calculatedBase, { shouldValidate: true });
-                      form.setValue('totalAmount', num, { shouldValidate: true });
-                    }
-                  }}
+                  onTotalOverride={overrideTotal}
+                  onBaseAmountBlur={() => handleAmountBlur(baseAmountRaw, setBaseAmountRaw)}
+                  onTotalBlur={() => handleAmountBlur(totalRaw, setTotalRaw)}
                   isPending={isPending}
                   readOnly={readOnly}
                 />
@@ -951,7 +936,7 @@ export function ExpenseForm({
                     </div>
                     <SupplierCombobox
                       suppliers={suppliers}
-                      value={form.watch('supplierId') || ''}
+                      value={supplierId}
                       onChange={(v) => form.setValue('supplierId', v, { shouldValidate: true })}
                       disabled={isPending || readOnly}
                       placeholder="Selecciona un proveedor"

@@ -12,7 +12,7 @@ import { Type } from 'class-transformer';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PaginationDto } from '../../../common/dto/pagination.dto';
 
-const EXPENSE_SORT_FIELDS = ['date', 'description', 'totalAmount', 'createdAt'] as const;
+const EXPENSE_SORT_FIELDS = ['date', 'description', 'category', 'totalAmount', 'createdAt'] as const;
 
 export class QueryExpenseDto extends PaginationDto {
   @ApiPropertyOptional({ minimum: 1, maximum: 500, default: 20 })

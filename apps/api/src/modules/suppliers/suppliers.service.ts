@@ -1,7 +1,6 @@
 import {
   Injectable,
   NotFoundException,
-  ConflictException,
   BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -28,10 +27,14 @@ export class SuppliersService {
   }
 
   async findAll(tenantId: string, query: QuerySupplierDto) {
-    const { page = 1, limit = 20, search, sortBy, sortOrder = 'asc' } = query;
+    const { page = 1, limit = 20, search, active, sortBy, sortOrder = 'asc' } = query;
     const skip = (page - 1) * limit;
 
     const where: Prisma.SupplierWhereInput = { tenantId };
+
+    if (active !== undefined) {
+      where.isActive = active;
+    }
 
     if (search?.trim()) {
       const q = search.trim();
@@ -103,9 +106,32 @@ export class SuppliersService {
     return supplier;
   }
 
+  async findOneWithStats(tenantId: string, id: string) {
+    const [supplier, stats] = await Promise.all([
+      this.findOne(tenantId, id),
+      this.prisma.expense.aggregate({
+        where: { tenantId, supplierId: id },
+        _count: true,
+        _sum: { totalAmount: true },
+      }),
+    ]);
+
+    return {
+      ...supplier,
+      expenseCount: stats._count,
+      totalExpenses: stats._sum.totalAmount ?? 0,
+    };
+  }
+
   async update(tenantId: string, id: string, dto: UpdateSupplierDto) {
-    await this.findOne(tenantId, id);
-    this.validateTaxId(dto);
+    const existing = await this.findOne(tenantId, id);
+
+    if (dto.taxId !== undefined || dto.country !== undefined) {
+      this.validateTaxId({
+        country: dto.country ?? existing.country,
+        taxId: dto.taxId === undefined ? existing.taxId : dto.taxId,
+      });
+    }
 
     const data: Prisma.SupplierUpdateInput = { ...dto };
 
@@ -131,9 +157,9 @@ export class SuppliersService {
     return count > 0;
   }
 
-  private validateTaxId(dto: CreateSupplierDto | UpdateSupplierDto): void {
-    const country = dto.country ?? 'ES';
-    const taxId = dto.taxId?.trim();
+  private validateTaxId(fields: { country?: string; taxId?: string | null }): void {
+    const country = fields.country ?? 'ES';
+    const taxId = fields.taxId?.trim();
 
     if (country === 'ES' && taxId && !isValidNif(taxId)) {
       throw new BadRequestException('El NIF/CIF/NIE no es válido');

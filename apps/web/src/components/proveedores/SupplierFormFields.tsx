@@ -16,13 +16,9 @@ import {
 } from '@/components/ui/select';
 import { PROVINCES } from '@easyfactura/shared-constants';
 import { cn } from '@/lib/utils';
+import { FieldError } from '@/components/common/field-error';
 import { SectionLabel } from '@/components/common/section-label';
 import { SupplierCountrySelect } from './supplier-country-select';
-
-function FieldError({ message }: { message?: string }) {
-  if (!message) return null;
-  return <p className="text-xs text-destructive mt-1">{message}</p>;
-}
 
 interface SupplierFormFieldsProps {
   form: UseFormReturn<SupplierFormData>;
@@ -141,6 +137,7 @@ export function SupplierFormFields({ form, isSubmitting }: SupplierFormFieldsPro
               placeholder="Calle Principal, 123, 2°A"
               disabled={isSubmitting}
             />
+            <FieldError message={form.formState.errors.address?.message} />
           </div>
 
           <div className="col-span-4 space-y-2">
@@ -166,6 +163,7 @@ export function SupplierFormFields({ form, isSubmitting }: SupplierFormFieldsPro
               placeholder="Madrid"
               disabled={isSubmitting}
             />
+            <FieldError message={form.formState.errors.city?.message} />
           </div>
 
           <div className="col-span-4 space-y-2">

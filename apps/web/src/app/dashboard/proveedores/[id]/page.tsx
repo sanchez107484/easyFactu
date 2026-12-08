@@ -29,7 +29,6 @@ import {
   ArrowLeft,
   Edit,
   Trash2,
-  Building2,
   Mail,
   Phone,
   MapPin,
@@ -39,20 +38,13 @@ import {
   TrendingUp,
   Receipt,
   Clock,
+  Power,
 } from 'lucide-react';
-import { useSortTable, sortData, SortDir } from '@/hooks/use-sort-table';
-import { SortableHeader } from '@/components/common/sortable-header';
-import { useSupplier, useDeleteSupplier } from '@/hooks/use-suppliers';
+import { useSupplier, useDeleteSupplier, useUpdateSupplier } from '@/hooks/use-suppliers';
 import { useExpenses } from '@/hooks/use-expenses';
-import { cn, formatCurrency } from '@/lib/utils';
-
-function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString('es-ES', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
-}
+import { useHasProfessionalPlan } from '@/hooks/use-current-plan';
+import { cn, formatCurrency, formatDateShort } from '@/lib/utils';
+import { SupplierExpensesCard } from '../_components/supplier-expenses-card';
 
 function buildAddress(supplier: { address?: string | null; postalCode?: string | null; city?: string | null; province?: string | null }): string | null {
   const parts = [
@@ -141,49 +133,20 @@ export default function ProveedorDetailPage() {
   const id = params.id as string;
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [sortKey, setSortKey] = useState<string>('date');
-  const [sortDir, setSortDir] = useState<SortDir>('desc');
+  const canWrite = useHasProfessionalPlan();
 
   const { data: supplier, isLoading: loadingSupplier, isError } = useSupplier(id);
-  const { data: expensesData, isLoading: loadingExpenses } = useExpenses({
+  const { data: lastExpenseData } = useExpenses({
     supplierId: id,
-    limit: 100,
+    sortBy: 'date',
+    sortOrder: 'desc',
+    limit: 1,
   });
   const deleteMutation = useDeleteSupplier();
+  const updateMutation = useUpdateSupplier();
 
-  const expenses = expensesData?.data ?? [];
-
-  const sortDataLocal = (data: typeof expenses, key: string, dir: SortDir) => {
-    return sortData(data, key, dir, (expense: typeof expenses[0], k: string) => {
-      switch (k) {
-        case 'date':
-          return expense.date ?? '';
-        case 'description':
-          return expense.description ?? '';
-        case 'totalAmount':
-          return Number(expense.totalAmount);
-        default:
-          return '';
-      }
-    });
-  };
-
-  const sortedExpenses = sortDataLocal(expenses, sortKey, sortDir);
-
-  const handleSort = (key: string) => {
-    if (sortKey === key) {
-      setSortDir(sortDir === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortKey(key);
-      setSortDir('desc');
-    }
-  };
-
-  const totalExpenses = expenses.reduce((sum, e) => sum + Number(e.totalAmount), 0);
-
-  const lastExpense = expenses
-    .slice()
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
+  const lastExpense = lastExpenseData?.data[0];
+  const expenseCount = supplier?.expenseCount ?? 0;
 
   const handleDelete = async () => {
     await deleteMutation.mutateAsync(id);
@@ -248,37 +211,48 @@ export default function ProveedorDetailPage() {
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-2 shrink-0 pl-11 sm:pl-0">
-          <Link href={`/dashboard/proveedores/${id}/editar`}>
-            <Button variant="outline" size="sm">
-              <Edit className="h-3.5 w-3.5 mr-1.5" />
-              Editar
-            </Button>
-          </Link>
-          <Link href={`/dashboard/gastos/nuevo?supplierId=${id}`}>
-            <Button size="sm">
-              <Plus className="h-3.5 w-3.5 mr-1.5" />
-              Nuevo gasto
-            </Button>
-          </Link>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8">
-                <MoreVertical className="h-4 w-4" />
+        {canWrite && (
+          <div className="flex items-center gap-2 shrink-0 pl-11 sm:pl-0">
+            <Link href={`/dashboard/proveedores/${id}/editar`}>
+              <Button variant="outline" size="sm">
+                <Edit className="h-3.5 w-3.5 mr-1.5" />
+                Editar
               </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
-                onSelect={() => setDeleteDialogOpen(true)}
-              >
-                <Trash2 className="h-4 w-4 mr-2" />
-                Eliminar proveedor
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+            </Link>
+            <Link href={`/dashboard/gastos/nuevo?supplierId=${id}`}>
+              <Button size="sm">
+                <Plus className="h-3.5 w-3.5 mr-1.5" />
+                Nuevo gasto
+              </Button>
+            </Link>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-8 w-8">
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  disabled={updateMutation.isPending}
+                  onSelect={() =>
+                    updateMutation.mutate({ id, data: { isActive: !supplier.isActive } })
+                  }
+                >
+                  <Power className="h-4 w-4 mr-2" />
+                  {supplier.isActive ? 'Desactivar proveedor' : 'Activar proveedor'}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  className="text-destructive focus:text-destructive"
+                  onSelect={() => setDeleteDialogOpen(true)}
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Eliminar proveedor
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        )}
       </div>
 
       {/* Stats */}
@@ -286,21 +260,21 @@ export default function ProveedorDetailPage() {
         <StatCard
           icon={TrendingUp}
           label="Total gastado"
-          value={formatCurrency(totalExpenses)}
-          sub={`${expenses.length} gasto${expenses.length !== 1 ? 's' : ''}`}
+          value={formatCurrency(supplier.totalExpenses)}
+          sub={`${expenseCount} gasto${expenseCount !== 1 ? 's' : ''}`}
           color="bg-primary/10 text-primary"
         />
         <StatCard
           icon={Receipt}
           label="Último gasto"
           value={lastExpense ? formatCurrency(Number(lastExpense.totalAmount)) : '—'}
-          sub={lastExpense ? formatDate(lastExpense.date) : 'Sin gastos aún'}
+          sub={lastExpense ? formatDateShort(lastExpense.date) : 'Sin gastos aún'}
           color="bg-secondary-50 text-secondary-600 dark:bg-secondary-950/50 dark:text-secondary-400"
         />
         <StatCard
           icon={Clock}
           label="Fecha alta"
-          value={formatDate(supplier.createdAt)}
+          value={formatDateShort(supplier.createdAt)}
           sub={supplier.name}
           color="bg-muted text-muted-foreground"
         />
@@ -314,12 +288,14 @@ export default function ProveedorDetailPage() {
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-base">Datos del proveedor</CardTitle>
-                <Link href={`/dashboard/proveedores/${id}/editar`}>
-                  <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs">
-                    <Edit className="h-3 w-3" />
-                    Editar
-                  </Button>
-                </Link>
+                {canWrite && (
+                  <Link href={`/dashboard/proveedores/${id}/editar`}>
+                    <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs">
+                      <Edit className="h-3 w-3" />
+                      Editar
+                    </Button>
+                  </Link>
+                )}
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -364,7 +340,7 @@ export default function ProveedorDetailPage() {
               <Separator />
 
               <InfoRow icon={Calendar} label="Proveedor desde">
-                {formatDate(supplier.createdAt)}
+                {formatDateShort(supplier.createdAt)}
               </InfoRow>
             </CardContent>
           </Card>
@@ -372,131 +348,7 @@ export default function ProveedorDetailPage() {
 
         {/* Right: Expenses */}
         <div className="lg:col-span-2">
-          <Card>
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-base">Gastos</CardTitle>
-                <Link href={`/dashboard/gastos/nuevo?supplierId=${id}`}>
-                  <Button size="sm" variant="outline">
-                    <Plus className="h-3.5 w-3.5 mr-1.5" />
-                    Nuevo gasto
-                  </Button>
-                </Link>
-              </div>
-            </CardHeader>
-            <CardContent className="p-0">
-              {loadingExpenses ? (
-                <div className="divide-y">
-                  {[1, 2, 3].map((i) => (
-                    <div key={i} className="flex items-center justify-between px-6 py-4 gap-4">
-                      <Skeleton className="h-4 w-40" />
-                      <Skeleton className="h-4 w-20 hidden sm:block" />
-                      <Skeleton className="h-4 w-16" />
-                      <Skeleton className="h-5 w-20 rounded-full" />
-                    </div>
-                  ))}
-                </div>
-              ) : expenses.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-14 text-center px-6">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted mb-3">
-                    <Receipt className="h-5 w-5 text-muted-foreground" />
-                  </div>
-                  <p className="text-sm font-medium">Sin gastos</p>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Este proveedor no tiene gastos registrados todavía.
-                  </p>
-                  <Link href={`/dashboard/gastos/nuevo?supplierId=${id}`} className="mt-4">
-                    <Button size="sm">
-                      <Plus className="h-3.5 w-3.5 mr-1.5" />
-                      Registrar primer gasto
-                    </Button>
-                  </Link>
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead className="border-b bg-muted/40">
-                      <tr className="text-xs">
-                        <SortableHeader
-                          label="Fecha"
-                          sortKey="date"
-                          currentKey={sortKey}
-                          direction={sortDir}
-                          onSort={handleSort}
-                          className="px-6"
-                        />
-                        <SortableHeader
-                          label="Descripción"
-                          sortKey="description"
-                          currentKey={sortKey}
-                          direction={sortDir}
-                          onSort={handleSort}
-                          className="hidden sm:table-cell"
-                        />
-                        <SortableHeader
-                          label="Categoría"
-                          sortKey="category"
-                          currentKey={sortKey}
-                          direction={sortDir}
-                          onSort={handleSort}
-                          className="hidden md:table-cell"
-                        />
-                        <SortableHeader
-                          label="Total"
-                          sortKey="totalAmount"
-                          currentKey={sortKey}
-                          direction={sortDir}
-                          onSort={handleSort}
-                          align="right"
-                        />
-                        <th className="px-4 py-3" />
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y">
-                      {sortedExpenses.map((expense) => (
-                        <tr
-                          key={expense.id}
-                          className="hover:bg-muted/30 transition-colors group"
-                        >
-                          <td className="px-6 py-3">
-                            <span className="text-sm font-medium font-mono">
-                              {formatDate(expense.date)}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3 text-sm text-muted-foreground hidden sm:table-cell">
-                            <span className="truncate max-w-[200px] block">
-                              {expense.description}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3 hidden md:table-cell">
-                            {expense.category && (
-                              <Badge variant="secondary" className="text-xs">
-                                {expense.category.name}
-                              </Badge>
-                            )}
-                          </td>
-                          <td className="px-4 py-3 text-right text-sm font-semibold tabular-nums">
-                            {formatCurrency(Number(expense.totalAmount))}
-                          </td>
-                          <td className="px-4 py-3 text-right">
-                            <Link href={`/dashboard/gastos/${expense.id}`}>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-7 px-2 opacity-0 group-hover:opacity-100 transition-opacity text-xs"
-                              >
-                                Ver
-                              </Button>
-                            </Link>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <SupplierExpensesCard supplierId={id} canWrite={canWrite} />
         </div>
       </div>
 

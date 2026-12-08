@@ -1,5 +1,5 @@
-import { IsOptional, IsString, IsIn, IsInt, Min, Max } from 'class-validator';
-import { Type } from 'class-transformer';
+import { IsBoolean, IsOptional, IsString, IsIn, IsInt, Min, Max } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PaginationDto } from '../../../common/dto/pagination.dto';
 
@@ -18,6 +18,17 @@ export class QuerySupplierDto extends PaginationDto {
   @IsOptional()
   @IsString()
   search?: string;
+
+  @ApiPropertyOptional({ description: 'Filtrar por proveedores activos o inactivos' })
+  @IsOptional()
+  // Reads the raw value: implicit conversion would turn the string 'false' into true
+  @Transform(({ obj }) => {
+    const raw = (obj as Record<string, unknown>).active;
+    if (raw === undefined || raw === null) return undefined;
+    return raw === 'true' || raw === true;
+  })
+  @IsBoolean()
+  active?: boolean;
 
   @ApiPropertyOptional({ enum: SUPPLIER_SORT_FIELDS })
   @IsOptional()

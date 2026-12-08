@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useMemo } from 'react';
 import { round2 } from '@/lib/math';
+import { parseAmount } from '@/lib/parse-amount';
 
 export interface ExpenseCalculationState {
   baseAmountRaw: string;
@@ -13,7 +14,7 @@ export interface ExpenseCalculationState {
 
 export interface UseExpenseCalculationsOptions {
   initialBaseAmount?: number;
-  initialVatRate?: number;
+  vatRate?: number;
   initialTotalAmount?: number;
 }
 
@@ -21,7 +22,7 @@ const formatNumber = (num: number): string =>
   num.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export function useExpenseCalculations(options: UseExpenseCalculationsOptions = {}) {
-  const { initialBaseAmount = 0, initialVatRate = 21, initialTotalAmount = 0 } = options;
+  const { initialBaseAmount = 0, vatRate: currentVatRate = 21, initialTotalAmount = 0 } = options;
 
   const [baseAmountRaw, setBaseAmountRaw] = useState<string>(
     initialBaseAmount > 0 ? formatNumber(initialBaseAmount) : '',
@@ -48,8 +49,7 @@ export function useExpenseCalculations(options: UseExpenseCalculationsOptions = 
   const handleBaseAmountChange = useCallback(
     (value: string, vatRate: number, setBaseAmount: (v: number) => void) => {
       setBaseAmountRaw(value);
-      const normalized = value.replace(',', '.');
-      const num = parseFloat(normalized);
+      const num = parseAmount(value);
       if (!isNaN(num) && num >= 0) {
         setBaseAmount(num);
         const { total } = calculateFromBase(num, vatRate);
@@ -60,32 +60,27 @@ export function useExpenseCalculations(options: UseExpenseCalculationsOptions = 
     [calculateFromBase, formatNumber],
   );
 
+  // Amounts are computed while typing, so leaving a field only normalises its text
   const handleBaseAmountBlur = useCallback(
-    (vatRate: number, setBaseAmount: (v: number, validate: boolean) => void) => {
-      const normalized = baseAmountRaw.replace(',', '.');
-      const num = parseFloat(normalized);
+    (setBaseAmount: (v: number, validate: boolean) => void) => {
+      const num = parseAmount(baseAmountRaw);
       if (isNaN(num) || num < 0) {
         setBaseAmountRaw('');
         setTotalRaw('');
         setUserEnteredTotal(null);
         setBaseAmount(0, true);
-        return { baseAmount: 0, totalAmount: undefined };
+        return;
       }
       setBaseAmountRaw(formatNumber(num));
-      const { total } = calculateFromBase(num, vatRate);
-      setTotalRaw(formatNumber(total));
-      setUserEnteredTotal(null);
       setBaseAmount(num, true);
-      return { baseAmount: num, totalAmount: undefined };
     },
-    [baseAmountRaw, formatNumber, calculateFromBase],
+    [baseAmountRaw],
   );
 
   const handleTotalChange = useCallback(
     (value: string, vatRate: number, setBaseAmount: (v: number) => void) => {
       setTotalRaw(value);
-      const normalized = value.replace(',', '.');
-      const num = parseFloat(normalized);
+      const num = parseAmount(value);
       if (!isNaN(num) && num >= 0) {
         const { baseAmount } = calculateFromTotal(num, vatRate);
         setBaseAmount(baseAmount);
@@ -97,24 +92,19 @@ export function useExpenseCalculations(options: UseExpenseCalculationsOptions = 
   );
 
   const handleTotalBlur = useCallback(
-    (vatRate: number, setBaseAmount: (v: number, validate: boolean) => void) => {
-      const normalized = totalRaw.replace(',', '.');
-      const num = parseFloat(normalized);
+    (setBaseAmount: (v: number, validate: boolean) => void) => {
+      const num = parseAmount(totalRaw);
       if (isNaN(num) || num < 0) {
         setTotalRaw('');
         setBaseAmountRaw('');
         setUserEnteredTotal(null);
         setBaseAmount(0, true);
-        return { baseAmount: 0, totalAmount: undefined };
+        return;
       }
-      setUserEnteredTotal(num);
       setTotalRaw(formatNumber(num));
-      const { baseAmount } = calculateFromTotal(num, vatRate);
-      setBaseAmountRaw(formatNumber(baseAmount));
-      setBaseAmount(baseAmount, true);
-      return { baseAmount, totalAmount: num };
+      setBaseAmount(parseAmount(baseAmountRaw) || 0, true);
     },
-    [totalRaw, formatNumber, calculateFromTotal],
+    [totalRaw, baseAmountRaw],
   );
 
   const initializeFromExpense = useCallback(
@@ -133,9 +123,8 @@ export function useExpenseCalculations(options: UseExpenseCalculationsOptions = 
   }, []);
 
   const computed = useMemo(() => {
-    const normalized = baseAmountRaw.replace(',', '.');
-    const baseAmount = parseFloat(normalized) || 0;
-    const vatAmount = round2(baseAmount * (initialVatRate / 100));
+    const baseAmount = parseAmount(baseAmountRaw) || 0;
+    const vatAmount = round2(baseAmount * (currentVatRate / 100));
     const calculatedTotal = round2(baseAmount + vatAmount);
     return {
       baseAmount,
@@ -144,7 +133,7 @@ export function useExpenseCalculations(options: UseExpenseCalculationsOptions = 
       total: userEnteredTotal ?? calculatedTotal,
       displayTotal: userEnteredTotal ?? calculatedTotal,
     };
-  }, [baseAmountRaw, initialVatRate, userEnteredTotal]);
+  }, [baseAmountRaw, currentVatRate, userEnteredTotal]);
 
   return {
     baseAmountRaw,

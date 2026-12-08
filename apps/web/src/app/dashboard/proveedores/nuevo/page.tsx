@@ -2,7 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useCreateSupplier } from '@/hooks/use-suppliers';
-import { SupplierForm, SupplierFormData } from '../_components/supplier-form';
+import { SupplierFormData } from '@/lib/validators/supplier.schema';
+import { SupplierForm } from '../_components/supplier-form';
 
 export default function NuevoProveedorPage() {
   const router = useRouter();

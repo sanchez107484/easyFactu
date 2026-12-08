@@ -1291,7 +1291,7 @@ export interface QueryExpensesInput {
   clientId?: string;
   fromDate?: string;
   toDate?: string;
-  sortBy?: 'date' | 'description' | 'totalAmount' | 'createdAt';
+  sortBy?: 'date' | 'description' | 'category' | 'totalAmount' | 'createdAt';
   sortOrder?: 'asc' | 'desc';
 }
 
@@ -1326,12 +1326,14 @@ export interface UpdateSupplierInput {
   province?: string | null;
   country?: string;
   notes?: string | null;
+  isActive?: boolean;
 }
 
 export interface QuerySuppliersInput {
   page?: number;
   limit?: number;
   search?: string;
+  active?: boolean;
   sortBy?: 'name' | 'taxId' | 'createdAt';
   sortOrder?: 'asc' | 'desc';
 }

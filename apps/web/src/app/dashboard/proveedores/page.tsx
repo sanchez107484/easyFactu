@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useDebounce } from '@/hooks/use-debounce';
 import Link from 'next/link';
@@ -39,13 +39,20 @@ import {
   ChevronRight,
   TruckIcon,
   CheckCircle,
+  Power,
 } from 'lucide-react';
 import { Supplier, QuerySuppliersInput } from '@easyfactura/shared-types';
-import { useSuppliers, useDeleteSupplier, usePrefetchSupplier } from '@/hooks/use-suppliers';
+import {
+  useSuppliers,
+  useDeleteSupplier,
+  usePrefetchSupplier,
+  useUpdateSupplier,
+} from '@/hooks/use-suppliers';
 import { useSortTable } from '@/hooks/use-sort-table';
 import { useHasProfessionalPlan } from '@/hooks/use-current-plan';
 import { SortableHeader } from '@/components/common/sortable-header';
 import { EmptyState } from '@/components/common/empty-state';
+import { ListPagination } from '@/components/common/list-pagination';
 import { cn, formatCurrency } from '@/lib/utils';
 
 function getInitials(name: string): string {
@@ -85,6 +92,12 @@ function Avatar({ name, size = 'sm' }: { name: string; size?: 'sm' | 'md' }) {
       {getInitials(name)}
     </div>
   );
+}
+
+const PAGE_SIZE = 20;
+
+function formatSupplierCount(count: number): string {
+  return `${count} proveedor${count !== 1 ? 'es' : ''}`;
 }
 
 // ==================== SUB-COMPONENTS ====================
@@ -164,27 +177,45 @@ export default function ProveedoresPage() {
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL');
   const { sortKey, sortDir, handleSort } = useSortTable('name', 'asc');
 
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, statusFilter, sortKey, sortDir]);
+
   const { data, isLoading, error, refetch } = useSuppliers({
     search: search || undefined,
+    active: statusFilter === 'ALL' ? undefined : statusFilter === 'ACTIVE',
     sortBy: sortKey as QuerySuppliersInput['sortBy'],
     sortOrder: sortDir,
-    limit: 100,
+    page,
+    limit: PAGE_SIZE,
   });
+  // Totals over every supplier, whatever the current filters and page
+  const { data: allData, isLoading: isLoadingAll } = useSuppliers({ limit: 1 });
+  const { data: activeData } = useSuppliers({ limit: 1, active: true });
 
   const deleteMutation = useDeleteSupplier();
+  const updateMutation = useUpdateSupplier();
   const prefetchSupplier = usePrefetchSupplier();
 
-  const allSuppliers = data?.data ?? [];
-  const filteredSuppliers = statusFilter === 'ALL'
-    ? allSuppliers
-    : statusFilter === 'ACTIVE'
-    ? allSuppliers.filter(s => s.isActive)
-    : allSuppliers.filter(s => !s.isActive);
-
-  const suppliers = filteredSuppliers;
-  const total = filteredSuppliers.length;
-  const activeCount = allSuppliers.filter(s => s.isActive).length;
+  const suppliers = data?.data ?? [];
+  const total = data?.meta.total ?? 0;
+  const totalPages = data?.meta.totalPages ?? 1;
+  const allCount = allData?.meta.total ?? 0;
+  const activeCount = activeData?.meta.total ?? 0;
+  const isFiltered = statusFilter !== 'ALL' || search.trim().length > 0;
   const canWrite = useHasProfessionalPlan();
+
+  // Deleting the last row of the last page leaves it out of range
+  useEffect(() => {
+    if (page > 1 && page > totalPages) setPage(Math.max(1, totalPages));
+  }, [page, totalPages]);
+
+  const clearFilters = () => {
+    setSearchInput('');
+    setStatusFilter('ALL');
+  };
 
   const handleDeleteConfirm = async () => {
     if (!supplierToDelete) return;
@@ -209,7 +240,7 @@ export default function ProveedoresPage() {
     );
   }
 
-  if (!isLoading && !error && total === 0 && !search) {
+  if (!isLoading && !isLoadingAll && total === 0 && allCount === 0 && !isFiltered) {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
@@ -280,10 +311,9 @@ export default function ProveedoresPage() {
                 <Skeleton className="h-4 w-32" />
               ) : (
                 <>
-                  {statusFilter !== 'ALL' || searchInput
-                    ? `${total} de ${allSuppliers.length} proveedor${allSuppliers.length !== 1 ? 'es' : ''}`
-                    : `${total} proveedor${total !== 1 ? 'es' : ''} registrado${total !== 1 ? 's' : ''}`
-                  }
+                  {isFiltered
+                    ? `${total} de ${formatSupplierCount(allCount)}`
+                    : `${formatSupplierCount(total)} registrado${total !== 1 ? 's' : ''}`}
                 </>
               )}
             </div>
@@ -320,7 +350,7 @@ export default function ProveedoresPage() {
                 <TruckIcon className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{allSuppliers.length}</p>
+                <p className="text-2xl font-bold">{allCount}</p>
                 <p className="text-xs text-muted-foreground">Proveedores</p>
               </div>
             </CardContent>
@@ -342,7 +372,7 @@ export default function ProveedoresPage() {
                 <TruckIcon className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{allSuppliers.length - activeCount}</p>
+                <p className="text-2xl font-bold">{Math.max(0, allCount - activeCount)}</p>
                 <p className="text-xs text-muted-foreground">Inactivos</p>
               </div>
             </CardContent>
@@ -404,15 +434,15 @@ export default function ProveedoresPage() {
               </div>
               <p className="text-sm font-medium">Sin resultados</p>
               <p className="text-sm text-muted-foreground mt-1">
-                No hay proveedores que coincidan con la búsqueda.
+                No hay proveedores que coincidan con los filtros.
               </p>
               <Button
                 variant="outline"
                 size="sm"
                 className="mt-4"
-                onClick={() => setSearchInput('')}
+                onClick={clearFilters}
               >
-                Limpiar búsqueda
+                Limpiar filtros
               </Button>
             </CardContent>
           </Card>
@@ -530,6 +560,19 @@ export default function ProveedoresPage() {
                                       Editar
                                     </Link>
                                   </DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    disabled={updateMutation.isPending}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      updateMutation.mutate({
+                                        id: supplier.id,
+                                        data: { isActive: !supplier.isActive },
+                                      });
+                                    }}
+                                  >
+                                    <Power className="mr-2 h-4 w-4" />
+                                    {supplier.isActive ? 'Desactivar' : 'Activar'}
+                                  </DropdownMenuItem>
                                   <DropdownMenuSeparator />
                                   <DropdownMenuItem
                                     className="text-destructive focus:text-destructive"
@@ -555,12 +598,13 @@ export default function ProveedoresPage() {
           </Card>
         )}
 
-        {/* Count footer */}
-        {!error && !isLoading && total > 0 && (
-          <p className="text-xs text-muted-foreground text-center">
-            Mostrando {total} proveedor{total !== 1 ? 'es' : ''}
-            {statusFilter !== 'ALL' || searchInput ? ' de los ' + allSuppliers.length + ' totales' : ''}
-          </p>
+        {!isLoading && (
+          <ListPagination
+            page={page}
+            totalPages={totalPages}
+            totalLabel={formatSupplierCount(total)}
+            onPageChange={setPage}
+          />
         )}
       </div>
     </>

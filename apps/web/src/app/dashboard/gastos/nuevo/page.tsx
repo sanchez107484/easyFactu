@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
+import { z } from 'zod';
 import { Suspense, useState } from 'react';
 import { toast } from 'sonner';
 import { useCreateExpense, useExpense } from '@/hooks/use-expenses';
@@ -14,6 +15,7 @@ function DuplicateExpenseForm() {
   const searchParams = useSearchParams();
   const duplicateId = searchParams.get('duplicate');
   const isDuplicating = !!duplicateId;
+  const supplierIdParam = z.string().uuid().safeParse(searchParams.get('supplierId')).data;
   const recurringParam = searchParams.get('recurring') === 'true';
   const { data: expenseToDuplicate, isLoading } = useExpense(duplicateId ?? '');
   const createMutation = useCreateExpense();
@@ -121,6 +123,7 @@ function DuplicateExpenseForm() {
         isPending={isPending}
         expense={expenseForForm}
         defaultRecurring={recurringParam}
+        defaultSupplierId={supplierIdParam}
       />
 
       <ConfirmBackfillDialog

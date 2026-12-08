@@ -4,7 +4,8 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import { supplierFormSchema, SupplierFormData } from '@/lib/validators/supplier.schema';
+import { FieldError } from '@/components/common/field-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -13,22 +14,6 @@ import { SupplierCountrySelect } from '@/components/proveedores/supplier-country
 import { ArrowLeft, Loader2, User, Mail, Phone, MapPin, FileText, Globe } from 'lucide-react';
 import { DEFAULT_COUNTRY } from '@easyfactura/shared-constants';
 import { Supplier } from '@easyfactura/shared-types';
-
-const supplierSchema = z.object({
-  name: z.string().min(2, 'El nombre debe tener al menos 2 caracteres').max(100),
-  legalName: z.string().max(100).optional(),
-  taxId: z.string().max(20).optional(),
-  email: z.string().email('El email no es válido').optional().or(z.literal('')),
-  phone: z.string().max(20).optional(),
-  address: z.string().max(200).optional(),
-  postalCode: z.string().max(10).optional(),
-  city: z.string().max(100).optional(),
-  province: z.string().max(100).optional(),
-  country: z.string().length(2, 'El código de país debe tener 2 caracteres').default('ES'),
-  notes: z.string().max(500).optional(),
-});
-
-export type SupplierFormData = z.infer<typeof supplierSchema>;
 
 interface SupplierFormProps {
   supplier?: Supplier | null;
@@ -46,7 +31,7 @@ export function SupplierForm({
   readOnly = false,
 }: SupplierFormProps) {
   const form = useForm<SupplierFormData>({
-    resolver: zodResolver(supplierSchema),
+    resolver: zodResolver(supplierFormSchema),
     defaultValues: {
       name: '',
       legalName: '',
@@ -130,11 +115,7 @@ export function SupplierForm({
                       className="h-11"
                       autoFocus
                     />
-                    {form.formState.errors.name && (
-                      <p className="text-xs text-destructive">
-                        {form.formState.errors.name.message}
-                      </p>
-                    )}
+                    <FieldError message={form.formState.errors.name?.message} />
                   </div>
 
                   <div className="space-y-2">
@@ -149,6 +130,7 @@ export function SupplierForm({
                       disabled={isPending || readOnly}
                       className="h-11"
                     />
+                    <FieldError message={form.formState.errors.taxId?.message} />
                   </div>
                 </div>
 
@@ -168,6 +150,7 @@ export function SupplierForm({
                       disabled={isPending || readOnly}
                       className="h-11"
                     />
+                    <FieldError message={form.formState.errors.legalName?.message} />
                   </div>
 
                   <div className="space-y-2">
@@ -202,11 +185,7 @@ export function SupplierForm({
                       disabled={isPending || readOnly}
                       className="h-11"
                     />
-                    {form.formState.errors.email && (
-                      <p className="text-xs text-destructive">
-                        {form.formState.errors.email.message}
-                      </p>
-                    )}
+                    <FieldError message={form.formState.errors.email?.message} />
                   </div>
 
                   <div className="space-y-2">
@@ -222,6 +201,7 @@ export function SupplierForm({
                       disabled={isPending || readOnly}
                       className="h-11"
                     />
+                    <FieldError message={form.formState.errors.phone?.message} />
                   </div>
                 </div>
 
@@ -238,6 +218,7 @@ export function SupplierForm({
                     disabled={isPending || readOnly}
                     className="h-11"
                   />
+                  <FieldError message={form.formState.errors.address?.message} />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -252,6 +233,7 @@ export function SupplierForm({
                       disabled={isPending || readOnly}
                       className="h-11"
                     />
+                    <FieldError message={form.formState.errors.postalCode?.message} />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="city" className="text-sm font-medium">
@@ -264,6 +246,7 @@ export function SupplierForm({
                       disabled={isPending || readOnly}
                       className="h-11"
                     />
+                    <FieldError message={form.formState.errors.city?.message} />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="province" className="text-sm font-medium">
@@ -276,6 +259,7 @@ export function SupplierForm({
                       disabled={isPending || readOnly}
                       className="h-11"
                     />
+                    <FieldError message={form.formState.errors.province?.message} />
                   </div>
                 </div>
 
@@ -293,6 +277,7 @@ export function SupplierForm({
                     disabled={isPending || readOnly}
                     className="resize-none text-sm"
                   />
+                  <FieldError message={form.formState.errors.notes?.message} />
                 </div>
               </div>
             </div>
