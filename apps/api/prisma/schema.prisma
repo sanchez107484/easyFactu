@@ -787,6 +787,7 @@ model ExpenseAttachment {
   content    String?
   tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   expense    Expense[]
+  recurring  RecurringExpense[]
 
   @@index([tenantId])
   @@index([expenseId])
@@ -888,6 +889,9 @@ model RecurringExpense {
   createdByUserId   String?                   @map("created_by_user_id")
   createdAt         DateTime                  @default(now()) @map("created_at")
   updatedAt         DateTime                  @updatedAt @map("updated_at")
+  /// Waiting for the first generated expense, which takes it over and clears this field.
+  attachmentId      String?                   @map("attachment_id")
+  attachment        ExpenseAttachment?        @relation(fields: [attachmentId], references: [id])
   generatedExpenses Expense[]                 @relation("RecurringExpenseGenerated")
   category          ExpenseCategory           @relation(fields: [categoryId], references: [id])
   client            Customer?                 @relation(fields: [clientId], references: [id])

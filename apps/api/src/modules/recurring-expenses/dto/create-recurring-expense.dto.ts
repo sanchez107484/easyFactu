@@ -71,4 +71,9 @@ export class CreateRecurringExpenseDto {
   @IsString()
   @MaxLength(2000, { message: 'Las notas no pueden superar los 2000 caracteres' })
   notes?: string;
+
+  @ApiPropertyOptional({ description: 'ID del adjunto. Se asigna solo al primer gasto generado' })
+  @IsOptional()
+  @IsUUID()
+  attachmentId?: string;
 }

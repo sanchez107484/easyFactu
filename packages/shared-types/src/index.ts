@@ -1381,6 +1381,8 @@ export interface CreateRecurringExpenseInput {
   startDate: string;
   endDate?: string | null;
   notes?: string | null;
+  /** Assigned only to the first generated expense. */
+  attachmentId?: string | null;
 }
 
 export interface UpdateRecurringExpenseInput {

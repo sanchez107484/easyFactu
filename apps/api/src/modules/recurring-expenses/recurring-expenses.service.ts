@@ -20,6 +20,7 @@ export class RecurringExpensesService {
 
   async create(tenantId: string, userId: string, dto: CreateRecurringExpenseDto) {
     await this.validateRelations(tenantId, dto);
+    if (dto.attachmentId) await this.validateAttachment(tenantId, dto.attachmentId);
     this.validateDate(dto.startDate);
     if (dto.endDate) this.validateEndDate(dto.startDate, dto.endDate);
     this.validateBaseAmount(dto.baseAmount);
@@ -51,6 +52,7 @@ export class RecurringExpensesService {
         startDate: parseLocalDate(dto.startDate),
         endDate: dto.endDate ? parseLocalDate(dto.endDate) : null,
         notes: dto.notes?.trim() ?? null,
+        attachmentId: dto.attachmentId ?? null,
         createdByUserId: userId,
       },
       include: {
@@ -225,6 +227,7 @@ export class RecurringExpensesService {
     const vatRate = Number(recurring.vatRate);
     const recurringTotalAmount = Number(recurring.totalAmount);
     const recurringVatAmount = Number(recurring.vatAmount);
+    let pendingAttachmentId = recurring.attachmentId;
 
     while (current <= upToDate && (!endDate || current <= endDate)) {
       const year = current.getFullYear();
@@ -232,7 +235,7 @@ export class RecurringExpensesService {
       const day = current.getDate();
       const expenseDate = new Date(year, month, day, 12, 0, 0, 0);
 
-      await this.prisma.expense.create({
+      const createExpense = this.prisma.expense.create({
         data: {
           tenantId,
           date: expenseDate,
@@ -247,8 +250,19 @@ export class RecurringExpensesService {
           notes: recurring.notes,
           recurringExpenseId: recurring.id,
           createdByUserId: recurring.createdByUserId,
+          attachmentId: pendingAttachmentId,
         },
       });
+      if (pendingAttachmentId) {
+        // Atomic hand-over: only the first generated expense keeps the attachment.
+        await this.prisma.$transaction([
+          createExpense,
+          this.prisma.recurringExpense.update({ where: { id }, data: { attachmentId: null } }),
+        ]);
+        pendingAttachmentId = null;
+      } else {
+        await createExpense;
+      }
       generatedCount++;
       lastGenerated = new Date(current);
       current = this.nextDate(current, recurring.frequency);
@@ -300,10 +314,9 @@ export class RecurringExpensesService {
     lastGeneratedDate: Date | null;
     frequency: RecurringExpenseFrequency;
   }): Date {
-    const base = recurring.lastGeneratedDate
-      ? new Date(recurring.lastGeneratedDate)
-      : new Date(recurring.startDate);
-    return this.nextDate(base, recurring.frequency);
+    // The first expense is due on the start date itself, as in generate().
+    if (!recurring.lastGeneratedDate) return new Date(recurring.startDate);
+    return this.nextDate(new Date(recurring.lastGeneratedDate), recurring.frequency);
   }
 
   private nextDate(date: Date, frequency: RecurringExpenseFrequency): Date {
@@ -355,6 +368,17 @@ export class RecurringExpensesService {
           'El cliente seleccionado no existe o no pertenece a tu empresa'
         );
     }
+  }
+
+  private async validateAttachment(tenantId: string, attachmentId: string): Promise<void> {
+    const attachment = await this.prisma.expenseAttachment.findFirst({
+      where: { id: attachmentId, tenantId },
+      select: { id: true },
+    });
+    if (!attachment)
+      throw new BadRequestException(
+        'El adjunto seleccionado no existe o no pertenece a tu empresa'
+      );
   }
 
   private validateDate(dateString: string): void {

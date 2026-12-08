@@ -60,6 +60,7 @@ function DuplicateExpenseForm() {
         startDate: recurringStartDate,
         endDate: data.recurringEndDate || null,
         notes: data.notes || null,
+        attachmentId,
       });
 
       const startDateObj = new Date(recurringStartDate);

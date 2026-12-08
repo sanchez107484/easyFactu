@@ -119,6 +119,7 @@ interface AttachmentsSectionProps {
   onAttachmentChange: (id: string | null) => void;
   pendingFile: File | null;
   onPendingFileChange: (file: File | null) => void;
+  pendingFileHint: string;
 }
 
 function AttachmentsSection({
@@ -128,6 +129,7 @@ function AttachmentsSection({
   onAttachmentChange,
   pendingFile,
   onPendingFileChange,
+  pendingFileHint,
 }: AttachmentsSectionProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -239,7 +241,7 @@ function AttachmentsSection({
             <p className="text-xs text-muted-foreground">
               {formatFileSize(pendingFile.size)}
             </p>
-            <p className="text-xs text-primary mt-0.5">Se subirá al guardar</p>
+            <p className="text-xs text-primary mt-0.5">{pendingFileHint}</p>
           </div>
           <div className="flex items-center gap-1">
             {!readOnly && (
@@ -1011,6 +1013,11 @@ export function ExpenseForm({
                   }
                   pendingFile={pendingFile}
                   onPendingFileChange={setPendingFile}
+                  pendingFileHint={
+                    mode === 'create' && isRecurring
+                      ? 'Se guardará solo en el primer gasto que se genere'
+                      : 'Se subirá al guardar'
+                  }
                 />
               </div>
             </div>
