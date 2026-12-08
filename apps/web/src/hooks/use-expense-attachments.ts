@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { expenseAttachmentApi, UploadAttachmentInput } from '@/lib/api/expense-attachment-api';
 import { getApiErrorMessage } from '@/lib/api-error';
@@ -33,6 +33,16 @@ export function useUploadExpenseAttachment() {
     onError: (error) => {
       toast.error(getApiErrorMessage(error));
     },
+  });
+}
+
+/** File contents never change for a given id, so they are fetched once and shared by thumbnail and viewer. */
+export function useExpenseAttachmentFile(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['expense-attachments', 'file', id],
+    queryFn: () => expenseAttachmentApi.download(id),
+    enabled,
+    staleTime: Infinity,
   });
 }
 

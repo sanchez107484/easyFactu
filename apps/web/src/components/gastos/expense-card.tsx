@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Expense } from '@easyfactura/shared-types';
+import { AttachmentIndicator } from './attachment-indicator';
 import { cn, getCategoryColorFromName, formatCurrency } from '@/lib/utils';
 import {
   Pencil,
@@ -101,6 +102,7 @@ export function ExpenseCard({
                   Recurrente
                 </span>
               )}
+              {expense.attachment && <AttachmentIndicator />}
             </div>
 
             <div className="flex items-center gap-x-3 gap-y-1 mt-2 text-xs text-muted-foreground flex-wrap">

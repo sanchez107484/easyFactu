@@ -90,6 +90,8 @@ import {
   useExpenseSummary,
 } from '@/hooks/use-expenses';
 import { useRecurringExpenses } from '@/hooks/use-recurring-expenses';
+import { AttachmentIndicator } from '@/components/gastos/attachment-indicator';
+import { ExpenseAttachmentRow } from '@/components/gastos/expense-attachment-row';
 import { ExpenseCard } from '@/components/gastos/expense-card';
 import { useExpenseCategories } from '@/hooks/use-expense-categories';
 import { useSuppliers } from '@/hooks/use-suppliers';
@@ -467,6 +469,12 @@ function ExpenseDetailDialog({ expense, onClose, onEdit }: ExpenseDetailDialogPr
               <div className="col-span-2">
                 <p className="text-xs text-muted-foreground mb-1">Notas</p>
                 <p className="text-sm">{expense.notes}</p>
+              </div>
+            )}
+            {expense.attachment && (
+              <div className="col-span-2 min-w-0">
+                <p className="text-xs text-muted-foreground mb-1">Adjunto</p>
+                <ExpenseAttachmentRow attachment={expense.attachment} />
               </div>
             )}
           </div>
@@ -1685,6 +1693,11 @@ export default function GastosPage() {
                               </Link>
                               {expense.recurringExpense?.id && (
                                 <Repeat className="inline ml-1.5 h-3.5 w-3.5 text-primary align-middle" />
+                              )}
+                              {expense.attachment && (
+                                <span className="ml-1.5">
+                                  <AttachmentIndicator />
+                                </span>
                               )}
                             </td>
                             <td className="px-4 py-3 text-sm">{expense.category?.name ?? '—'}</td>

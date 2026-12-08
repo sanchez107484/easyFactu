@@ -52,6 +52,7 @@ import {
   useDeleteExpenseAttachment,
   useDownloadExpenseAttachment,
 } from '@/hooks/use-expense-attachments';
+import { ExpenseAttachmentRow } from '@/components/gastos/expense-attachment-row';
 import { Image } from 'lucide-react';
 import { QuickCreateSupplierModal } from '@/components/proveedores/QuickCreateSupplierModal';
 import { QuickCreateCustomerModal } from '@/components/clientes/QuickCreateCustomerModal';
@@ -188,7 +189,34 @@ function AttachmentsSection({
         )}
       </div>
 
-      {(attachment || pendingFile) ? (
+      {attachment && !pendingFile ? (
+        <ExpenseAttachmentRow attachment={attachment}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-8 w-8 p-0"
+            onClick={handleDownload}
+            disabled={downloadMutation.isPending}
+            title="Descargar"
+          >
+            <Download className="h-4 w-4" />
+          </Button>
+          {!readOnly && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+              onClick={handleRemove}
+              disabled={deleteMutation.isPending}
+              title="Eliminar"
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          )}
+        </ExpenseAttachmentRow>
+      ) : pendingFile ? (
         <div className="flex items-center gap-3 rounded-lg border bg-muted/30 px-4 py-3">
           {showPreview && previewUrl ? (
             <div className="relative h-12 w-12 shrink-0 rounded-md overflow-hidden border bg-muted">
@@ -206,29 +234,14 @@ function AttachmentsSection({
           )}
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium truncate">
-              {pendingFile?.name || attachment?.fileName}
+              {pendingFile.name}
             </p>
             <p className="text-xs text-muted-foreground">
-              {pendingFile ? formatFileSize(pendingFile.size) : attachment ? formatFileSize(attachment.size) : ''}
+              {formatFileSize(pendingFile.size)}
             </p>
-            {pendingFile && (
-              <p className="text-xs text-primary mt-0.5">Se subirá al guardar</p>
-            )}
+            <p className="text-xs text-primary mt-0.5">Se subirá al guardar</p>
           </div>
           <div className="flex items-center gap-1">
-            {attachment && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="h-8 w-8 p-0"
-                onClick={handleDownload}
-                disabled={downloadMutation.isPending}
-                title="Descargar"
-              >
-                <Download className="h-4 w-4" />
-              </Button>
-            )}
             {!readOnly && (
               <Button
                 type="button"
@@ -532,6 +545,9 @@ export function ExpenseForm({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (isPending || readOnly) return;
+      // Keys pressed inside a dialog (e.g. Escape in the attachment viewer) must not leave or submit the form.
+      const isInsideDialog = e.target instanceof Element && e.target.closest('[role="dialog"]');
+      if (e.defaultPrevented || isInsideDialog) return;
       const isInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement)?.tagName);
       if (isInput) return;
 
