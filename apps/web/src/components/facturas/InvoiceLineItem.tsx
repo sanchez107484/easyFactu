@@ -13,6 +13,7 @@ import {
 import { Trash2, Copy, ChevronUp, ChevronDown, BookOpen, Plus, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { round2, round4, formatUnitPrice } from '@/lib/math';
+import { parseAmount } from '@/lib/parse-amount';
 import { useProducts } from '@/hooks/use-products';
 import { Product, ProductType } from '@easyfactura/shared-types';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -303,7 +304,7 @@ export function InvoiceLineItem({
   // When qty / discount / tax change while in total mode, keep unitPrice in sync
   useEffect(() => {
     if (priceMode !== 'total') return;
-    const t = parseFloat((totalRaw ?? '').replace(',', '.'));
+    const t = parseAmount(totalRaw);
     if (isNaN(t) || (allowNegativePrice ? t === 0 : t <= 0)) return;
     const divisor =
       (mode === 'service' ? 1 : qty || 1) * (1 - discount / 100) * (1 + (isReagyp ? 0 : tax) / 100);
@@ -567,10 +568,9 @@ export function InvoiceLineItem({
               onFocus={(e) => e.target.select()}
               onChange={(e) => {
                 const raw = e.target.value;
-                const normalized = raw.replace(',', '.');
                 unitPriceIsEditedRef.current = true;
                 setUnitPriceRaw(raw);
-                const num = parseFloat(normalized);
+                const num = parseAmount(raw);
                 if (!isNaN(num) && (allowNegativePrice || num >= 0)) {
                   form.setValue(`lines.${index}.unitPrice`, num, { shouldValidate: false });
                   if (num > 0 && priceMode === 'total') {
@@ -592,8 +592,7 @@ export function InvoiceLineItem({
                   return;
                 }
 
-                const normalized = unitPriceRaw.replace(',', '.');
-                const num = parseFloat(normalized);
+                const num = parseAmount(unitPriceRaw);
                 const isInvalid = isNaN(num) || (allowNegativePrice ? num === 0 : num <= 0);
 
                 if (isInvalid) {
@@ -719,9 +718,8 @@ export function InvoiceLineItem({
                   onFocus={(e) => e.target.select()}
                   onChange={(e) => {
                     const raw = e.target.value;
-                    const normalized = raw.replace(',', '.');
                     setTotalRaw(raw);
-                    const t = parseFloat(normalized);
+                    const t = parseAmount(raw);
                     if (!isNaN(t) && (allowNegativePrice ? true : t >= 0)) {
                       const divisor =
                         (mode === 'service' ? 1 : qty || 1) *
@@ -737,8 +735,7 @@ export function InvoiceLineItem({
                     }
                   }}
                   onBlur={() => {
-                    const normalized = (totalRaw ?? '').replace(',', '.');
-                    const num = parseFloat(normalized);
+                    const num = parseAmount(totalRaw);
                     if (isNaN(num) || (!allowNegativePrice && num < 0)) {
                       setTotalRaw('');
                       form.setValue(`lines.${index}.unitPrice`, 0, { shouldValidate: false });

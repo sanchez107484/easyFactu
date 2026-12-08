@@ -34,6 +34,7 @@ import { ProductType } from '@easyfactura/shared-types';
 import { TAX_RATE_SELECT_OPTIONS } from '@easyfactura/shared-constants';
 import { cn } from '@/lib/utils';
 import { round2, round4, formatUnitPrice, formatUnitPriceCurrency } from '@/lib/math';
+import { parseAmount } from '@/lib/parse-amount';
 
 const productSchema = z.object({
   name: z.string().min(1, 'El nombre es obligatorio').max(200),
@@ -359,7 +360,7 @@ export default function NuevoProductoPage() {
                         onChange={(e) => {
                           const raw = e.target.value;
                           setUnitPriceRaw(raw);
-                          const num = parseFloat(raw.replace(',', '.'));
+                          const num = parseAmount(raw);
                           if (!isNaN(num) && num >= 0) {
                             form.setValue('unitPrice', num, { shouldValidate: false });
                             setTotalRaw(
@@ -371,7 +372,7 @@ export default function NuevoProductoPage() {
                           }
                         }}
                         onBlur={() => {
-                          const num = parseFloat(unitPriceRaw.replace(',', '.'));
+                          const num = parseAmount(unitPriceRaw);
                           if (isNaN(num) || num < 0) {
                             setUnitPriceRaw('');
                             setTotalRaw('');
@@ -445,7 +446,7 @@ export default function NuevoProductoPage() {
                         onChange={(e) => {
                           const raw = e.target.value;
                           setTotalRaw(raw);
-                          const total = parseFloat(raw.replace(',', '.'));
+                          const total = parseAmount(raw);
                           if (!isNaN(total) && total >= 0) {
                             const divisor = 1 + taxRate / 100;
                             const unitP = divisor > 0 ? round4(total / divisor) : 0;
@@ -454,7 +455,7 @@ export default function NuevoProductoPage() {
                           }
                         }}
                         onBlur={() => {
-                          const total = parseFloat(totalRaw.replace(',', '.'));
+                          const total = parseAmount(totalRaw);
                           if (isNaN(total) || total < 0) {
                             setTotalRaw('');
                             setUnitPriceRaw('');
@@ -466,10 +467,9 @@ export default function NuevoProductoPage() {
                                 maximumFractionDigits: 2,
                               }),
                             );
-                            const divisor = 1 + taxRate / 100;
-                            const unitP = divisor > 0 ? round4(total / divisor) : 0;
-                            form.setValue('unitPrice', unitP, { shouldValidate: true });
-                            setUnitPriceRaw(formatUnitPrice(unitP));
+                            // The unit price was already computed while typing. Doing it again from
+                            // the rounded total would change it just by leaving the field.
+                            void form.trigger('unitPrice');
                           }
                         }}
                       />
