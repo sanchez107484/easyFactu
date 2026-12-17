@@ -11,7 +11,6 @@ import { useAuthStore } from '@/store/auth-store';
 import { AccountType } from '@easyfactura/shared-types';
 import { getErrorMessage } from '@/lib/api-client';
 import { brandConfig } from '@easyfactura/brand-config';
-import { AGENCY_FREE_PERIOD } from '@/lib/agency-pricing';
 import { AuthSidePanel } from '@/components/auth/auth-side-panel';
 import { PasswordStrength } from '@/components/auth/password-strength';
 import { Button } from '@/components/ui/button';
@@ -383,7 +382,7 @@ export default function RegisterPage() {
                         ¿Eres asesoría o gestoría?
                       </p>
                       <p className="text-xs text-primary-600 dark:text-primary-400">
-                        Panel para gestionar todos tus clientes · Gratis {AGENCY_FREE_PERIOD}
+                        Panel para gestionar todos tus clientes · Gratis para siempre
                       </p>
                     </div>
                   </div>

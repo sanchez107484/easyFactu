@@ -125,7 +125,7 @@ const FEATURES = [
   {
     icon: Map,
     title: 'Nos adaptaremos a NaTicket',
-    desc: 'NaTicket aún no tiene fecha oficial. Cuando Hacienda Foral publique los requisitos, adaptaremos NaFactura. El precio puede cambiar con esa adaptación.',
+    desc: 'NaTicket aún no tiene fecha oficial. Cuando Hacienda Foral publique los requisitos, adaptaremos NaFactura. El precio para autónomos y pymes puede cambiar con esa adaptación.',
   },
   {
     icon: Zap,

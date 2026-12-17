@@ -31,9 +31,12 @@ export const FORAL_SOURCES = {
 export const INVOICE_RECORD_TODAY =
   'Cada factura confirmada lleva una huella digital encadenada con la anterior (SHA-256) y un código QR que abre la página de verificación de NaFactura. Hoy NaFactura no envía facturas a Hacienda Foral de Navarra ni a la AEAT.';
 
-/** Business decision: commit to adapting to NaTicket, but never promise a date or that the price stays the same. */
+/**
+ * Business decision: commit to adapting to NaTicket, but never promise a date or that the
+ * price stays the same for freelancers and SMEs. Agencies are free forever.
+ */
 export const NATICKET_STATUS =
-  'Hoy NaFactura no incluye NaTicket, porque no hemos localizado requisitos técnicos publicados por Hacienda Foral. Cuando los publique, adaptaremos NaFactura a NaTicket. El precio puede cambiar con esa adaptación.';
+  'Hoy NaFactura no incluye NaTicket, porque no hemos localizado requisitos técnicos publicados por Hacienda Foral. Cuando los publique, adaptaremos NaFactura a NaTicket. El precio para autónomos y pymes puede cambiar con esa adaptación; para las asesorías seguirá siendo gratis.';
 
 export const FORAL_FAQ = {
   verifactu: {

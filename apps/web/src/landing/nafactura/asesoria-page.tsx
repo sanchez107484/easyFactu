@@ -29,14 +29,14 @@ import {
 export const nafacturaAsesoriaMetadata: Metadata = {
   title: `Programa de facturación para asesorías en Navarra | ${brandConfig.app.name}`,
   description:
-    '¿Emites tú las facturas de tus clientes autónomos navarros? Gestiona todos sus NIFs desde un solo panel y exporta a CSV y PDF. Gratis hasta el 30 de junio de 2027.',
+    '¿Emites tú las facturas de tus clientes autónomos navarros? Gestiona todos sus NIFs desde un solo panel y exporta a CSV y PDF. Gratis para asesorías, sin límite de clientes.',
   alternates: {
     canonical: `${brandConfig.app.url}/asesoria`,
   },
   openGraph: {
     title: `Programa de facturación para asesorías y gestorías en Navarra | ${brandConfig.app.name}`,
     description:
-      'Gestiona la facturación de todos tus clientes navarros desde un único panel. Gratis hasta el 30 de junio de 2027.',
+      'Gestiona la facturación de todos tus clientes navarros desde un único panel. Completamente gratis para asesorías.',
     url: `${brandConfig.app.url}/asesoria`,
     type: 'website',
     siteName: brandConfig.app.name,
@@ -54,7 +54,7 @@ export const nafacturaAsesoriaMetadata: Metadata = {
     card: 'summary_large_image',
     title: `Programa de facturación para asesorías en Navarra | ${brandConfig.app.name}`,
     description:
-      'Panel centralizado para gestionar la facturación de todos tus clientes navarros. Gratis hasta el 30 de junio de 2027.',
+      'Panel centralizado para gestionar la facturación de todos tus clientes navarros. Gratis para siempre.',
     images: [`${brandConfig.app.url}${brandConfig.app.ogImage}`],
   },
   robots: { index: true, follow: true },
@@ -68,13 +68,12 @@ const softwareJsonLd = {
   operatingSystem: 'Web',
   url: `${brandConfig.app.url}/asesoria`,
   description:
-    'Software de facturación para asesorías y gestorías en Navarra. Panel centralizado para facturar en nombre de varios clientes, cada uno con su NIF.',
+    'Software de facturación gratuito para asesorías y gestorías en Navarra. Panel centralizado para facturar en nombre de varios clientes, cada uno con su NIF.',
   offers: {
     '@type': 'Offer',
     price: '0',
-    priceValidUntil: '2027-06-30',
     priceCurrency: 'EUR',
-    description: 'Gratis para asesorías y gestorías hasta el 30 de junio de 2027',
+    description: 'Completamente gratuito para asesorías y gestorías',
   },
   publisher: {
     '@type': 'Organization',
@@ -103,7 +102,7 @@ const serviceJsonLd = {
   name: `${brandConfig.app.name} para Asesorías y Gestorías en Navarra`,
   serviceType: 'Software de facturación para gestorías',
   description:
-    'Software de facturación para asesorías y gestorías en Navarra. Panel centralizado, facturas con el NIF y la serie de cada cliente y exportación contable.',
+    'Software de facturación gratuito para asesorías y gestorías en Navarra. Panel centralizado, facturas con el NIF y la serie de cada cliente y exportación contable.',
   provider: {
     '@type': 'Organization',
     name: brandConfig.app.name,
@@ -113,9 +112,8 @@ const serviceJsonLd = {
   offers: {
     '@type': 'Offer',
     price: '0',
-    priceValidUntil: '2027-06-30',
     priceCurrency: 'EUR',
-    description: 'Gratis para asesorías y gestorías en Navarra hasta el 30 de junio de 2027',
+    description: 'Completamente gratuito para asesorías y gestorías en Navarra',
   },
 };
 
@@ -159,7 +157,7 @@ const FAQS: FaqItem[] = [
   FORAL_FAQ.naticketReady,
   {
     q: '¿Cuánto cuesta para mi asesoría en Navarra?',
-    a: 'Nada hasta el 30 de junio de 2027: tienes todas las funcionalidades, sin límite de clientes y sin tarjeta. El precio para asesorías a partir de esa fecha todavía no está publicado.',
+    a: 'Cero euros. El plan de asesoría es completamente gratuito, sin límite de clientes, sin coste mensual y sin letra pequeña. NaFactura no cobra a las asesorías porque el modelo de negocio se sostiene con los planes de pago de los autónomos que prefieren gestionar sus facturas por su cuenta.',
   },
   {
     q: '¿Qué pasa si un cliente ya tiene cuenta en NaFactura?',
@@ -236,7 +234,7 @@ const HOW_IT_WORKS = [
     step: '01',
     title: 'Crea tu cuenta de asesoría',
     description:
-      'Regístrate con el email de tu despacho en menos de 2 minutos. Sin tarjeta de crédito, sin permanencia. El acceso para tu asesoría es gratuito hasta el 30 de junio de 2027.',
+      'Regístrate con el email de tu despacho en menos de 2 minutos. Sin tarjeta de crédito, sin permanencia. El acceso para tu asesoría es gratuito para siempre.',
   },
   {
     step: '02',
@@ -288,7 +286,7 @@ export function NafacturaAsesoriaPage() {
           <div className="mx-auto max-w-5xl px-6 text-center">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300">
               <Gift className="h-4 w-4" />
-              Gratis hasta el 30 de junio de 2027 · Sin límite de clientes
+              Gratis para asesorías navarras · Sin límite de clientes
             </div>
 
             <h1
@@ -328,7 +326,7 @@ export function NafacturaAsesoriaPage() {
               </span>
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-green-500" />
-                Gratis hasta el 30 de junio de 2027
+                Gratis para asesorías para siempre
               </span>
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-green-500" />
@@ -351,7 +349,7 @@ export function NafacturaAsesoriaPage() {
                   <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">
                     Hacienda Foral de Navarra prepara NaTicket, aunque todavía no hay fecha oficial.
                     Mientras tanto, un programa te evita errores de numeración y búsquedas en
-                    carpetas. NaFactura es gratis para tu despacho hasta el 30 de junio de 2027.
+                    carpetas. NaFactura es gratis para tu despacho.
                   </p>
                 </div>
               </div>
@@ -450,9 +448,9 @@ export function NafacturaAsesoriaPage() {
                   0<span className="text-emerald-400">€</span>
                 </div>
                 <p className="mt-2 text-sm text-gray-400">
-                  Coste para tu asesoría
+                  Coste para tu asesoría,
                   <br />
-                  hasta el 30 de junio de 2027
+                  para siempre
                 </p>
               </div>
               <div>
@@ -725,9 +723,9 @@ export function NafacturaAsesoriaPage() {
                     </p>
                     <div className="mb-3 text-7xl font-bold text-red-600 dark:text-red-400">0€</div>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Gratis para asesorías
+                      Plan gratuito
                       <br />
-                      hasta el 30 de junio de 2027
+                      para asesorías navarras
                     </p>
                   </div>
                 </div>
@@ -744,10 +742,11 @@ export function NafacturaAsesoriaPage() {
                 <Sparkles className="h-10 w-10 text-red-200" />
               </div>
               <h2 className="mb-4 text-3xl font-bold">
-                Gratis para asesorías navarras hasta el 30 de junio de 2027
+                Gratis para asesorías navarras. Para siempre.
               </h2>
               <p className="mb-8 text-lg text-red-100">
-                Pruébalo con tu cartera de clientes, sin tarjeta y sin permanencia.
+                Nosotros te damos la herramienta gratis. A cambio, tus clientes navarros descubren{' '}
+                {brandConfig.app.name} a través de ti. Todo el mundo gana.
               </p>
               <div className="mb-8 flex flex-col items-center gap-3 text-red-100">
                 <span className="flex items-center gap-2">
