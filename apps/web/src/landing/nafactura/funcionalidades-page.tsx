@@ -122,10 +122,10 @@ const mainFeatures = [
   },
   {
     icon: Layers,
-    title: 'Información clara sobre NaTicket',
+    title: 'Nos adaptaremos a NaTicket',
     description: `NaTicket aún no tiene fecha oficial. ${NATICKET_STATUS}`,
     highlight: false,
-    badge: 'Guía',
+    badge: 'Cuando se publique',
   },
   {
     icon: Zap,

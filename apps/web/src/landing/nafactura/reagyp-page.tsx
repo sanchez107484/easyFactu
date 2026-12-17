@@ -107,7 +107,7 @@ const FEATURES = [
   },
   {
     icon: CheckCircle2,
-    title: 'Información clara sobre NaTicket',
+    title: 'Nos adaptaremos a NaTicket',
     description: FORAL_FAQ.naticketReady.a,
   },
 ];
