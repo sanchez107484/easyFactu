@@ -17,7 +17,7 @@ const BRAND_INFO = {
   nafactura: {
     title: 'NaFactura — Software de facturación Navarra',
     description:
-      'Software de facturación para autónomos navarros. NaTicket automático, exportación CSV/PDF, cumplimiento con Hacienda Foral. Gratis hasta el 30 de junio de 2027.',
+      'Programa de facturación para autónomos y pymes de Navarra, con exportación CSV/PDF. Gratis hasta el 30 de junio de 2027.',
     siteUrl: 'https://nafactura.es',
     feedUrl: 'https://nafactura.es/feed.xml',
     language: 'es-ES',
@@ -47,7 +47,11 @@ export async function GET(): Promise<Response> {
 
   if (process.env.NEXT_PUBLIC_SANITY_PROJECT_ID) {
     try {
-      posts = await sanityClient.fetch<SanityBlogPostCard[]>(POSTS_QUERY, {}, { next: { revalidate: 3600 } });
+      posts = await sanityClient.fetch<SanityBlogPostCard[]>(
+        POSTS_QUERY,
+        {},
+        { next: { revalidate: 3600 } },
+      );
     } catch {
       // Sanity unavailable — return empty feed
     }
@@ -56,7 +60,9 @@ export async function GET(): Promise<Response> {
   const itemsXml = posts
     .map((post) => {
       const url = `${info.siteUrl}/blog/${slugify(post.slug)}`;
-      const pubDate = post.publishedAt ? formatRfc822Date(post.publishedAt) : new Date().toUTCString();
+      const pubDate = post.publishedAt
+        ? formatRfc822Date(post.publishedAt)
+        : new Date().toUTCString();
       const author = post.author?.name ? `<author>${escapeXml(post.author.name)}</author>` : '';
       const categories =
         post.categories?.map((c) => `<category>${escapeXml(c.title)}</category>`).join('') ?? '';

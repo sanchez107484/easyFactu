@@ -2,12 +2,12 @@
 import Link from 'next/link';
 import SiteHeader from '@/components/site-header';
 import FooterLanding from '@/components/FooterLanding';
+import { FORAL_FAQ, INVOICE_RECORD_TODAY, type FaqItem } from '@/lib/navarra-foral';
+import { faqPageJsonLd } from '@/lib/structured-data';
 import { brandConfig } from '@easyfactura/brand-config';
 import {
   ArrowRight,
   CheckCircle2,
-  LayoutDashboard,
-  FileText,
   Sparkles,
   Shield,
   TrendingUp,
@@ -16,24 +16,22 @@ import {
   Gift,
   ChevronRight,
   FileSpreadsheet,
-  Download,
   FileDown,
   AlertTriangle,
   Eye,
-  Users,
 } from 'lucide-react';
 
 export const nafacturaAsesoriaMetadata: Metadata = {
-  title: `NaTicket para asesorías que gestionan facturas de sus clientes | ${brandConfig.app.name}`,
+  title: `Programa de facturación para asesorías en Navarra | ${brandConfig.app.name}`,
   description:
-    '¿Emites tú las facturas de tus clientes autónomos navarros? Gestiona todos sus NIFs desde un solo panel con NaTicket automático. Gratis para asesorías. Sin límite de clientes.',
+    '¿Emites tú las facturas de tus clientes autónomos navarros? Gestiona todos sus NIFs desde un solo panel y exporta a CSV y PDF. Gratis para asesorías, sin límite de clientes.',
   alternates: {
     canonical: `${brandConfig.app.url}/asesoria`,
   },
   openGraph: {
-    title: `Software fiscal para asesorías y gestorías en Navarra | ${brandConfig.app.name}`,
+    title: `Programa de facturación para asesorías y gestorías en Navarra | ${brandConfig.app.name}`,
     description:
-      'Gestiona el cumplimiento fiscal de todos tus clientes navarros desde un único panel. Completamente gratis para asesorías.',
+      'Gestiona la facturación de todos tus clientes navarros desde un único panel. Completamente gratis para asesorías.',
     url: `${brandConfig.app.url}/asesoria`,
     type: 'website',
     siteName: brandConfig.app.name,
@@ -43,15 +41,15 @@ export const nafacturaAsesoriaMetadata: Metadata = {
         url: `${brandConfig.app.url}${brandConfig.app.ogImage}`,
         width: 1200,
         height: 630,
-        alt: `${brandConfig.app.name} para asesorías — Software fiscal Navarra gratis`,
+        alt: `${brandConfig.app.name} para asesorías — Facturación gratis en Navarra`,
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: `Software fiscal para asesorías en Navarra | ${brandConfig.app.name}`,
+    title: `Programa de facturación para asesorías en Navarra | ${brandConfig.app.name}`,
     description:
-      'Panel centralizado para gestionar el cumplimiento fiscal de todos tus clientes navarros. Gratis para siempre.',
+      'Panel centralizado para gestionar la facturación de todos tus clientes navarros. Gratis para siempre.',
     images: [`${brandConfig.app.url}${brandConfig.app.ogImage}`],
   },
   robots: { index: true, follow: true },
@@ -65,7 +63,7 @@ const softwareJsonLd = {
   operatingSystem: 'Web',
   url: `${brandConfig.app.url}/asesoria`,
   description:
-    'Software de facturación gratuito para asesorías y gestorías en Navarra. Panel centralizado para gestionar el cumplimiento fiscal con Hacienda Foral de múltiples clientes bajo sus propios NIFs.',
+    'Software de facturación gratuito para asesorías y gestorías en Navarra. Panel centralizado para facturar en nombre de varios clientes, cada uno con su NIF.',
   offers: {
     '@type': 'Offer',
     price: '0',
@@ -97,9 +95,9 @@ const serviceJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Service',
   name: `${brandConfig.app.name} para Asesorías y Gestorías en Navarra`,
-  serviceType: 'Software de facturación fiscal para gestorías',
+  serviceType: 'Software de facturación para gestorías',
   description:
-    'Software de facturación gratuito para asesorías y gestorías en Navarra. Panel centralizado, cumplimiento NaTicket automático bajo el NIF de cada cliente y exportación contable.',
+    'Software de facturación gratuito para asesorías y gestorías en Navarra. Panel centralizado, facturas con el NIF y la serie de cada cliente y exportación contable.',
   provider: {
     '@type': 'Organization',
     name: brandConfig.app.name,
@@ -131,89 +129,61 @@ const exportServiceJsonLd = {
     '@type': 'OfferCatalog',
     name: 'Formatos de exportación contable',
     itemListElement: [
-      { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'CSV para ContaPlus / Sage / A3' } },
+      {
+        '@type': 'Offer',
+        itemOffered: { '@type': 'Service', name: 'CSV para ContaPlus / Sage / A3' },
+      },
       { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'PDF facturado por cliente' } },
     ],
   },
 };
 
-const faqJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: [
-    {
-      '@type': 'Question',
-      name: '¿NaFactura gestiona el NaTicket de mis clientes autónomos navarros?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Sí. Cuando emites facturas en nombre de tus clientes autónomos navarros desde tu panel de asesoría, el sistema aplica automáticamente el régimen NaTicket bajo el NIF de cada cliente. Hacienda Foral recibe las facturas como si el propio autónomo las hubiera emitido.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿Mis clientes tienen que crearse una cuenta en NaFactura?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'No es necesario. Puedes dar de alta a tus clientes directamente desde tu panel de asesoría con sus datos fiscales. Ellos no reciben ningún correo ni tienen que hacer nada. Si en el futuro quieren acceder a su propio histórico de facturas, pueden hacerlo, pero no es obligatorio.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿Las facturas que emito desde mi panel quedan a nombre de mis clientes?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Sí, exactamente. Aunque tú las emites desde tu sesión de asesoría, cada factura pertenece al NIF del cliente. Hacienda Foral las registra como emitidas por el cliente, con su número de serie y su cumplimiento NaTicket independiente.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿Cuánto cuesta para mi asesoría en Navarra?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Cero euros. El plan de asesoría es completamente gratuito, sin límite de clientes, sin coste mensual y sin letra pequeña. NaFactura no cobra a las asesorías porque el modelo de negocio se sostiene con los planes de pago de los autónomos que prefieren gestionar sus facturas por su cuenta.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿Qué pasa si un cliente ya tiene cuenta en NaFactura?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Puedes vincularte a su cuenta existente enviándole una invitación por email desde tu panel. Él acepta y ya puedes gestionar su facturación desde tu asesoría. No se pierde ningún dato previo y el cliente puede seguir accediendo a su cuenta cuando quiera.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿Cómo sé en todo momento a qué cliente le estoy haciendo la factura?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Hay un banner permanente visible en toda la pantalla que muestra el nombre y NIF del cliente con el que estás trabajando. No desaparece hasta que cambias de cliente manualmente. Está diseñado para evitar el error de emitir una factura bajo el NIF equivocado.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿Puedo importar mis clientes actuales desde Excel?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Sí. Si tienes una lista de clientes en Excel con su nombre, NIF y datos de contacto, puedes importarla directamente al panel. En cuestión de minutos tienes toda tu cartera cargada sin introducir nada a mano.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿NaFactura está homologado por Hacienda Foral de Navarra?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Sí. NaFactura cumple con la normativa de Hacienda Foral de Navarra para el régimen NaTicket. Genera automáticamente el código QR verificable y registra cada factura bajo el NIF del cliente. Tus clientes cumplen desde la primera factura.',
-      },
-    },
-  ],
-};
+const FAQS: FaqItem[] = [
+  {
+    q: '¿Puedo facturar en nombre de mis clientes autónomos navarros?',
+    a: 'Sí. Desde tu panel de asesoría eliges el cliente y creas la factura con su NIF y su serie. La factura es del cliente, no de tu despacho.',
+  },
+  {
+    q: '¿Mis clientes tienen que crearse una cuenta en NaFactura?',
+    a: 'No es necesario. Puedes dar de alta a tus clientes directamente desde tu panel de asesoría con sus datos fiscales. Ellos no reciben ningún correo ni tienen que hacer nada. Si en el futuro quieren acceder a su propio histórico de facturas, pueden hacerlo, pero no es obligatorio.',
+  },
+  FORAL_FAQ.sending,
+  FORAL_FAQ.naticketWhen,
+  FORAL_FAQ.naticketReady,
+  {
+    q: '¿Cuánto cuesta para mi asesoría en Navarra?',
+    a: 'Cero euros. El plan de asesoría es completamente gratuito, sin límite de clientes, sin coste mensual y sin letra pequeña. NaFactura no cobra a las asesorías porque el modelo de negocio se sostiene con los planes de pago de los autónomos que prefieren gestionar sus facturas por su cuenta.',
+  },
+  {
+    q: '¿Qué pasa si un cliente ya tiene cuenta en NaFactura?',
+    a: 'Puedes vincularte a su cuenta existente enviándole una invitación por email desde tu panel. Él acepta y ya puedes gestionar su facturación desde tu asesoría. No se pierde ningún dato previo y el cliente puede seguir accediendo a su cuenta cuando quiera.',
+  },
+  {
+    q: '¿Cómo sé en todo momento a qué cliente le estoy haciendo la factura?',
+    a: 'Hay un banner permanente visible en toda la pantalla que muestra el nombre y NIF del cliente con el que estás trabajando. No desaparece hasta que cambias de cliente manualmente. Está diseñado para evitar el error de emitir una factura bajo el NIF equivocado.',
+  },
+  {
+    q: '¿Puedo importar mis clientes actuales desde Excel?',
+    a: 'Sí. Si tienes una lista de clientes en Excel con su nombre, NIF y datos de contacto, puedes importarla directamente al panel. En cuestión de minutos tienes toda tu cartera cargada sin introducir nada a mano.',
+  },
+  {
+    q: '¿Mis clientes pueden ver que yo accedo a su cuenta?',
+    a: 'Cada acción queda registrada internamente. Cuando actúas en nombre de un cliente, todas las facturas que creas quedan marcadas con tu usuario para auditoría.',
+  },
+  {
+    q: '¿Es compatible con otros programas de contabilidad que ya utilizo?',
+    a: 'Puedes exportar todas las facturas de cada cliente en PDF o CSV para importarlas en tu software de contabilidad habitual.',
+  },
+];
+
+const faqJsonLd = faqPageJsonLd(FAQS);
 
 const FEATURES = [
   {
     icon: Eye,
     title: 'Panel central de todos tus clientes',
     description:
-      'Ve el estado de cada cliente de un vistazo: facturas emitidas este mes, importes pendientes de cobro y alertas fiscales. Sin tener que entrar en cada cuenta por separado.',
+      'Ve el estado de cada cliente de un vistazo: facturas emitidas este mes e importes pendientes de cobro. Sin tener que entrar en cada cuenta por separado.',
   },
   {
     icon: Repeat,
@@ -223,9 +193,9 @@ const FEATURES = [
   },
   {
     icon: Shield,
-    title: 'NaTicket automático bajo cada NIF',
+    title: 'Cada factura, con el NIF del cliente',
     description:
-      'Cada factura que emites queda registrada bajo el NIF del cliente con cumplimiento NaTicket. Hacienda Foral la ve como emitida por el cliente, no por ti.',
+      'Las facturas que creas llevan el NIF y la serie del cliente, con huella digital encadenada y código QR. No se envían a Hacienda Foral.',
   },
   {
     icon: UserCheck,
@@ -269,9 +239,9 @@ const HOW_IT_WORKS = [
   },
   {
     step: '03',
-    title: 'Emite sus facturas con NaTicket',
+    title: 'Emite sus facturas',
     description:
-      'Selecciona el cliente, introduce los datos de la factura y pulsa enviar. El sistema genera el QR, calcula el hash y lo registra ante Hacienda Foral bajo el NIF del cliente. Todo automático.',
+      'Selecciona el cliente, introduce los datos de la factura y confírmala. El programa calcula los totales, asigna el número de su serie y genera el PDF con código QR.',
   },
 ];
 
@@ -314,14 +284,18 @@ export function NafacturaAsesoriaPage() {
               Gratis para asesorías navarras · Sin límite de clientes
             </div>
 
-            <h1 data-speakable className="text-4xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-5xl md:text-6xl">
+            <h1
+              data-speakable
+              className="text-4xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-5xl md:text-6xl"
+            >
               ¿Haces tú las facturas
               <br />
               <span className="text-red-600 dark:text-red-400">de tus clientes en Navarra?</span>
             </h1>
 
             <p className="mx-auto mt-6 max-w-2xl text-lg text-gray-600 dark:text-gray-400">
-              Gestiona todos sus NIFs desde un solo panel. Emite sus facturas con NaTicket automático ante Hacienda Foral, como si fueras cada uno de ellos. Sin que ellos tengan que tocar nada.
+              Gestiona todos sus NIFs desde un solo panel. Emite sus facturas con su NIF y su serie,
+              sin que ellos tengan que tocar nada.
             </p>
 
             <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
@@ -355,7 +329,7 @@ export function NafacturaAsesoriaPage() {
               </span>
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-green-500" />
-                NaTicket certificado Hacienda Foral
+                Exportación en CSV y PDF
               </span>
             </div>
 
@@ -365,10 +339,12 @@ export function NafacturaAsesoriaPage() {
                 <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
                 <div>
                   <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
-                    El cumplimiento con Hacienda Foral no espera.
+                    NaTicket llegará: mejor dejar el Excel con tiempo.
                   </p>
                   <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">
-                    Si ahora haces las facturas de tus clientes con Excel o Word, necesitas un software que cumpla con el régimen NaTicket antes de que Hacienda Foral lo exija. NaFactura es gratis para tu despacho y cumple desde la primera factura.
+                    Hacienda Foral de Navarra prepara NaTicket, aunque todavía no hay fecha oficial.
+                    Pasar ahora la facturación de tus clientes de Excel a un programa te evita
+                    hacerlo con prisas. NaFactura es gratis para tu despacho.
                   </p>
                 </div>
               </div>
@@ -388,13 +364,21 @@ export function NafacturaAsesoriaPage() {
                 <br />
                 Tú lo haces por ellos.
                 <br />
-                NaTicket cambia eso.
+                Hazlo desde un solo sitio.
               </h2>
               <p className="mx-auto mt-4 max-w-2xl text-lg text-gray-600 dark:text-gray-400">
-                Tienes 30, 40, quizás 50 autónomos en cartera. Agricultores, hosteleros, comerciantes de pueblos navarros. Gente de confianza que lleva años contigo. No saben de software. Cuando llega fin de mes, eres tú quien abre el Excel, rellena la factura, la imprime o la manda por email.
+                Tienes 30, 40, quizás 50 autónomos en cartera. Agricultores, hosteleros,
+                comerciantes de pueblos navarros. Gente de confianza que lleva años contigo. No
+                saben de software. Cuando llega fin de mes, eres tú quien abre el Excel, rellena la
+                factura, la imprime o la manda por email.
               </p>
               <p className="mx-auto mt-4 max-w-2xl text-lg text-gray-600 dark:text-gray-400">
-                Eso ha funcionado siempre. <strong className="text-gray-900 dark:text-white">Pero Hacienda Foral exige cumplimiento NaTicket.</strong> Y la alternativa no puede ser pedirles a tus clientes que aprendan a usar un programa de facturación solos.
+                Funciona, pero te quita horas cada mes.{' '}
+                <strong className="text-gray-900 dark:text-white">
+                  Y Hacienda Foral prepara NaTicket, que cambiará la forma de facturar.
+                </strong>{' '}
+                La alternativa no puede ser pedirles a tus clientes que aprendan a usar un programa
+                ellos solos.
               </p>
             </div>
 
@@ -408,11 +392,14 @@ export function NafacturaAsesoriaPage() {
                     'Abres un Excel diferente para cada cliente',
                     'Copias datos a mano cada vez',
                     'Mandas el PDF por email o WhatsApp',
-                    'No hay rastro en Hacienda Foral de la factura',
-                    'Sin NaTicket, tus clientes quedan expuestos a sanciones',
-                    'Cada cliente es un problema de cumplimiento distinto',
+                    'Es fácil repetir un número o saltarse uno',
+                    'Buscar una factura antigua lleva un buen rato',
+                    'Cada cliente tiene su propio desorden',
                   ].map((item) => (
-                    <li key={item} className="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-300">
+                    <li
+                      key={item}
+                      className="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-300"
+                    >
                       <span className="mt-0.5 text-red-500">×</span>
                       {item}
                     </li>
@@ -429,11 +416,14 @@ export function NafacturaAsesoriaPage() {
                     'Un solo panel con todos tus clientes navarros',
                     'Cambias de NIF en un clic',
                     'Emites la factura en menos de un minuto',
-                    'NaTicket se genera solo — QR, hash, Hacienda Foral',
-                    'Tus clientes cumplen sin tocar nada',
-                    'Tú y tu despacho quedáis cubiertos',
+                    'Numeración, totales y código QR automáticos',
+                    'Tus clientes no tienen que tocar nada',
+                    'Todas las facturas, ordenadas y exportables',
                   ].map((item) => (
-                    <li key={item} className="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-300">
+                    <li
+                      key={item}
+                      className="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-300"
+                    >
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-500" />
                       {item}
                     </li>
@@ -473,17 +463,15 @@ export function NafacturaAsesoriaPage() {
                 <p className="mt-2 text-sm text-gray-400">
                   Para emitir una factura
                   <br />
-                  con NaTicket incluido
+                  con su PDF y código QR
                 </p>
               </div>
               <div>
-                <div className="text-4xl font-black text-white md:text-5xl">
-                  50<span className="text-emerald-400">k</span>
-                </div>
+                <div className="text-4xl font-black text-white md:text-5xl">1</div>
                 <p className="mt-2 text-sm text-gray-400">
-                  € de multa máxima que
+                  Panel para toda
                   <br />
-                  evitas a cada cliente
+                  tu cartera
                 </p>
               </div>
             </div>
@@ -568,7 +556,8 @@ export function NafacturaAsesoriaPage() {
                 Exporta las facturas de tus clientes a tu programa de contabilidad
               </h2>
               <p className="mt-4 text-gray-600 dark:text-gray-400">
-                Genera archivos CSV y PDF con todos los datos fiscales de cada cliente. Tus clientes cumplen con Hacienda Foral de Navarra, y tú puedes importar sus datos en tu software contable habitual.
+                Genera archivos CSV y PDF con todos los datos fiscales de cada cliente. Después
+                puedes importarlos en tu software contable habitual.
               </p>
             </div>
 
@@ -577,9 +566,12 @@ export function NafacturaAsesoriaPage() {
                 <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 dark:bg-red-950">
                   <FileSpreadsheet className="h-5 w-5 text-red-600 dark:text-red-400" />
                 </div>
-                <h3 className="mb-2 font-semibold text-gray-900 dark:text-white">CSV para tu software contable</h3>
+                <h3 className="mb-2 font-semibold text-gray-900 dark:text-white">
+                  CSV para tu software contable
+                </h3>
                 <p className="mb-4 text-sm text-gray-600 dark:text-gray-400">
-                  Un archivo CSV por cliente con todos los datos necesarios para importar en ContaPlus, Sage, A3 u otro programa. Una factura por fila, lista para importar.
+                  Un archivo CSV por cliente con todos los datos necesarios para importar en
+                  ContaPlus, Sage, A3 u otro programa. Una factura por fila, lista para importar.
                 </p>
                 <ul className="space-y-2">
                   <li className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400">
@@ -601,9 +593,12 @@ export function NafacturaAsesoriaPage() {
                 <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 dark:bg-red-950">
                   <FileDown className="h-5 w-5 text-red-600 dark:text-red-400" />
                 </div>
-                <h3 className="mb-2 font-semibold text-gray-900 dark:text-white">PDF facturado por cliente</h3>
+                <h3 className="mb-2 font-semibold text-gray-900 dark:text-white">
+                  PDF facturado por cliente
+                </h3>
                 <p className="mb-4 text-sm text-gray-600 dark:text-gray-400">
-                  Descarga el PDF profesional de cada factura con el logos, datos fiscales y código QR. Cada PDF lleva el NIF del cliente y el compliant con la normativa Navarra.
+                  Descarga el PDF profesional de cada factura con el logo, los datos fiscales y el
+                  código QR. Cada PDF lleva el NIF del cliente.
                 </p>
                 <ul className="space-y-2">
                   <li className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400">
@@ -616,7 +611,7 @@ export function NafacturaAsesoriaPage() {
                   </li>
                   <li className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
-                    Código QR de verificación NaTicket
+                    Código QR de verificación de NaFactura
                   </li>
                 </ul>
               </div>
@@ -632,9 +627,9 @@ export function NafacturaAsesoriaPage() {
                 Lo que dicen las asesorías navarras
               </p>
               <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl">
-                Despachos que ya gestionan
+                Despachos que ya facturan
                 <br />
-                NaTicket de sus clientes con {brandConfig.app.name}
+                por sus clientes con {brandConfig.app.name}
               </h2>
             </div>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -699,22 +694,15 @@ export function NafacturaAsesoriaPage() {
                     NaTicket para asesorías
                   </div>
                   <h2 className="mb-4 text-2xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-3xl">
-                    El NaTicket de tus clientes, bajo control desde tu panel
+                    NaTicket y tus clientes: en qué punto está
                   </h2>
                   <p className="mb-6 text-gray-600 dark:text-gray-400">
-                    Tus clientes autónomos en Navarra están obligados a emitir con NaTicket ante
-                    Hacienda Foral. Desde tu panel de asesoría,{' '}
-                    <strong className="font-semibold text-gray-900 dark:text-white">
-                      cada factura que emites en su nombre cumple automáticamente con NaTicket
-                    </strong>{' '}
-                    bajo el NIF de cada cliente. Lo configuras una vez, el sistema gestiona el
-                    resto.
+                    {FORAL_FAQ.naticketWhen.a}
                   </p>
                   <ul className="space-y-3">
                     {[
-                      'NaTicket aplicado automáticamente bajo el NIF de cada cliente',
-                      'Hacienda Foral recibe las facturas como si el cliente las emitiera',
-                      'Sin configuración extra por cada autónomo que añadas a tu cartera',
+                      INVOICE_RECORD_TODAY,
+                      'Cuando se publiquen los requisitos, adaptaremos NaFactura para toda tu cartera',
                     ].map((item) => (
                       <li
                         key={item}
@@ -729,7 +717,7 @@ export function NafacturaAsesoriaPage() {
                 <div className="flex items-center justify-center bg-red-100 p-10 md:col-span-2 dark:bg-red-900/20">
                   <div className="text-center">
                     <p className="mb-1 text-sm font-medium uppercase tracking-widest text-red-500 dark:text-red-400">
-                      Módulo NaTicket
+                      Adaptación a NaTicket
                     </p>
                     <div className="mb-3 text-7xl font-bold text-red-600 dark:text-red-400">0€</div>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
@@ -790,40 +778,7 @@ export function NafacturaAsesoriaPage() {
               Preguntas frecuentes
             </h2>
             <div className="space-y-6">
-              {[
-                {
-                  q: '¿NaFactura gestiona el NaTicket de mis clientes autónomos navarros?',
-                  a: 'Sí. Cuando emites facturas en nombre de tus clientes autónomos navarros desde tu panel de asesoría, el sistema aplica automáticamente el régimen NaTicket bajo el NIF de cada cliente. Hacienda Foral recibe las facturas como si el propio autónomo las hubiera emitido.',
-                },
-                {
-                  q: '¿Necesito que mis clientes navarros creen también una cuenta?',
-                  a: 'No es necesario. Puedes dar de alta a tus clientes directamente tú mismo con sus datos fiscales. Si quieren acceder a su propio dashboard en el futuro, pueden hacerlo en cualquier momento.',
-                },
-                {
-                  q: '¿Las facturas quedan registradas bajo el NIF de cada cliente ante Hacienda Navarra?',
-                  a: 'Sí. Aunque tú las emites desde tu panel, cada factura pertenece al tenant fiscal del cliente — con su NIF y su serie. Hacienda Foral las ve como emitidas por el cliente, con cumplimiento NaTicket incluido.',
-                },
-                {
-                  q: '¿Cuántos clientes navarros puedo añadir a mi panel de asesoría?',
-                  a: 'No hay límite. Puedes gestionar la cartera completa de tu asesoría, con decenas o cientos de clientes navarros, desde el mismo panel y sin coste adicional.',
-                },
-                {
-                  q: '¿Qué pasa si un cliente ya tiene cuenta en ' + brandConfig.app.name + '?',
-                  a: 'Puedes invitarle por email y vincularte a su cuenta existente. No se pierde ningún dato previo.',
-                },
-                {
-                  q: '¿Mis clientes pueden ver que yo accedo a su cuenta?',
-                  a: 'Cada acción queda registrada internamente. Cuando actúas en nombre de un cliente, todas las facturas que creas quedan marcadas con tu usuario para auditoría.',
-                },
-                {
-                  q: '¿Es compatible con otros programas de contabilidad que ya utilizo?',
-                  a: 'Puedes exportar todas las facturas de cada cliente en PDF o CSV para importarlas en tu software de contabilidad habitual.',
-                },
-                {
-                  q: '¿Cuánto cuesta el software para asesorías en Navarra?',
-                  a: `${brandConfig.app.name} es completamente gratuito para asesorías y gestorías en Navarra. Sin límite de clientes, sin coste mensual, sin letra pequeña.`,
-                },
-              ].map(({ q, a }) => (
+              {FAQS.map(({ q, a }) => (
                 <div
                   key={q}
                   className="rounded-2xl border border-gray-100 bg-white p-6 dark:border-gray-800 dark:bg-gray-900"

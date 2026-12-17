@@ -129,7 +129,7 @@ const nafacturaNavarraItems = [
   {
     href: '/naticket',
     label: 'NaTicket Navarra',
-    description: 'El sistema de Hacienda Foral explicado',
+    description: 'Qué se sabe y qué falta por publicar',
     icon: Layers,
   },
   {
@@ -384,7 +384,7 @@ export default function SiteHeader() {
                           Software para asesorías
                         </p>
                         <p className="text-xs text-neutral-500">
-                          Panel multi-cliente con NaTicket y exportación CSV/PDF
+                          Panel multi-cliente y exportación CSV/PDF
                         </p>
                       </div>
                     </Link>

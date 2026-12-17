@@ -1,6 +1,6 @@
 // ============================================================
 // NAFACTURA — Configuración de marca
-// Facturación para autónomos y PYMEs conectada a Hacienda Navarra
+// Facturación para autónomos y PYMEs de Navarra
 // ============================================================
 
 export const nafacturaBrandConfig = {
@@ -12,9 +12,8 @@ export const nafacturaBrandConfig = {
   app: {
     name: 'NaFactura',
     shortName: 'NaFactura',
-    description:
-      'Facturación inteligente para autónomos y PYMEs navarros con cumplimiento fiscal integrado',
-    tagline: 'Factura sin complicaciones. Cumplimiento foral automático.',
+    description: 'Programa de facturación para autónomos y pymes de Navarra',
+    tagline: 'Factura sin complicaciones. Hecho para Navarra.',
     url: 'https://www.nafactura.es',
     domain: 'www.nafactura.es',
     ogImage: '/brand/nafactura/og-imagen.png',
@@ -49,8 +48,8 @@ export const nafacturaBrandConfig = {
     benefits: [
       {
         iconName: 'Shield' as const,
-        title: 'Cumplimiento foral automático',
-        description: 'Conectado a Hacienda Navarra',
+        title: 'Huella digital y código QR',
+        description: 'En cada factura confirmada',
       },
       {
         iconName: 'Clock' as const,
@@ -65,7 +64,7 @@ export const nafacturaBrandConfig = {
       {
         iconName: 'MapPin' as const,
         title: 'Hecho para Navarra',
-        description: 'Régimen foral sin complicaciones',
+        description: 'Para autónomos y pymes',
       },
     ],
     testimonialCardBg: 'rgba(186, 230, 253, 0.12)',

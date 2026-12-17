@@ -9,29 +9,25 @@ import {
   BadgeCheck,
   Map,
   Zap,
-  FileText,
-  Send,
-  Lock,
-  Smartphone,
-  Headphones,
-  Download,
   HelpCircle,
 } from 'lucide-react';
 import { brandConfig, PRICING, formatPrice } from '@easyfactura/brand-config';
 import RelatedLinksSection from '@/components/RelatedLinksSection';
 import SiteHeader from '@/components/site-header';
 import FooterLanding from '@/components/FooterLanding';
+import { FORAL_FAQ, INVOICE_RECORD_TODAY, type FaqItem } from '@/lib/navarra-foral';
+import { faqPageJsonLd } from '@/lib/structured-data';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Metadata
 // ─────────────────────────────────────────────────────────────────────────────
 export const nafacturaHoldedMetadata: Metadata = {
   title: `Alternativa a Holded para autónomos navarros — ${brandConfig.app.name}`,
-  description: `¿Por qué los autónomos navarros prefieren ${brandConfig.app.name} a Holded? Comparativa completa: cumplimiento Hacienda Navarra, precio, funcionalidades y soporte. Gratis hasta el 30 de junio de 2027.`,
+  description: `¿Por qué los autónomos navarros prefieren ${brandConfig.app.name} a Holded? Comparativa de precio, funcionalidades y soporte. Gratis hasta el 30 de junio de 2027.`,
   alternates: { canonical: `${brandConfig.app.url}/alternativa-holded-navarra` },
   openGraph: {
     title: `Alternativa a Holded para autónomos navarros | ${brandConfig.app.name}`,
-    description: `Comparativa honesta: ${brandConfig.app.name} vs Holded para autónomos navarros. Cumplimiento Hacienda Navarra, precio y soporte.`,
+    description: `Comparativa honesta: ${brandConfig.app.name} vs Holded para autónomos navarros: precio, funcionalidades y soporte.`,
     url: `${brandConfig.app.url}/alternativa-holded-navarra`,
     type: 'website',
     siteName: brandConfig.app.name,
@@ -71,70 +67,36 @@ const breadcrumbJsonLd = {
   ],
 };
 
-const faqJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: [
-    {
-      '@type': 'Question',
-      name: '¿Por qué NaFactura es mejor que Holded para autónomos navarros?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: `NaFactura está diseñado exclusivamente para autónomos y pymes navarros, con cumplimiento automático de la Hacienda Foral de Navarra. Holded es un ERP genérico para toda España que no está especializado en el régimen fiscal navarro. Además, NaFactura es gratuito hasta el 30 de junio de 2027 y tiene un precio muy inferior a Holded.`,
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿Holded cumple con la Hacienda Foral de Navarra?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Holded ofrece funcionalidades de VeriFactu (AEAT), pero no está diseñado específicamente para las particularidades fiscales de la Hacienda Foral de Navarra. Los tipos impositivos navarros, las peculiaridades del Convenio Económico y la preparación para NaTicket son áreas donde NaFactura ofrece cobertura especializada que Holded no garantiza.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿Puedo migrar mis datos de Holded a NaFactura?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Sí. Tú mismo importas clientes y productos desde una plantilla de Excel. Las facturas y demás datos de Holded u otros programas los migra nuestro equipo bajo petición y sin coste: escríbenos y nos encargamos.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿Cuánto cuesta NaFactura comparado con Holded?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: `NaFactura es completamente gratuito hasta el 30 de junio de 2027. A partir del 1 de julio de 2027, el plan de autónomo comienza desde ${formatPrice(PRICING.starter.monthly)}€/mes sin permanencia. Holded tiene planes de pago desde 14€/mes, sin período gratuito, y orientados a empresas con módulos de CRM, RRHH e inventario que los autónomos navarros no suelen necesitar.`,
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿NaFactura está preparado para NaTicket, el sistema de Hacienda Navarra?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Sí. NaFactura está siendo desarrollado con la integración NaTicket como prioridad desde el primer día. Ya implementa el hash encadenado SHA-256 que es la base técnica de NaTicket, cumple con VeriFactu (AEAT) activo, y tiene arquitectura preparada para el doble reporting AEAT + Hacienda Foral de Navarra. La actualización a NaTicket estará incluida en tu plan sin coste adicional.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿Qué funcionalidades tiene NaFactura que Holded no ofrece para autónomos navarros?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: `NaFactura ofrece: cumplimiento automático con Hacienda Foral de Navarra, IVA e IRPF navarros preconfigurados, preparación activa para NaTicket, precio accesible para autónomos y migración asistida gratuita desde Holded, bajo petición. Holded, siendo un ERP completo, tiene ventaja en módulos de CRM, RRHH e inventario, pero el autónomo navarro promedio paga por funcionalidades que no necesita.`,
-      },
-    },
-  ],
-};
+const FAQS: FaqItem[] = [
+  {
+    q: '¿En qué se diferencian NaFactura y Holded para un autónomo navarro?',
+    a: 'NaFactura es un programa de facturación sencillo pensado para autónomos y pymes de Navarra. Holded es un ERP para toda España, con módulos de CRM, RRHH e inventario. Si solo necesitas facturar, NaFactura es más simple; si necesitas un ERP completo, Holded ofrece más.',
+  },
+  {
+    q: '¿Puedo migrar mis datos de Holded a NaFactura?',
+    a: 'Sí. Tú mismo importas clientes y productos desde una plantilla de Excel. Las facturas y demás datos de Holded u otros programas los migra nuestro equipo bajo petición y sin coste: escríbenos y nos encargamos.',
+  },
+  {
+    q: '¿Cuánto cuesta NaFactura comparado con Holded?',
+    a: `NaFactura es completamente gratuito hasta el 30 de junio de 2027. Después, desde ${formatPrice(PRICING.starter.monthly)}€/mes sin permanencia. Holded parte desde 14€/mes e incluye módulos de CRM, RRHH e inventario.`,
+  },
+  FORAL_FAQ.verifactu,
+  FORAL_FAQ.naticketReady,
+  {
+    q: '¿NaFactura envía mis facturas a Hacienda?',
+    a: `${INVOICE_RECORD_TODAY} Si tributas en territorio común y necesitas el envío a la AEAT, NaFactura no es tu programa.`,
+  },
+];
+
+const faqJsonLd = faqPageJsonLd(FAQS);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Data
 // ─────────────────────────────────────────────────────────────────────────────
 const COMPARISON = [
-  { feature: 'Especializado en Navarra', nafactura: true, holded: false },
-  { feature: 'Cumplimiento Hacienda Foral automático', nafactura: true, holded: false },
-  { feature: 'IVA e IRPF régimen navarro', nafactura: true, holded: 'Parcial' },
-  { feature: 'VeriFactu incluido', nafactura: true, holded: true },
-  { feature: 'Preparación para NaTicket', nafactura: true, holded: 'Planificado' },
+  { feature: 'Pensado para Navarra', nafactura: true, holded: false },
+  { feature: 'Huella digital y código QR', nafactura: true, holded: true },
+  { feature: 'Envío a la AEAT (VeriFactu, territorio común)', nafactura: false, holded: true },
   { feature: 'Gratis hasta el 30 de junio de 2027', nafactura: true, holded: false },
   { feature: 'Sin tarjeta al registrarte', nafactura: true, holded: false },
   {
@@ -155,20 +117,20 @@ const comparisonTableJsonLd = {
   '@type': 'Table',
   name: `Comparativa: ${brandConfig.app.name} vs. Holded para autónomos navarros`,
   about:
-    'Comparativa entre NaFactura y Holded: especialización en Navarra, cumplimiento con Hacienda Foral, IVA e IRPF del régimen navarro, VeriFactu, preparación para NaTicket, precio, migración, soporte y permanencia.',
-  description: `${brandConfig.app.name} está especializado en Navarra con cumplimiento automático de Hacienda Foral, IVA e IRPF del régimen navarro, VeriFactu incluido y preparación para NaTicket — gratis hasta el 30 de junio de 2027. Holded es un ERP genérico para toda España: incluye VeriFactu, pero su soporte del régimen navarro es parcial y su precio parte de 14€/mes.`,
+    'Comparativa entre NaFactura y Holded: especialización en Navarra, envío a la AEAT, precio, migración, soporte y permanencia.',
+  description: `${brandConfig.app.name} es un programa de facturación sencillo pensado para Navarra, gratis hasta el 30 de junio de 2027. Holded es un ERP para toda España: incluye el envío a la AEAT y más módulos, y su precio parte de 14€/mes.`,
 };
 
 const ADVANTAGES = [
   {
     icon: Map,
-    title: 'El único software diseñado para Navarra',
-    desc: `Holded es un ERP genérico para toda España. ${brandConfig.app.name} existe exclusivamente para autónomos navarros. Cada detalle —tipos de IVA, retenciones IRPF, Convenio Económico, Hacienda Foral— está pensado para la realidad fiscal navarra.`,
+    title: 'Pensado para Navarra',
+    desc: `Holded es un ERP para toda España. ${brandConfig.app.name} está pensado para autónomos y pymes navarros, con guías y soporte centrados en quien tributa en la Hacienda Foral.`,
   },
   {
     icon: Shield,
-    title: 'Cumplimiento foral automático',
-    desc: `Con Holded tienes que configurar manualmente muchos aspectos del régimen navarro. Con ${brandConfig.app.name} el cumplimiento con Hacienda Navarra ocurre automáticamente desde el primer día, sin configuraciones técnicas.`,
+    title: 'Facturas verificables',
+    desc: 'Cada factura confirmada queda enlazada con la anterior mediante una huella digital y lleva un código QR para comprobarla en NaFactura.',
   },
   {
     icon: Zap,
@@ -177,8 +139,8 @@ const ADVANTAGES = [
   },
   {
     icon: BadgeCheck,
-    title: 'Preparado para NaTicket',
-    desc: `${brandConfig.app.name} está siendo preparado para NaTicket, el sistema que Hacienda Foral de Navarra está desarrollando. Holded ha anunciado su integración, pero como ERP nacional, Navarra es solo una más entre sus prioridades. Para nosotros es la única.`,
+    title: 'Seguimos de cerca NaTicket',
+    desc: FORAL_FAQ.naticketReady.a,
   },
 ];
 
@@ -239,13 +201,16 @@ export function NafacturaHoldedPage(): React.JSX.Element {
               <Map className="h-4 w-4" />
               Solo para Navarra · Comparativa honesta
             </div>
-            <h1 data-speakable className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
+            <h1
+              data-speakable
+              className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl"
+            >
               ¿Por qué los autónomos navarros eligen{' '}
               <span className="text-red-600">{brandConfig.app.name}</span> antes que Holded?
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-500">
-              Holded es un ERP potente para toda España. {brandConfig.app.name} está diseñado
-              exclusivamente para autónomos navarros. Comparativa honesta sin letra pequeña.
+              Holded es un ERP potente para toda España. {brandConfig.app.name} es más sencillo y
+              está pensado para autónomos navarros. Comparativa honesta, sin letra pequeña.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <Link
@@ -331,13 +296,13 @@ export function NafacturaHoldedPage(): React.JSX.Element {
               </table>
             </div>
             <p className="mx-auto mt-6 max-w-2xl text-sm leading-relaxed text-slate-500">
-              En resumen: Holded es un ERP genérico para toda España cuyo soporte del régimen
-              navarro es parcial. {brandConfig.app.name} está diseñado exclusivamente para Navarra:
-              cumplimiento automático con Hacienda Foral, IVA e IRPF navarro completos y preparación
-              para NaTicket — gratis hasta el 30 de junio de 2027, sin permanencia y con migración asistida desde Holded bajo petición.
+              En resumen: Holded es un ERP completo para toda España, con más módulos y envío a la
+              AEAT. {brandConfig.app.name} es más sencillo y está pensado para facturar en Navarra:
+              gratis hasta el 30 de junio de 2027, sin permanencia y con migración asistida desde
+              Holded bajo petición.
             </p>
             <p className="mt-3 text-xs text-slate-400">
-              * Comparativa basada en análisis de mercado. Mayo 2026.
+              * Datos de Holded consultados en mayo de 2026. Pueden haber cambiado.
             </p>
           </div>
         </section>
@@ -346,7 +311,7 @@ export function NafacturaHoldedPage(): React.JSX.Element {
         <section className="py-16 md:py-24">
           <div className="mx-auto max-w-4xl px-6">
             <h2 className="mb-10 text-3xl font-bold text-slate-900">
-              Por qué {brandConfig.app.name} gana en Navarra
+              Qué ofrece {brandConfig.app.name} en Navarra
             </h2>
             <div className="grid gap-6 sm:grid-cols-2">
               {ADVANTAGES.map(({ icon: Icon, title, desc }) => (
@@ -407,7 +372,8 @@ export function NafacturaHoldedPage(): React.JSX.Element {
               Cambia de Holded con la ayuda de nuestro equipo
             </h2>
             <p className="text-slate-500 mb-8">
-              Tú importas clientes y productos desde Excel. Las facturas y demás datos de Holded los migra nuestro equipo, gratis y bajo petición.
+              Tú importas clientes y productos desde Excel. Las facturas y demás datos de Holded los
+              migra nuestro equipo, gratis y bajo petición.
             </p>
             <Link
               href="/registro"
@@ -417,7 +383,8 @@ export function NafacturaHoldedPage(): React.JSX.Element {
               <ArrowRight className="h-5 w-5" />
             </Link>
             <p className="mt-4 text-sm text-slate-400">
-              Sin tarjeta · Gratis hasta el 30 de junio de 2027 · Migración asistida y gratuita bajo petición
+              Sin tarjeta · Gratis hasta el 30 de junio de 2027 · Migración asistida y gratuita bajo
+              petición
             </p>
           </div>
         </section>
@@ -432,32 +399,7 @@ export function NafacturaHoldedPage(): React.JSX.Element {
               Preguntas frecuentes sobre {brandConfig.app.name} vs Holded
             </h2>
             <div className="space-y-4">
-              {[
-                {
-                  q: `¿Por qué NaFactura es mejor que Holded para autónomos navarros?`,
-                  a: `NaFactura está diseñado exclusivamente para autónomos y pymes navarros, con cumplimiento automático de la Hacienda Foral de Navarra. Holded es un ERP genérico para toda España. Además, NaFactura es gratuito hasta el 30 de junio de 2027 y tiene un precio muy inferior a Holded.`,
-                },
-                {
-                  q: '¿Holded cumple con la Hacienda Foral de Navarra?',
-                  a: 'Holded ofrece VeriFactu (AEAT), pero no está diseñado para las particularidades de la Hacienda Foral de Navarra: tipos de IVA navarros, Convenio Económico y preparación para NaTicket son áreas donde NaFactura tiene ventaja clara.',
-                },
-                {
-                  q: '¿Puedo migrar mis datos de Holded a NaFactura?',
-                  a: 'Sí. Tú mismo importas clientes y productos desde una plantilla de Excel. Las facturas y demás datos de Holded u otros programas los migra nuestro equipo bajo petición y sin coste: escríbenos y nos encargamos.',
-                },
-                {
-                  q: '¿Cuánto cuesta NaFactura comparado con Holded?',
-                  a: `NaFactura es completamente gratuito hasta el 30 de junio de 2027. Después, desde ${formatPrice(PRICING.starter.monthly)}€/mes sin permanencia. Holded parte desde 14€/mes con módulos de CRM y RRHH que los autónomos navarros no necesitan.`,
-                },
-                {
-                  q: '¿NaFactura está preparado para NaTicket?',
-                  a: 'Sí. NaFactura está siendo desarrollado con la integración NaTicket como prioridad. Ya implementa el hash encadenado SHA-256 (base técnica de NaTicket) y tiene arquitectura preparada para el doble reporting AEAT + Hacienda Foral de Navarra. La actualización a NaTicket estará incluida en tu plan sin coste adicional.',
-                },
-                {
-                  q: '¿Qué funcionalidades específicas para Navarra ofrece NaFactura?',
-                  a: `Cumplimiento automático con Hacienda Foral de Navarra, IVA e IRPF navarros preconfigurados, preparación activa para NaTicket y soporte especializado para autónomos navarros. Todo sin configuraciones técnicas.`,
-                },
-              ].map(({ q, a }) => (
+              {FAQS.map(({ q, a }) => (
                 <div key={q} className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
                   <div className="flex gap-3">
                     <HelpCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
@@ -478,12 +420,12 @@ export function NafacturaHoldedPage(): React.JSX.Element {
             {
               href: '/naticket',
               label: 'NaTicket Navarra',
-              description: 'El futuro sistema de Hacienda Foral de Navarra explicado',
+              description: 'Qué se sabe del sistema que prepara la Hacienda Foral',
             },
             {
               href: '/verifactu',
               label: 'VeriFactu en Navarra',
-              description: 'Cumplimiento fiscal obligatorio para autónomos navarros',
+              description: 'A quién se aplica y a quién no',
             },
             {
               href: '/mejor-software-facturacion-navarra',

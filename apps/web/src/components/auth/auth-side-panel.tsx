@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { brandConfig } from '@easyfactura/brand-config';
 import type { AuthBenefitIconName } from '@easyfactura/brand-config';
 import { Badge } from '@/components/ui/badge';
+import { INVOICE_QR_LABEL, IS_NAFACTURA } from '@/lib/invoice-record-label';
 import { CheckCircle2, Shield, Zap, Users, Clock, BadgeCheck, Star, MapPin } from 'lucide-react';
 
 interface AuthSidePanelProps {
@@ -58,7 +59,7 @@ export function AuthSidePanel({ variant = 'login' }: AuthSidePanelProps) {
         <div className="mt-6">
           <Badge className="border-white/20 bg-white/10 text-white hover:bg-white/20">
             <BadgeCheck className="mr-1.5 h-3.5 w-3.5" />
-            Hash y QR VeriFactu
+            Hash y {INVOICE_QR_LABEL}
           </Badge>
         </div>
 
@@ -67,7 +68,9 @@ export function AuthSidePanel({ variant = 'login' }: AuthSidePanelProps) {
           <h1 className="text-3xl font-bold leading-tight xl:text-4xl">
             {variant === 'login'
               ? 'Bienvenido de nuevo'
-              : 'Empieza a facturar cumpliendo con Hacienda'}
+              : IS_NAFACTURA
+                ? 'Empieza a facturar en minutos'
+                : 'Empieza a facturar cumpliendo con Hacienda'}
           </h1>
           <p className="mt-4 text-lg text-white/80">
             {variant === 'login'

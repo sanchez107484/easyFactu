@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import React from 'react';
 import { brandConfig } from '@easyfactura/brand-config';
+import { INVOICE_QR_LABEL } from '@/lib/invoice-record-label';
 import { Badge } from '@/components/ui/badge';
 import { BadgeCheck } from 'lucide-react';
 import { CookieSettingsButton } from '@/components/analytics/cookie-settings-button';
@@ -108,11 +109,11 @@ export default function FooterLanding(): JSX.Element {
               </div>
               <Badge variant="outline" className="text-xs mb-3">
                 <BadgeCheck className="mr-1 h-3 w-3" />
-                Hash y QR VeriFactu
+                Hash y {INVOICE_QR_LABEL}
               </Badge>
               <p className="text-xs text-muted-foreground leading-relaxed mt-2">
-                Software de facturación para autónomos y pymes, con hash y QR VeriFactu. Gratis
-                hasta el 30 de junio de 2027.
+                Software de facturación para autónomos y pymes, con hash y {INVOICE_QR_LABEL}.
+                Gratis hasta el 30 de junio de 2027.
               </p>
             </div>
 
@@ -166,8 +167,8 @@ export default function FooterLanding(): JSX.Element {
           </div>
 
           <p className="mt-6 text-center text-xs text-muted-foreground">
-            Software de facturación con hash y QR VeriFactu en cada factura ·
-            Cumplimiento RGPD · Servidores en la Unión Europea
+            Software de facturación con hash y {INVOICE_QR_LABEL} en cada factura · Cumplimiento
+            RGPD · Servidores en la Unión Europea
           </p>
         </div>
       </div>

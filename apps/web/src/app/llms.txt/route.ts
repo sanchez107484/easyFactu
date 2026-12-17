@@ -7,6 +7,7 @@ import {
   PRO_ONLY_FEATURES,
 } from '@/lib/plan-features';
 import { VERIFACTU_ANNOUNCED_DEADLINE } from '@/lib/verifactu-deadlines';
+import { FORAL_FAQ, FORAL_SOURCES, INVOICE_RECORD_TODAY } from '@/lib/navarra-foral';
 
 // Force static generation at build time — brand is determined by NEXT_PUBLIC_BRAND
 export const dynamic = 'force-static';
@@ -31,45 +32,35 @@ function toMarkdownList(items: readonly string[]): string {
 }
 
 function buildNafacturaContent(): string {
-  return `# NaFactura — Software garante de facturación para autónomos de Navarra
+  return `# NaFactura — Programa de facturación para autónomos de Navarra
 
-> Software garante de facturación diseñado exclusivamente para la Comunidad Foral de Navarra. Cumplimiento automático con Hacienda Foral de Navarra, VeriFactu (AEAT) y preparado para NaTicket. Gratis hasta el 30 de junio de 2027 sin tarjeta.
+> Programa de facturación para autónomos, pymes y asesorías de la Comunidad Foral de Navarra. Gratis hasta el 30 de junio de 2027 sin tarjeta.
 
-NaFactura es el único software de facturación especializado para autónomos y pymes navarros. Automatiza el hash encadenado SHA-256, la firma electrónica cualificada, el código QR normativo y el envío directo a la Hacienda Foral de Navarra. Preparado para NaTicket desde el primer día.
+${INVOICE_RECORD_TODAY}
 
 ## ¿Qué es NaFactura?
 
 - **URL**: [${BASE}](${BASE})
-- **Tipo**: Software garante de facturación electrónica para Navarra
+- **Tipo**: Programa de facturación online
 - **Mercado**: Comunidad Foral de Navarra — autónomos, pymes y asesorías navarras
-- **Normativa**: Hacienda Foral de Navarra · Convenio Económico · VeriFactu (AEAT) · NaTicket (en desarrollo)
 - **Precio autónomos/pymes**: Gratis hasta el 30 de junio de 2027 (${FREE_SLOTS} plazas totales). Después Plan Starter desde ${STARTER_MONTHLY}€/mes (mensual) o ${STARTER_ANNUAL}€/mes (anual). Plan PRO desde ${PRO_MONTHLY}€/mes (mensual) o ${PRO_ANNUAL}€/mes (anual). Sin permanencia.
 - **Precio asesorías navarras**: Gratis para siempre
 
 ## ¿Para quién es NaFactura?
 
-Autónomos y pymes navarros en estimación directa que tributan ante la Hacienda Foral de Navarra: profesionales de Pamplona, Tudela, Estella, Barañáin y toda la Comunidad Foral. También asesorías y gestorías navarras que gestionan la facturación de varios clientes.
+Autónomos y pymes que tributan ante la Hacienda Foral de Navarra: profesionales de Pamplona, Tudela, Estella, Barañáin y toda la Comunidad Foral. También asesorías y gestorías navarras que gestionan la facturación de varios clientes.
 
-## Software garante para Navarra
+## VeriFactu y NaTicket en Navarra
 
-El software garante de facturación es el que cumple los requisitos técnicos de la Hacienda Foral de Navarra: hash encadenado SHA-256 en cada factura, firma electrónica cualificada, código QR normativo y envío automático a la administración foral. Sin software garante, las facturas pueden no ser válidas fiscalmente en Navarra (sanciones de hasta 50.000€). NaFactura es el único software garante diseñado exclusivamente para el régimen foral navarro.
-
-## VeriFactu y NaTicket para autónomos navarros
-
-- **VeriFactu** (AEAT): ${VERIFACTU_ANNOUNCED_DEADLINE.summary} como fecha de obligación para todos los autónomos españoles en estimación directa. Los autónomos navarros también deben cumplir con VeriFactu aunque tributen ante Hacienda Foral.
-- **NaTicket** (Hacienda Foral de Navarra): Sistema de registro de facturas en desarrollo específico para el Convenio Económico navarro. Se espera su implantación progresiva desde 2027.
-- NaFactura gestiona ambos automáticamente. La actualización a NaTicket está incluida en el plan, sin coste adicional.
-
-## Convenio Económico de Navarra
-
-El Convenio Económico establece el régimen tributario especial de Navarra. Los autónomos navarros tributan ante la Hacienda Foral de Navarra (no ante la AEAT estatal) y están sujetos a la normativa tributaria foral, que exige requisitos de facturación específicos que los programas nacionales genéricos no cubren correctamente.
+- **${FORAL_FAQ.verifactu.q}** ${FORAL_FAQ.verifactu.a} Fuente: ${FORAL_SOURCES.verifactuScope.url}
+- **${FORAL_FAQ.naticketWhat.q}** ${FORAL_FAQ.naticketWhat.a}
+- **${FORAL_FAQ.naticketWhen.q}** ${FORAL_FAQ.naticketWhen.a} Fuente: ${FORAL_SOURCES.naticket.url}
+- **${FORAL_FAQ.naticketReady.q}** ${FORAL_FAQ.naticketReady.a}
 
 ## Funcionalidades principales
 
-- Cumplimiento automático con Hacienda Foral de Navarra
-- VeriFactu (AEAT) y preparación para NaTicket incluidos
-- Facturación en menos de 60 segundos
-- Hash encadenado SHA-256, firma electrónica y código QR automáticos
+- Facturación en menos de 60 segundos, con IVA e IRPF calculados
+- Huella digital encadenada (SHA-256) y código QR en cada factura confirmada
 - Gestión de facturas, presupuestos, clientes y productos
 - Facturas recurrentes y cobros parciales
 - Panel centralizado para asesorías y gestorías navarras (gratis para siempre)
@@ -80,28 +71,25 @@ El Convenio Económico establece el régimen tributario especial de Navarra. Los
 
 ## Páginas principales
 
-- [Inicio](${BASE}): Software garante de facturación para autónomos navarros · Hacienda Foral de Navarra
+- [Inicio](${BASE}): Programa de facturación para autónomos navarros
 - [Funcionalidades](${BASE}/funcionalidades): Todas las funcionalidades del software de facturación para Navarra
-- [VeriFactu en Navarra](${BASE}/verifactu): Qué es VeriFactu, cuándo es obligatorio para autónomos navarros y cómo cumplir automáticamente
+- [VeriFactu en Navarra](${BASE}/verifactu): Por qué VeriFactu no se aplica, con carácter general, a quien tributa en Navarra
 - [Precios](${BASE}/precios): Planes y precios de NaFactura · Gratis hasta el 30 de junio de 2027
 - [Para asesorías navarras](${BASE}/asesoria): Panel centralizado para asesorías y gestorías de Navarra · Gratis para siempre
 - [Registro gratuito](${BASE}/registro): Crear cuenta sin tarjeta · Activación inmediata
 
 ## Guías especializadas para Navarra
 
-- [NaTicket — qué es y cuándo será obligatorio en Navarra](${BASE}/naticket): Guía completa sobre NaTicket, el sistema de Hacienda Foral de Navarra para el registro de facturas. Diferencias con VeriFactu, plazos y cómo prepararse desde ya.
-- [Alternativa a Holded para autónomos navarros](${BASE}/alternativa-holded-navarra): Comparativa honesta entre NaFactura y Holded para autónomos y pymes de Navarra. Por qué NaFactura está especializado en el régimen foral y Holded no.
-- [Mejor software de facturación para autónomos navarros 2027](${BASE}/mejor-software-facturacion-navarra): Comparativa actualizada de los 4 mejores programas de facturación para autónomos navarros: NaFactura, Holded, Billin y Quipu. Valorados por cumplimiento foral, precio, soporte y preparación para NaTicket.
-- [Software de facturación para autónomos en Pamplona](${BASE}/software-facturacion-pamplona): Programa de facturación especializado para autónomos y pymes de Pamplona y la Comunidad Foral de Navarra. Hacienda Foral, VeriFactu y NaTicket incluidos.
+- [NaTicket — qué es y cuándo será obligatorio en Navarra](${BASE}/naticket): Qué se ha publicado y qué falta por conocer, con fuentes oficiales. Diferencias con VeriFactu y TicketBAI.
+- [Alternativa a Holded para autónomos navarros](${BASE}/alternativa-holded-navarra): Comparativa entre NaFactura y Holded para autónomos y pymes de Navarra.
+- [Mejor software de facturación para autónomos navarros 2027](${BASE}/mejor-software-facturacion-navarra): Comparativa de NaFactura, Holded, Billin y Quipu por precio, facilidad de uso y soporte.
+- [Software de facturación para autónomos en Pamplona](${BASE}/software-facturacion-pamplona): Programa de facturación para autónomos y pymes de Pamplona y la Comunidad Foral de Navarra.
 
 ## Preguntas frecuentes
 
-- **¿Qué es el software garante?** El programa que cumple los requisitos técnicos de Hacienda Foral de Navarra: hash encadenado, firma electrónica, código QR y envío automático a la administración foral.
-- **¿Cuándo es obligatorio VeriFactu para autónomos navarros?** ${VERIFACTU_ANNOUNCED_DEADLINE.summary}. Los autónomos navarros deben cumplir con VeriFactu (AEAT) y además prepararse para NaTicket (Hacienda Foral).
-- **¿Qué es NaTicket?** El sistema de registro de facturas que está desarrollando la Hacienda Foral de Navarra. NaFactura está preparado para su integración desde el primer día.
 - **¿Cuánto cuesta NaFactura?** Gratis hasta el 30 de junio de 2027 (${FREE_SLOTS} plazas). Después desde ${STARTER_MONTHLY}€/mes sin permanencia.
 - **¿Puedo migrar desde Holded?** Sí. Clientes y productos se importan desde Excel; facturas y otros datos, con migración gratuita y asistida bajo petición.
-- **¿Es NaFactura diferente a NovaFactura?** Sí. NaFactura es la versión del software diseñada exclusivamente para autónomos y pymes de Navarra, con cumplimiento específico de Hacienda Foral y preparación para NaTicket.
+- **¿Es NaFactura diferente a NovaFactura?** Sí. NaFactura es la versión del programa pensada para autónomos y pymes de Navarra.
 `;
 }
 

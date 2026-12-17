@@ -34,14 +34,15 @@ import {
 import { brandConfig, PRICING } from '@easyfactura/brand-config';
 import SiteHeader from '@/components/site-header';
 import FooterLanding from '@/components/FooterLanding';
+import { INVOICE_RECORD_TODAY, NATICKET_COMMITMENT } from '@/lib/navarra-foral';
 
 export const nafacturaFuncionalidadesMetadata: Metadata = {
   title: `Funcionalidades — Software de facturación para autónomos navarros | ${brandConfig.app.name}`,
-  description: `Descubre todas las funcionalidades de ${brandConfig.app.name}: facturación conforme a Hacienda Navarra, gestión de clientes, presupuestos, dashboard, PDF y más. Software de facturación para autónomos navarros.`,
+  description: `Descubre todas las funcionalidades de ${brandConfig.app.name}: facturas, presupuestos, clientes, dashboard, PDF y más. Programa de facturación para autónomos navarros.`,
   alternates: { canonical: `${brandConfig.app.url}/funcionalidades` },
   openGraph: {
     title: `Funcionalidades de ${brandConfig.app.name} — Software de facturación para Navarra`,
-    description: `Todas las herramientas para facturar en Navarra: cumplimiento Hacienda Foral, gestión de clientes, presupuestos, PDF y dashboard. Gratis para autónomos navarros.`,
+    description: `Todas las herramientas para facturar en Navarra: facturas, gestión de clientes, presupuestos, PDF y dashboard. Gratis para autónomos navarros.`,
     url: `${brandConfig.app.url}/funcionalidades`,
     type: 'website',
     siteName: brandConfig.app.name,
@@ -80,8 +81,8 @@ const softwareAppJsonLd = {
     availability: 'https://schema.org/LimitedAvailability',
   },
   featureList: [
-    'Facturación conforme a Hacienda Foral de Navarra',
-    'Cumplimiento normativa fiscal navarra',
+    'Facturas con IVA e IRPF calculados',
+    'Huella digital encadenada y código QR en cada factura',
     'Gestión de clientes y directorio',
     'Creación y gestión de presupuestos',
     'Catálogo de productos y servicios',
@@ -113,19 +114,18 @@ const breadcrumbJsonLd = {
 const mainFeatures = [
   {
     icon: Shield,
-    title: 'Cumplimiento Hacienda Navarra automático',
+    title: 'Huella digital y código QR',
     description:
-      'Tu facturación cumple automáticamente con la normativa de Hacienda Foral de Navarra. Sin configuraciones técnicas, sin preocupaciones fiscales.',
+      'Cada factura confirmada queda enlazada con la anterior y lleva un QR para comprobarla en NaFactura. Se genera solo.',
     highlight: true,
-    badge: 'Hacienda Navarra',
+    badge: 'En cada factura',
   },
   {
     icon: Layers,
-    title: 'Preparado para NaTicket',
-    description:
-      'Arquitectura preparada para NaTicket, el futuro sistema de Hacienda Foral de Navarra. Cuando entre en vigor, tu software estará listo sin migraciones ni costes adicionales.',
+    title: 'Seguimos de cerca NaTicket',
+    description: `NaTicket aún no tiene fecha oficial. ${NATICKET_COMMITMENT}`,
     highlight: false,
-    badge: 'Próximamente',
+    badge: 'En seguimiento',
   },
   {
     icon: Zap,
@@ -152,7 +152,7 @@ const mainFeatures = [
     icon: Package,
     title: 'Catálogo de productos',
     description:
-      'Define tu catálogo de productos y servicios con precio, tipo de IVA navarro y descripción. Reutilízalos en cada factura.',
+      'Define tu catálogo de productos y servicios con precio, tipo de IVA y descripción. Reutilízalos en cada factura.',
     highlight: false,
   },
   {
@@ -166,7 +166,7 @@ const mainFeatures = [
     icon: FileText,
     title: 'PDF profesional',
     description:
-      'Genera PDFs con tu logo, datos de empresa y cumplimiento Hacienda Navarra. Apariencia profesional desde el primer día.',
+      'Genera PDFs con tu logo, los datos de tu empresa y código QR. Apariencia profesional desde el primer día.',
     highlight: false,
   },
   {
@@ -185,7 +185,7 @@ const mainFeatures = [
   },
   {
     icon: Lock,
-    title: 'Seguridad certificada',
+    title: 'Seguridad de tus datos',
     description:
       'Servidores en la Unión Europea, cifrado SSL de 256 bits y cumplimiento pleno del RGPD.',
     highlight: false,
@@ -209,17 +209,17 @@ const mainFeatures = [
 const detailedSections = [
   {
     id: 'cumplimiento',
-    label: 'Cumplimiento legal Navarra',
-    title: 'Facturación adaptada a Hacienda Foral de Navarra',
+    label: 'Facturar en Navarra',
+    title: 'Facturas completas, numeradas y ordenadas',
     description:
-      'Navarra tiene su propio régimen fiscal gestionado por Hacienda Foral. Nuestro software está adaptado a la normativa navarra para que tu facturación sea siempre correcta.',
+      'Si tributas en la Hacienda Foral de Navarra, necesitas facturas con todos sus datos, bien numeradas y fáciles de encontrar. El programa te ayuda con esa parte.',
     items: [
-      { icon: QrCode, text: 'Facturas correctas bajo la normativa foral navarra' },
-      { icon: Shield, text: 'Tipos de IVA y retenciones conformes a Hacienda Navarra' },
-      { icon: Send, text: 'Gestión de declaraciones conforme al régimen foral' },
-      { icon: FilePen, text: 'Firma y sellado de facturas profesional' },
-      { icon: BadgeCheck, text: 'Software adaptado a la normativa de Hacienda Navarra' },
-      { icon: RefreshCcw, text: 'Registro inmutable de todos los registros fiscales' },
+      { icon: QrCode, text: 'Código QR de verificación en cada factura' },
+      { icon: Shield, text: 'Tú eliges el IVA y la retención; el programa calcula los totales' },
+      { icon: Send, text: 'Resumen de tu actividad para preparar las declaraciones' },
+      { icon: FilePen, text: 'Datos fiscales de emisor y cliente en cada factura' },
+      { icon: BadgeCheck, text: 'Numeración automática por series' },
+      { icon: RefreshCcw, text: 'Huella digital encadenada entre facturas' },
     ],
     bg: 'bg-red-50',
     accent: 'text-red-600',
@@ -230,10 +230,10 @@ const detailedSections = [
     label: 'Facturación',
     title: 'Crea facturas legales en menos de un minuto',
     description:
-      'Selecciona el cliente, añade los conceptos y pulsa enviar. El software se encarga del resto: cálculo de IVA e IRPF según normativa navarra, numeración automática y PDF.',
+      'Selecciona el cliente, añade los conceptos y pulsa enviar. El software se encarga del resto: cálculo de IVA e IRPF, numeración automática y PDF.',
     items: [
       { icon: Zap, text: 'Proceso de creación guiado en 3 pasos simples' },
-      { icon: Receipt, text: 'Cálculo automático de IVA, IRPF y totales (régimen navarro)' },
+      { icon: Receipt, text: 'Cálculo automático de IVA, IRPF y totales' },
       { icon: FileText, text: 'Numeración secuencial automática por series' },
       { icon: CreditCard, text: 'Registro de pagos y cobros parciales' },
       { icon: RefreshCcw, text: 'Facturas recurrentes y plantillas guardadas' },
@@ -282,16 +282,19 @@ const detailedSections = [
 ];
 
 const comparisonRows = [
-  { feature: 'Adaptado a Hacienda Foral de Navarra', competitors: false, us: true },
-  { feature: 'IVA y retenciones según normativa navarra', competitors: false, us: true },
-  { feature: 'Soporte especializado en régimen foral', competitors: false, us: true },
+  { feature: 'Pensado para autónomos y pymes de Navarra', competitors: false, us: true },
+  { feature: 'Huella digital y código QR', competitors: 'Según programa', us: true },
   {
     feature: 'Gratis hasta el 30 de junio de 2027',
     competitors: false,
     us: true,
   },
   { feature: 'Sin tarjeta al registrarte', competitors: false, us: true },
-  { feature: 'Migración asistida desde otros programas (bajo petición)', competitors: 'Coste adicional', us: true },
+  {
+    feature: 'Migración asistida desde otros programas (bajo petición)',
+    competitors: 'Coste adicional',
+    us: true,
+  },
   { feature: 'Soporte técnico incluido', competitors: 'Coste adicional', us: true },
   { feature: 'Plantilla de factura personalizable', competitors: true, us: true },
   { feature: 'App móvil y tablet', competitors: true, us: true },
@@ -304,22 +307,22 @@ const comparisonTableJsonLd = {
   '@type': 'Table',
   name: `Comparativa de funcionalidades: ${brandConfig.app.name} frente a otros programas`,
   about:
-    'Comparativa de funcionalidades de software de facturación para Navarra: adaptación a Hacienda Foral, IVA y retenciones navarras, soporte del régimen foral, periodo gratuito, migración, plantillas y app móvil.',
-  description: `${brandConfig.app.name} está adaptado a Hacienda Foral de Navarra con IVA y retenciones según la normativa navarra y soporte especializado en régimen foral. La mayoría de programas no están adaptados a Navarra y cobran aparte la migración y el soporte técnico.`,
+    'Comparativa de funcionalidades de software de facturación para Navarra: huella digital y código QR, periodo gratuito, migración, plantillas y app móvil.',
+  description: `${brandConfig.app.name} está pensado para autónomos y pymes de Navarra, con huella digital y código QR en cada factura, migración asistida y soporte técnico incluidos.`,
 };
 
 const faqs = [
   {
     q: '¿El software está adaptado a Hacienda Foral de Navarra?',
-    a: 'Sí. Navarra tiene un régimen fiscal propio gestionado por Hacienda Foral. Nuestro software está completamente adaptado a la normativa foral navarra, incluyendo los tipos de IVA y las retenciones específicas de Navarra.',
+    a: `Está pensado para autónomos y pymes que tributan en Navarra: tú eliges el IVA y la retención de cada factura y el programa calcula los totales. ${INVOICE_RECORD_TODAY}`,
   },
   {
     q: '¿Necesito conocimientos de contabilidad para usar el software?',
-    a: 'No. La plataforma está diseñada para autónomos navarros sin formación contable. Tú introduces los datos básicos y el software calcula el IVA, el IRPF según normativa navarra, genera el PDF y gestiona toda la documentación automáticamente.',
+    a: 'No. La plataforma está diseñada para autónomos navarros sin formación contable. Tú introduces los datos básicos y el software calcula el IVA y el IRPF, asigna la numeración y genera el PDF.',
   },
   {
     q: '¿Qué incluye el acceso gratuito hasta el 30 de junio de 2027?',
-    a: `Acceso completo a todas las funcionalidades: facturación conforme a Hacienda Navarra, gestión de clientes, presupuestos, catálogo de productos, dashboard, PDF personalizable y soporte técnico. Sin restricciones.`,
+    a: `Acceso completo a todas las funcionalidades: facturas, gestión de clientes, presupuestos, catálogo de productos, dashboard, PDF personalizable y soporte técnico. Sin restricciones.`,
   },
   {
     q: '¿Puedo migrar mis facturas desde otro programa?',
@@ -389,7 +392,7 @@ export function NafacturaFuncionalidadesPage(): React.JSX.Element {
               </nav>
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700">
                 <BadgeCheck className="h-4 w-4 text-red-600" />
-                Adaptado a Hacienda Foral de Navarra
+                Hecho para Navarra
               </div>
               <h1
                 data-speakable
@@ -416,9 +419,8 @@ export function NafacturaFuncionalidadesPage(): React.JSX.Element {
               </h1>
               <p className="mx-auto mb-10 max-w-2xl text-lg text-slate-500 sm:text-xl">
                 {brandConfig.app.name} reúne en un solo lugar todas las herramientas que un autónomo
-                navarro necesita: facturación{' '}
-                <strong className="text-slate-800">conforme a Hacienda Navarra</strong>, gestión de
-                clientes, presupuestos, catálogo de productos, dashboard y mucho más.
+                navarro necesita: facturas con el IVA y el IRPF calculados, gestión de clientes,
+                presupuestos, catálogo de productos, dashboard y mucho más.
               </p>
               <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Link
@@ -440,7 +442,7 @@ export function NafacturaFuncionalidadesPage(): React.JSX.Element {
                 {[
                   { icon: CreditCard, text: 'Sin tarjeta al registrarte' },
                   { icon: Clock, text: 'Activación inmediata' },
-                  { icon: Shield, text: 'Hacienda Navarra' },
+                  { icon: Shield, text: 'Hecho para Navarra' },
                   { icon: Lock, text: 'RGPD compliant' },
                 ].map(({ icon: Icon, text }) => (
                   <span key={text} className="flex items-center gap-1.5">
@@ -540,8 +542,7 @@ export function NafacturaFuncionalidadesPage(): React.JSX.Element {
                   ¿Qué te ofrece {brandConfig.app.name} que otros no?
                 </h2>
                 <p className="mx-auto mt-4 max-w-2xl text-slate-500">
-                  La mayoría de los programas de facturación no están adaptados a la normativa foral
-                  de Navarra. Nosotros sí.
+                  Un programa sencillo, pensado para quien trabaja y tributa en Navarra.
                 </p>
               </div>
               <div className="overflow-hidden rounded-2xl border-2 border-slate-200">
@@ -586,10 +587,9 @@ export function NafacturaFuncionalidadesPage(): React.JSX.Element {
                 ))}
               </div>
               <p className="mx-auto mt-6 max-w-2xl text-center text-sm leading-relaxed text-slate-500">
-                En resumen: la mayoría de programas no están adaptados a Hacienda Foral de Navarra
-                ni aplican el IVA y las retenciones del régimen navarro, y cobran aparte la
-                migración y el soporte. {brandConfig.app.name} está diseñado para Navarra desde el
-                primer día — y gratis hasta el 30 de junio de 2027.
+                En resumen: {brandConfig.app.name} está pensado para autónomos y pymes de Navarra,
+                con migración asistida y soporte incluidos, y es gratis hasta el 30 de junio de
+                2027.
               </p>
             </div>
           </section>
@@ -602,8 +602,7 @@ export function NafacturaFuncionalidadesPage(): React.JSX.Element {
                   Preguntas frecuentes
                 </h2>
                 <p className="mt-4 text-slate-500">
-                  Resuelve tus dudas sobre las funcionalidades y el cumplimiento con Hacienda
-                  Navarra.
+                  Resuelve tus dudas sobre lo que hace el programa.
                 </p>
               </div>
               <div className="space-y-3">
@@ -639,8 +638,8 @@ export function NafacturaFuncionalidadesPage(): React.JSX.Element {
                 Empieza a facturar correctamente en Navarra hoy
               </h2>
               <p className="mb-8 text-lg text-slate-500">
-                Acceso completo a todas las funcionalidades hasta el 30 de junio de 2027,
-                sin tarjeta y sin compromisos.
+                Acceso completo a todas las funcionalidades hasta el 30 de junio de 2027, sin
+                tarjeta y sin compromisos.
               </p>
               <Link
                 href="/registro"

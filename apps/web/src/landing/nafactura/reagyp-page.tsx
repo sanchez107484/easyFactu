@@ -3,6 +3,7 @@ import Link from 'next/link';
 import SiteHeader from '@/components/site-header';
 import FaqSection from '@/components/FaqSection';
 import FooterLanding from '@/components/FooterLanding';
+import { FORAL_FAQ } from '@/lib/navarra-foral';
 import { brandConfig } from '@easyfactura/brand-config';
 import {
   ArrowRight,
@@ -18,19 +19,19 @@ import {
 const faqs = [
   {
     q: '¿Los agricultores autónomos en Navarra tienen que usar NaTicket?',
-    a: 'No. Los autónomos navarros acogidos al Régimen Especial Agrario están exentos de la obligación de NaTicket (el sistema de verificación de facturas de Hacienda Foral de Navarra). Sin embargo, sí están obligados a emitir facturas legales y a conservarlas durante al menos 4 años ante posibles requerimientos de Hacienda Foral.',
+    a: 'Hoy no, porque NaTicket todavía no es obligatorio para nadie: está en desarrollo y no tiene fecha oficial. Tampoco se ha concretado si habrá exenciones para el sector agrario. Mientras tanto, conserva tus facturas y consulta con tu asesoría qué documentos te exige tu régimen.',
   },
   {
     q: '¿Qué IVA aplica un autónomo agricultor en Navarra?',
-    a: 'El régimen fiscal foral de Navarra reconoce los mismos tipos de IVA agrario que el régimen común: 4% para productos agrícolas básicos sin transformar, 10% para productos agroalimentarios y servicios agropecuarios, 21% para algunos servicios y alquileres de maquinaria, y exento en ciertos arrendamientos rústicos. NaFactura gestiona todos estos tipos automáticamente.',
+    a: 'El régimen fiscal foral de Navarra reconoce los mismos tipos de IVA agrario que el régimen común: 4% para productos agrícolas básicos sin transformar, 10% para productos agroalimentarios y servicios agropecuarios, 21% para algunos servicios y alquileres de maquinaria, y exento en ciertos arrendamientos rústicos. En NaFactura eliges el tipo en cada línea y el programa calcula los totales.',
   },
   {
     q: '¿Qué diferencia hay entre Hacienda Foral de Navarra y la AEAT para un autónomo agrícola?',
-    a: 'Navarra tiene competencias tributarias propias. Los autónomos navarros tributan ante Hacienda Foral de Navarra, no ante la AEAT. El régimen agrario funciona de forma similar al nacional pero bajo la normativa foral. NaFactura está adaptada específicamente para cumplir con Hacienda Foral.',
+    a: 'Navarra tiene competencias tributarias propias. Los autónomos navarros tributan ante Hacienda Foral de Navarra, no ante la AEAT. El régimen agrario funciona de forma similar al nacional pero bajo la normativa foral. NaFactura está pensada para autónomos y pymes de Navarra.',
   },
   {
     q: '¿Necesito programa de facturación si estoy en régimen agrario en Navarra?',
-    a: 'No es obligatorio por ley, pero sí muy recomendable. Hacienda Foral puede solicitar en cualquier momento el libro de registro de facturas emitidas. Un programa de facturación garantiza que cada factura tiene todos los campos requeridos (NIF, fecha, numeración correlativa, IVA correcto) y que el registro está siempre ordenado y disponible.',
+    a: 'No es obligatorio por ley, pero sí muy recomendable. Hacienda Foral puede solicitar en cualquier momento el libro de registro de facturas emitidas. Un programa de facturación te ayuda a que cada factura lleve sus datos (NIF, fecha, numeración correlativa, IVA) y a tener el registro ordenado y disponible.',
   },
   {
     q: '¿Puedo facturar a cooperativas navarras y a particulares con el mismo software?',
@@ -38,11 +39,11 @@ const faqs = [
   },
   {
     q: '¿Funciona para ganaderos y pescadores de Navarra también?',
-    a: 'Sí. El régimen especial agrario navarro incluye a ganaderos, pescadores de interior y otros trabajadores del sector primario. NaFactura funciona para cualquier actividad de este régimen, con los tipos de IVA correctos configurados para cada una.',
+    a: 'Sí. El régimen especial agrario navarro incluye a ganaderos, pescadores de interior y otros trabajadores del sector primario. En NaFactura eliges el tipo de IVA que corresponda a tu actividad.',
   },
   {
     q: '¿Puedo usar NaFactura aunque no tenga que hacer NaTicket?',
-    a: `Sí, perfectamente. NaFactura funciona en modo estándar para autónomos del régimen agrario navarro: emite facturas legales, gestiona los tipos de IVA del sector y mantiene el libro de registro ordenado. NaTicket está disponible si en el futuro tu actividad lo requiere.`,
+    a: `Sí. Emites facturas, eliges el tipo de IVA de cada línea y mantienes tu registro ordenado. ${FORAL_FAQ.naticketReady.a}`,
   },
   {
     q: '¿Cuánto cuesta NaFactura para autónomos agrícolas navarros?',
@@ -106,9 +107,8 @@ const FEATURES = [
   },
   {
     icon: CheckCircle2,
-    title: 'NaTicket disponible cuando sea obligatorio',
-    description:
-      'Si tu actividad requiere NaTicket en el futuro, lo activas en un clic. No tendrás que cambiar de software ni perder ningún dato histórico.',
+    title: 'Seguimos de cerca NaTicket',
+    description: FORAL_FAQ.naticketReady.a,
   },
 ];
 
@@ -134,7 +134,7 @@ const softwareJsonLd = {
   operatingSystem: 'Web',
   url: `${brandConfig.app.url}/facturacion-autonomo-agricola`,
   description:
-    'Programa de facturación para autónomos del sector agrario en Navarra: agricultores, ganaderos y pescadores. Adaptado a Hacienda Foral de Navarra. Gestiona los tipos de IVA del régimen agrario navarro.',
+    'Programa de facturación para autónomos del sector agrario en Navarra: agricultores, ganaderos y pescadores. Tú eliges el tipo de IVA y el programa calcula los totales.',
   offers: {
     '@type': 'Offer',
     price: '0',
@@ -150,7 +150,7 @@ const serviceJsonLd = {
   name: 'Facturación para autónomos del régimen agrario en Navarra',
   serviceType: 'Software de facturación para autónomos agrícolas navarros',
   description:
-    'Programa de facturación para autónomos del régimen agrario en Navarra. Adaptado a Hacienda Foral de Navarra, gestiona los tipos de IVA especiales del sector y mantiene el libro de registro listo para cualquier requerimiento.',
+    'Programa de facturación para autónomos del régimen agrario en Navarra. Permite elegir el tipo de IVA de cada línea y mantiene las facturas ordenadas y exportables.',
   provider: { '@type': 'Organization', name: brandConfig.app.name, url: brandConfig.app.url },
   areaServed: {
     '@type': 'AdministrativeArea',
@@ -169,25 +169,15 @@ const serviceJsonLd = {
   },
 };
 
-const faqJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqs.map(({ q, a }) => ({
-    '@type': 'Question',
-    name: q,
-    acceptedAnswer: { '@type': 'Answer', text: a },
-  })),
-};
-
 export const nafacturaReagypMetadata: Metadata = {
   title: `Facturación para autónomos agrícolas en Navarra | ${brandConfig.app.name}`,
   description:
-    'Programa de facturación para autónomos del sector agrario navarro: agricultores, ganaderos y pescadores. Adaptado a Hacienda Foral de Navarra. IVA agrario gestionado. Gratis hasta el 30 de junio de 2027.',
+    'Programa de facturación para autónomos del sector agrario navarro: agricultores, ganaderos y pescadores. Elige el IVA de cada línea y ten tus facturas en orden. Gratis hasta el 30 de junio de 2027.',
   alternates: { canonical: `${brandConfig.app.url}/facturacion-autonomo-agricola` },
   openGraph: {
     title: `Facturación para autónomos agrícolas en Navarra | ${brandConfig.app.name}`,
     description:
-      'Programa de facturación para autónomos del régimen agrario navarro. IVA agrario gestionado, facturas legales para Hacienda Foral. Gratis hasta el 30 de junio de 2027.',
+      'Programa de facturación para autónomos del régimen agrario navarro. Elige el IVA de cada línea y ten tus facturas en orden. Gratis hasta el 30 de junio de 2027.',
     url: `${brandConfig.app.url}/facturacion-autonomo-agricola`,
     type: 'website',
     siteName: brandConfig.app.name,
@@ -225,10 +215,6 @@ export function NafacturaReagypPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
 
       <div className="flex min-h-screen flex-col bg-white dark:bg-gray-950">
@@ -268,16 +254,19 @@ export function NafacturaReagypPage() {
               <Leaf className="h-4 w-4" />
               Para agricultores, ganaderos y pescadores navarros
             </div>
-            <h1 data-speakable className="mb-6 text-4xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-5xl md:text-6xl">
+            <h1
+              data-speakable
+              className="mb-6 text-4xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-5xl md:text-6xl"
+            >
               Facturación agraria{' '}
               <span className="bg-gradient-to-r from-green-600 to-red-600 bg-clip-text text-transparent">
                 adaptada a Navarra
               </span>
             </h1>
             <p className="mx-auto mb-10 max-w-2xl text-lg text-gray-600 dark:text-gray-300">
-              Si eres agricultor, ganadero o pescador autónomo en Navarra, no necesitas NaTicket
-              todavía — pero sí necesitas emitir facturas legales con el IVA correcto para Hacienda
-              Foral y mantener tu registro en orden. {brandConfig.app.name} lo hace por ti.
+              Si eres agricultor, ganadero o pescador autónomo en Navarra, NaTicket todavía no te
+              obliga, porque aún no tiene fecha oficial. Lo que sí necesitas es emitir bien tus
+              facturas y tenerlas en orden. {brandConfig.app.name} te ayuda con eso.
             </p>
             <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
               <Link
@@ -312,15 +301,14 @@ export function NafacturaReagypPage() {
                   ¿Tienen que usar NaTicket los agricultores autónomos en Navarra?
                 </h2>
                 <p className="text-amber-800 dark:text-amber-300">
-                  <strong>No, por ahora.</strong> Los autónomos navarros del régimen agrario están{' '}
-                  <strong>exentos de la obligación de NaTicket</strong> en la fase actual de
-                  implantación. Sin embargo, la exención no exime de emitir facturas legales:
-                  Hacienda Foral de Navarra puede solicitar el libro de facturas emitidas en
-                  cualquier momento, y cada factura debe cumplir todos los requisitos formales (NIF,
-                  fecha, numeración correlativa, base imponible, tipo de IVA).
+                  <strong>Hoy no.</strong> NaTicket todavía no es obligatorio para nadie: está en
+                  desarrollo y <strong>no tiene fecha oficial</strong>. Tampoco se ha concretado si
+                  habrá exenciones para el sector agrario. Mientras tanto, emite tus facturas con
+                  todos sus datos (NIF, fecha, numeración correlativa, base imponible y tipo de IVA)
+                  y consérvalas.
                 </p>
                 <p className="mt-3 text-sm text-amber-700 dark:text-amber-400">
-                  Hacienda Foral de Navarra · Régimen Especial de la Agricultura, Ganadería y Pesca.
+                  Consulta con tu asesoría las obligaciones concretas de tu régimen.
                 </p>
               </div>
             </div>
@@ -339,8 +327,8 @@ export function NafacturaReagypPage() {
               ¿Qué IVA aplica un autónomo agrícola en Navarra?
             </h2>
             <p className="mx-auto mb-12 max-w-2xl text-center text-gray-500 dark:text-gray-400">
-              El tipo de IVA depende del producto o servicio. {brandConfig.app.name} los gestiona
-              todos automáticamente bajo las reglas de Hacienda Foral.
+              El tipo de IVA depende del producto o servicio. En {brandConfig.app.name} eliges el
+              que corresponda en cada línea.
             </p>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {TAX_TYPES.map((tax) => (
@@ -429,15 +417,15 @@ export function NafacturaReagypPage() {
               {[
                 {
                   title: 'Vendes a una cooperativa navarra',
-                  text: 'La cooperativa te exige factura. Con NaFactura la emites en 30 segundos con el IVA correcto bajo las reglas de Hacienda Foral, el número correlativo y tu NIF. Queda guardada y disponible siempre.',
+                  text: 'La cooperativa te exige factura. Con NaFactura la emites en 30 segundos con el IVA que elijas, el número correlativo y tu NIF. Queda guardada y disponible siempre.',
                 },
                 {
                   title: 'Hacienda Foral te pide el libro de facturas',
                   text: 'Exportas todas tus facturas del año en PDF o Excel desde el panel. En menos de 5 minutos tienes todo lo que necesitan.',
                 },
                 {
-                  title: 'NaTicket se vuelve obligatorio para ti',
-                  text: 'Si Hacienda Foral amplía la obligación de NaTicket a autónomos del régimen agrario, lo activas en un clic sin cambiar de software ni perder ningún dato histórico.',
+                  title: 'Hacienda Foral publica los requisitos de NaTicket',
+                  text: 'Si te afecta, adaptaremos NaFactura sin coste adicional. Seguirás con el mismo programa y con todas tus facturas.',
                 },
               ].map((scenario) => (
                 <div
@@ -457,7 +445,9 @@ export function NafacturaReagypPage() {
 
             {/* CTA inline */}
             <div className="mt-12 rounded-3xl bg-gradient-to-br from-green-600 to-red-600 p-10 text-center text-white shadow-xl">
-              <h3 className="mb-3 text-2xl font-extrabold">Gratis hasta el 30 de junio de 2027. Sin tarjeta.</h3>
+              <h3 className="mb-3 text-2xl font-extrabold">
+                Gratis hasta el 30 de junio de 2027. Sin tarjeta.
+              </h3>
               <p className="mb-6 text-green-100">
                 Únete a los autónomos navarros que ya gestionan su facturación sin complicaciones.
               </p>

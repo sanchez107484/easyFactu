@@ -13,6 +13,7 @@ import { useAuthStore } from '@/store/auth-store';
 import { AccountType } from '@easyfactura/shared-types';
 import { getErrorMessage } from '@/lib/api-client';
 import { brandConfig } from '@easyfactura/brand-config';
+import { INVOICE_QR_LABEL } from '@/lib/invoice-record-label';
 import { PasswordStrength } from '@/components/auth/password-strength';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -126,8 +127,8 @@ function AgencySidePanel() {
             <span className="text-indigo-200">Gratis. Para siempre.</span>
           </h2>
           <p className="mt-3 text-indigo-100">
-            Gestiona la facturación de toda tu cartera de clientes desde un único panel, con
-            hash y QR VeriFactu en cada factura.
+            Gestiona la facturación de toda tu cartera de clientes desde un único panel, con hash y{' '}
+            {INVOICE_QR_LABEL} en cada factura.
           </p>
         </div>
 
@@ -199,7 +200,9 @@ function RegisterAgencyContent() {
     try {
       const result = await register({ ...data, accountType: AccountType.AGENCY, referralId });
       if (result?.autoLinkedClient) {
-        toast.success(`¡Cuenta creada! ${result.autoLinkedClient.businessName} ya aparece en tu cartera.`);
+        toast.success(
+          `¡Cuenta creada! ${result.autoLinkedClient.businessName} ya aparece en tu cartera.`,
+        );
         router.push('/dashboard/asesoria/clientes');
       } else {
         toast.success('¡Cuenta de asesoría creada!');
@@ -478,7 +481,13 @@ function RegisterAgencyContent() {
 
 export default function RegisterAgencyPage() {
   return (
-    <Suspense fallback={<div className="flex min-h-screen items-center justify-center"><SuspenseLoader className="h-8 w-8 animate-spin text-primary" /></div>}>
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center">
+          <SuspenseLoader className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      }
+    >
       <RegisterAgencyContent />
     </Suspense>
   );
