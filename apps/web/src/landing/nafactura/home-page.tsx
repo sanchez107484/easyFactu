@@ -5,7 +5,6 @@ import {
   Zap,
   Download,
   CheckCircle2,
-  AlertTriangle,
   Clock,
   Lock,
   Smartphone,
@@ -15,7 +14,6 @@ import {
   CreditCard,
   X,
   FileText,
-  Send,
   BadgeCheck,
   TrendingUp,
   Headphones,
@@ -26,8 +24,8 @@ import { brandConfig, PLAZAS_CONFIG, PRICING, formatPrice } from '@easyfactura/b
 import RelatedLinksSection from '@/components/RelatedLinksSection';
 import SiteHeader from '@/components/site-header';
 import FooterLanding from '@/components/FooterLanding';
-import { VerifactuDeadlines } from '@/components/verifactu-deadlines';
-import { VERIFACTU_ANNOUNCED_DEADLINE } from '@/lib/verifactu-deadlines';
+import { FORAL_FAQ, INVOICE_RECORD_TODAY } from '@/lib/navarra-foral';
+import { faqPageJsonLd } from '@/lib/structured-data';
 import { buildSignupSlots } from '@/lib/signup-slots';
 import {
   HomeStickyCtaBanner,
@@ -75,13 +73,13 @@ const steps = [
   {
     num: '02',
     title: 'Procesamiento automático',
-    desc: 'Hash encadenado, firma electrónica, código QR y envío a Hacienda Navarra. Todo automático.',
-    icon: Send,
+    desc: 'El programa calcula IVA e IRPF, asigna el número y añade la huella digital encadenada y el código QR.',
+    icon: Zap,
   },
   {
     num: '03',
-    title: 'Factura registrada',
-    desc: 'Tu cliente recibe el PDF. Tú tienes el registro verificado en Hacienda Foral.',
+    title: 'Factura lista',
+    desc: 'Descarga el PDF o envíalo por email. Tus facturas quedan ordenadas y siempre localizables.',
     icon: BadgeCheck,
   },
 ];
@@ -89,9 +87,9 @@ const steps = [
 const features = [
   {
     icon: Shield,
-    title: 'Cumplimiento foral automático',
+    title: 'Huella digital y código QR',
     description:
-      'Hash encadenado, envío a Hacienda Navarra y código QR generados automáticamente. Cumplimiento garantizado.',
+      'Cada factura confirmada queda enlazada con la anterior y lleva un QR para comprobarla. Todo automático.',
     highlight: true,
   },
   {
@@ -103,12 +101,13 @@ const features = [
   {
     icon: Download,
     title: 'Importación y migración asistida',
-    description: 'Importa clientes y productos desde Excel. Facturas y otros datos: migración asistida bajo petición.',
+    description:
+      'Importa clientes y productos desde Excel. Facturas y otros datos: migración asistida bajo petición.',
     highlight: false,
   },
   {
     icon: Lock,
-    title: 'Seguridad certificada',
+    title: 'Seguridad de tus datos',
     description: 'Servidores europeos, cifrado SSL de 256 bits, cumplimiento RGPD.',
     highlight: false,
   },
@@ -127,10 +126,9 @@ const features = [
 ];
 
 const comparisonRows = [
-  { feature: 'Cumplimiento Hacienda Foral de Navarra', them: false, us: true },
-  { feature: 'Hash encadenado automático', them: false, us: true },
-  { feature: 'Envío a Hacienda Navarra integrado', them: false, us: true },
-  { feature: 'Código QR normativo', them: false, us: true },
+  { feature: 'Pensado para autónomos y pymes de Navarra', them: false, us: true },
+  { feature: 'Huella digital encadenada en cada factura', them: 'Según programa', us: true },
+  { feature: 'Código QR de verificación', them: 'Según programa', us: true },
   { feature: 'Gratis hasta el 30 de junio de 2027 (plazas limitadas)', them: false, us: true },
   { feature: 'Sin instalación requerida', them: false, us: true },
   { feature: 'Migración asistida desde otros programas (bajo petición)', them: false, us: true },
@@ -144,8 +142,8 @@ const comparisonTableJsonLd = {
   '@type': 'Table',
   name: `Comparativa: ${brandConfig.app.name} frente a software tradicional`,
   about:
-    'Comparativa de cumplimiento con Hacienda Foral de Navarra: hash encadenado, envío a Hacienda Navarra, código QR normativo, instalación, migración, soporte y precio.',
-  description: `${brandConfig.app.name} incluye cumplimiento con Hacienda Foral de Navarra, hash encadenado automático, envío a Hacienda Navarra integrado y código QR normativo de serie, sin instalación y gratis hasta el 30 de junio de 2027. El software tradicional no está adaptado al régimen foral navarro y cobra el soporte técnico aparte.`,
+    'Comparativa de programas de facturación para Navarra: huella digital encadenada, código QR, instalación, migración, soporte y precio.',
+  description: `${brandConfig.app.name} está pensado para autónomos y pymes de Navarra e incluye huella digital encadenada y código QR en cada factura, sin instalación y gratis hasta el 30 de junio de 2027.`,
 };
 
 const faqs = [
@@ -155,19 +153,19 @@ const faqs = [
   },
   {
     q: '¿Qué obligaciones fiscales tienen los autónomos en Navarra?',
-    a: 'La Hacienda Foral de Navarra exige que el software de facturación garantice la trazabilidad e inalterabilidad de los registros. Esto implica el uso de hash encadenado, firma electrónica cualificada y comunicación directa con la administración foral en cada factura emitida.',
+    a: 'Con carácter general, si tributas en Navarra presentas tus impuestos ante la Hacienda Foral y no ante la AEAT. Por ejemplo, el IVA trimestral se declara con el modelo F-69. Además, debes emitir facturas con todos sus datos, numerarlas de forma correlativa y conservarlas.',
   },
   {
     q: `¿Cuánto cuesta ${brandConfig.app.name} después del 30 de junio de 2027?`,
-    a: `Plan Starter (hasta 60 facturas/año): ${formatPrice(PRICING.starter.monthly)}€/mes o ${formatPrice(PRICING.starter.annualMonthly)}€/mes anual. Plan PRO con cumplimiento foral automático: ${formatPrice(PRICING.pro.monthly)}€/mes o ${formatPrice(PRICING.pro.annualMonthly)}€/mes anual. Sin permanencia.`,
+    a: `Plan Starter (hasta 60 facturas/año): ${formatPrice(PRICING.starter.monthly)}€/mes o ${formatPrice(PRICING.starter.annualMonthly)}€/mes anual. Plan PRO (facturas ilimitadas): ${formatPrice(PRICING.pro.monthly)}€/mes o ${formatPrice(PRICING.pro.annualMonthly)}€/mes anual. Sin permanencia.`,
   },
   {
-    q: '¿Qué sanciones existen por no usar software certificado en Navarra?',
-    a: 'Las infracciones en materia de facturación pueden conllevar sanciones de hasta 50.000€ según la normativa tributaria foral de Navarra.',
+    q: '¿Necesito un software certificado para facturar en Navarra?',
+    a: 'No hemos localizado ninguna norma foral en vigor que lo exija. NaTicket está en desarrollo y sin fecha oficial, y VeriFactu no se aplica, con carácter general, a quien tributa en Navarra.',
   },
   {
     q: `¿${brandConfig.app.name} está adaptado a la Hacienda Foral de Navarra?`,
-    a: `Sí. ${brandConfig.app.name} está diseñado específicamente para autónomos y pymes navarros, con integración directa con la Hacienda Foral de Navarra.`,
+    a: `${brandConfig.app.name} está pensado para autónomos y pymes de Navarra: tú eliges el IVA y la retención de cada factura y el programa calcula los totales. ${INVOICE_RECORD_TODAY}`,
   },
   {
     q: '¿Es posible migrar facturas desde otro software?',
@@ -175,125 +173,32 @@ const faqs = [
   },
   {
     q: '¿Se requieren conocimientos de contabilidad?',
-    a: `No. ${brandConfig.app.name} está diseñado para profesionales sin formación contable. En menos de 60 segundos creas la factura y el software gestiona el cumplimiento fiscal automáticamente.`,
+    a: `No. ${brandConfig.app.name} está diseñado para profesionales sin formación contable. Creas la factura en menos de 60 segundos y el programa calcula los totales y asigna la numeración.`,
   },
-  {
-    q: '¿Qué es el software garante de facturación en Navarra?',
-    a: 'El software garante es el programa de facturación que cumple con todos los requisitos técnicos exigidos por la Hacienda Foral de Navarra: hash encadenado en cada factura, firma electrónica cualificada, código QR normativo y envío automático a la administración foral. Sin software garante, las facturas emitidas pueden no ser válidas fiscalmente en Navarra, con sanciones de hasta 50.000€.',
-  },
-  {
-    q: '¿Cuándo es obligatorio VeriFactu para los autónomos navarros?',
-    a: `VeriFactu (el sistema de registro de facturas de la AEAT estatal) será obligatorio para todos los autónomos en estimación directa (${VERIFACTU_ANNOUNCED_DEADLINE.summary}). Los autónomos navarros deben cumplir con VeriFactu y además prepararse para NaTicket (el sistema de Hacienda Foral de Navarra). ${brandConfig.app.name} gestiona ambos automáticamente, actualizándose sin coste adicional.`,
-  },
-  {
-    q: '¿Qué es NaTicket y cuándo será obligatorio en Navarra?',
-    a: `NaTicket es el sistema de facturación electrónica que está desarrollando la Hacienda Foral de Navarra para los autónomos y empresas navarros, equivalente a VeriFactu pero adaptado al régimen foral y al Convenio Económico. A mayo de 2026 está en desarrollo y se espera su implantación progresiva desde 2027. ${brandConfig.app.name} está preparado para la integración NaTicket desde el primer día, sin coste adicional para el usuario.`,
-  },
+  FORAL_FAQ.verifactu,
+  FORAL_FAQ.naticketWhat,
+  FORAL_FAQ.naticketWhen,
+  FORAL_FAQ.naticketReady,
 ];
 
 const trustBadges = [
   { icon: CreditCard, text: 'Sin tarjeta al registrarte' },
   { icon: Clock, text: 'Activación inmediata' },
-  { icon: Shield, text: 'Hacienda Navarra' },
+  { icon: Shield, text: 'Hecho para Navarra' },
   { icon: Lock, text: 'RGPD compliant' },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SEO — JSON-LD structured data
 // ─────────────────────────────────────────────────────────────────────────────
-const homepageFaqJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: [
-    {
-      '@type': 'Question',
-      name: '¿El acceso gratuito tiene plazas limitadas?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: `Sí. Ofrecemos acceso gratuito hasta el 30 de junio de 2027 a las primeras ${PLAZAS_CONFIG.total.toLocaleString('es-ES')} inscripciones. Una vez alcanzado el límite, el período gratuito dejará de estar disponible para nuevos usuarios.`,
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿Qué obligaciones fiscales tienen los autónomos en Navarra?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'La Hacienda Foral de Navarra exige que el software de facturación garantice la trazabilidad e inalterabilidad de los registros mediante hash encadenado, firma electrónica y comunicación directa con la administración foral.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: `¿Cuánto cuesta ${brandConfig.app.name} después del 30 de junio de 2027?`,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: `Plan Starter: ${formatPrice(PRICING.starter.monthly)}€/mes. Plan PRO con cumplimiento foral automático: ${formatPrice(PRICING.pro.monthly)}€/mes. Sin permanencia.`,
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿Qué sanciones existen en Navarra por no usar software certificado?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Las infracciones en materia de facturación pueden conllevar sanciones de hasta 50.000€ según la normativa tributaria foral de Navarra.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: `¿${brandConfig.app.name} está adaptado a la Hacienda Foral de Navarra?`,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: `Sí. ${brandConfig.app.name} está diseñado específicamente para autónomos y pymes navarros, con integración directa con la Hacienda Foral de Navarra.`,
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿Es posible migrar facturas desde otro software?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Sí. Tú mismo importas clientes y productos desde una plantilla de Excel. Las facturas y demás datos de Holded u otros programas los migra nuestro equipo bajo petición y sin coste: escríbenos y nos encargamos.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿Se requieren conocimientos de contabilidad para usar el software?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: `No. ${brandConfig.app.name} está diseñado para profesionales sin formación contable.`,
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿Qué es el software garante de facturación en Navarra?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'El software garante es el programa de facturación que cumple con todos los requisitos técnicos exigidos por la Hacienda Foral de Navarra: hash encadenado en cada factura, firma electrónica cualificada, código QR normativo y envío automático a la administración foral. Sin software garante, las facturas pueden no ser válidas fiscalmente en Navarra.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿Cuándo es obligatorio VeriFactu para autónomos navarros?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: `VeriFactu será obligatorio para todos los autónomos en estimación directa (${VERIFACTU_ANNOUNCED_DEADLINE.summary}). Los autónomos navarros también deben cumplir con VeriFactu además de prepararse para NaTicket (el sistema de Hacienda Foral de Navarra). ${brandConfig.app.name} gestiona ambos automáticamente.`,
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿Qué es NaTicket y cuándo será obligatorio en Navarra?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: `NaTicket es el sistema de registro de facturas que está desarrollando la Hacienda Foral de Navarra, equivalente a VeriFactu pero adaptado al régimen foral. A mayo de 2026 está en desarrollo y se espera su implantación progresiva desde 2027. ${brandConfig.app.name} está preparado para la integración desde el primer día, sin coste adicional.`,
-      },
-    },
-  ],
-};
+const homepageFaqJsonLd = faqPageJsonLd(faqs);
 
 const homepageOrganizationJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: brandConfig.app.name,
   url: brandConfig.app.url,
-  description: `Software de facturación especializado para autónomos y pymes de la Comunidad Foral de Navarra. Cumplimiento automático con Hacienda Foral de Navarra, VeriFactu y preparación para NaTicket.`,
+  description: 'Programa de facturación para autónomos y pymes de la Comunidad Foral de Navarra.',
   areaServed: [
     { '@type': 'AdministrativeArea', name: 'Comunidad Foral de Navarra' },
     { '@type': 'City', name: 'Pamplona' },
@@ -309,7 +214,7 @@ const homepageOrganizationJsonLd = {
   },
   knowsAbout: [
     'Hacienda Foral de Navarra',
-    'Software garante de facturación',
+    'Facturación para autónomos',
     'VeriFactu',
     'NaTicket',
     'Facturación electrónica',
@@ -346,7 +251,7 @@ const homepageSoftwareJsonLd = {
     },
     {
       '@type': 'Offer',
-      name: 'Plan PRO con cumplimiento foral',
+      name: 'Plan PRO',
       price: String(PRICING.pro.monthly),
       priceCurrency: 'EUR',
       availability: 'https://schema.org/InStock',
@@ -354,10 +259,8 @@ const homepageSoftwareJsonLd = {
     },
   ],
   featureList: [
-    'Cumplimiento Hacienda Foral de Navarra automático',
-    'Hash encadenado en cada factura',
-    'Envío automático a Hacienda Navarra',
-    'Código QR normativo',
+    'Huella digital encadenada en cada factura',
+    'Código QR de verificación',
     'Facturación en menos de 60 segundos',
     'Gestión de clientes y presupuestos',
     'PDF profesional personalizable',
@@ -372,7 +275,8 @@ const homepageSoftwareJsonLd = {
 // ─────────────────────────────────────────────────────────────────────────────
 export const nafacturaHomeMetadata: Metadata = {
   title: `Software de facturación Navarra 2027 | Gratis | ${brandConfig.app.name}`,
-  description: `Programa de facturación para autónomos navarros adaptado a Hacienda Foral de Navarra: VeriFactu, hash encadenado y preparado para NaTicket. Gratis hasta el 30 de junio de 2027, sin tarjeta.`,
+  description:
+    'Programa de facturación para autónomos y pymes de Navarra: facturas en un minuto, IVA e IRPF calculados y código QR. Gratis hasta el 30 de junio de 2027, sin tarjeta.',
   alternates: {
     canonical: brandConfig.app.url,
   },
@@ -381,7 +285,8 @@ export const nafacturaHomeMetadata: Metadata = {
     locale: 'es_ES',
     url: brandConfig.app.url,
     title: `Software de facturación Navarra 2027 | Gratis | ${brandConfig.app.name}`,
-    description: `Programa de facturación para autónomos navarros adaptado a Hacienda Foral de Navarra: VeriFactu, hash encadenado y preparado para NaTicket. Gratis hasta el 30 de junio de 2027, sin tarjeta.`,
+    description:
+      'Programa de facturación para autónomos y pymes de Navarra: facturas en un minuto, IVA e IRPF calculados y código QR. Gratis hasta el 30 de junio de 2027, sin tarjeta.',
     siteName: brandConfig.app.name,
     images: [
       {
@@ -395,7 +300,8 @@ export const nafacturaHomeMetadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: `Software de facturación Navarra 2027 | Gratis | ${brandConfig.app.name}`,
-    description: `Programa de facturación para autónomos navarros adaptado a Hacienda Foral de Navarra: VeriFactu, hash encadenado y preparado para NaTicket. Gratis hasta el 30 de junio de 2027, sin tarjeta.`,
+    description:
+      'Programa de facturación para autónomos y pymes de Navarra: facturas en un minuto, IVA e IRPF calculados y código QR. Gratis hasta el 30 de junio de 2027, sin tarjeta.',
     images: [`${brandConfig.app.url}${brandConfig.app.ogImage}`],
   },
   robots: { index: true, follow: true },
@@ -447,11 +353,11 @@ export function NafacturaHomePage() {
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
                 </span>
-                Adaptado a Hacienda Navarra
+                Hecho para Navarra
               </div>
               <div className="mb-7 ml-2 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-700">
                 <Layers className="h-4 w-4" />
-                Preparado para NaTicket
+                Seguimos de cerca NaTicket
               </div>
 
               <h1
@@ -479,9 +385,9 @@ export function NafacturaHomePage() {
               </h1>
 
               <p className="mx-auto mb-8 max-w-2xl text-lg text-slate-500 sm:text-xl">
-                Cumple con las obligaciones fiscales de la{' '}
-                <strong className="text-slate-800">Hacienda Foral de Navarra</strong> de forma
-                automática. Hash encadenado, firma electrónica y envío directo a la Hacienda Foral.
+                Crea tus facturas en menos de un minuto, con el IVA y el IRPF calculados, numeración
+                automática y código QR. Pensado para quien tributa en la{' '}
+                <strong className="text-slate-800">Hacienda Foral de Navarra</strong>.
               </p>
 
               <div
@@ -493,7 +399,9 @@ export function NafacturaHomePage() {
               >
                 <div className="flex items-center justify-center gap-2">
                   <Sparkles className="h-5 w-5 text-white" />
-                  <span className="text-base font-bold text-white">Gratis hasta el 30 de junio de 2027</span>
+                  <span className="text-base font-bold text-white">
+                    Gratis hasta el 30 de junio de 2027
+                  </span>
                 </div>
               </div>
 
@@ -546,8 +454,8 @@ export function NafacturaHomePage() {
                       ¿Gestionas la facturación de varios clientes navarros?
                     </h3>
                     <p className="mt-1 text-sm" style={{ color: 'rgba(255,255,255,0.8)' }}>
-                      Panel centralizado para operar como cada uno de tus autónomos. Cumplimiento
-                      foral automático bajo cada NIF. Completamente gratis para asesorías.
+                      Panel centralizado para facturar en nombre de cada uno de tus autónomos, con
+                      su NIF y su serie. Completamente gratis para asesorías.
                     </p>
                   </div>
                 </div>
@@ -567,39 +475,26 @@ export function NafacturaHomePage() {
         {/* ══ SECTION 2 — STATS ══ */}
         <HomeAnimatedStats slots={launchSlots} />
 
-        {/* ══ SECTION 3 — PROBLEM ══ */}
+        {/* ══ SECTION 3 — VERIFACTU AND NATICKET TODAY ══ */}
         <section className="py-16 md:py-24">
-          <div className="mx-auto max-w-3xl px-4">
-            <div className="mb-8 flex justify-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50">
-                <AlertTriangle className="h-8 w-8 text-red-500" />
-              </div>
-            </div>
-            <h2 className="mb-6 text-center text-3xl font-bold text-slate-900 sm:text-4xl">
-              Las obligaciones fiscales de Hacienda Navarra requieren software certificado
+          <div className="mx-auto max-w-4xl px-4">
+            <h2 className="mb-10 text-center text-3xl font-bold text-slate-900 sm:text-4xl">
+              VeriFactu y NaTicket: qué te afecta hoy en Navarra
             </h2>
-            <div className="rounded-xl border-2 border-red-200 bg-red-50 p-6 text-center md:p-8">
-              <p className="mb-4 text-lg text-slate-700">
-                La <strong>Hacienda Foral de Navarra</strong> exige que el software de facturación
-                garantice la <strong>trazabilidad</strong> e{' '}
-                <strong>inalterabilidad de los registros</strong> mediante{' '}
-                <strong>hash encadenado</strong>, <strong>firma electrónica</strong> y{' '}
-                <strong>comunicación directa con la administración foral</strong>.
-              </p>
-              <div className="flex items-center justify-center gap-2 text-red-600">
-                <AlertTriangle className="h-5 w-5" />
-                <span className="text-xl font-bold">Sanción por incumplimiento: hasta 50.000€</span>
-              </div>
+            <div className="grid gap-6 md:grid-cols-2">
+              {[
+                { ...FORAL_FAQ.verifactu, href: '/verifactu', cta: 'VeriFactu en Navarra' },
+                { ...FORAL_FAQ.naticketWhen, href: '/naticket', cta: 'Guía de NaTicket' },
+              ].map(({ q, a, href, cta }) => (
+                <Card key={href} className="p-6">
+                  <h3 className="mb-3 text-lg font-bold text-slate-900">{q}</h3>
+                  <p className="mb-4 text-sm leading-relaxed text-slate-500">{a}</p>
+                  <Link href={href} className="text-sm font-semibold text-red-600 hover:underline">
+                    {cta} →
+                  </Link>
+                </Card>
+              ))}
             </div>
-            <div className="mt-6">
-              <VerifactuDeadlines />
-            </div>
-            <p className="mt-8 text-center text-lg text-slate-500">
-              {brandConfig.app.name} automatiza todos estos requisitos.{' '}
-              <strong className="text-slate-800">
-                Tú solo creas la factura, nosotros garantizamos el cumplimiento foral.
-              </strong>
-            </p>
           </div>
         </section>
 
@@ -614,7 +509,7 @@ export function NafacturaHomePage() {
                 Proceso simplificado
               </span>
               <h2 className="mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">
-                Factura conforme a Hacienda Navarra en tres pasos
+                Tu factura lista en tres pasos
               </h2>
             </div>
             <p className="mx-auto mb-12 max-w-2xl text-center text-slate-500">
@@ -658,7 +553,7 @@ export function NafacturaHomePage() {
                 Funcionalidades
               </span>
               <h2 className="mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">
-                Herramientas profesionales para cumplir con Hacienda Navarra
+                Todo lo que necesitas para facturar
               </h2>
             </div>
             <p className="mx-auto mb-12 max-w-2xl text-center text-slate-500">
@@ -704,71 +599,28 @@ export function NafacturaHomePage() {
             </div>
             <div className="space-y-4 text-slate-500">
               <p>
-                La <strong className="text-slate-800">Hacienda Foral de Navarra</strong> dispone de
-                su propio régimen fiscal, independiente de la AEAT estatal. Los autónomos y pymes
-                navarros tributan ante la <strong className="text-slate-800">Hacienda Foral</strong>{' '}
-                y deben cumplir con la normativa específica de facturación del territorio foral.
+                Navarra gestiona sus propios impuestos en virtud del{' '}
+                <strong className="text-slate-800">Convenio Económico</strong>. Con carácter
+                general, si tributas en Navarra presentas el IVA y el IRPF ante la{' '}
+                <strong className="text-slate-800">Hacienda Foral</strong>, no ante la AEAT.
               </p>
               <p>
-                Esta normativa exige el uso de{' '}
-                <strong className="text-slate-800">software garante</strong> que asegure la{' '}
-                <strong className="text-slate-800">trazabilidad</strong>,{' '}
-                <strong className="text-slate-800">inalterabilidad</strong> e{' '}
-                <strong className="text-slate-800">integridad de los registros</strong> mediante
-                hash encadenado, firma electrónica cualificada y comunicación directa con la
-                Hacienda Foral en cada factura emitida.
-              </p>
-              <p>
-                {brandConfig.app.name} ha sido diseñado específicamente para cubrir estos
-                requisitos, con{' '}
-                <strong className="text-slate-800">integración directa con Hacienda Navarra</strong>{' '}
-                y generación automática de todos los elementos exigidos por la normativa foral.
+                En tus facturas, lo importante es lo de siempre: todos los datos fiscales,
+                numeración correlativa, los impuestos correctos y conservarlas ordenadas.{' '}
+                {brandConfig.app.name} te ayuda con la numeración, los cálculos y el archivo.
               </p>
             </div>
             <div className="mt-10 space-y-6">
               <div>
-                <h3 className="mb-2 text-lg font-bold text-slate-900">
-                  ¿Qué es el software garante de facturación en Navarra?
-                </h3>
-                <p className="text-sm leading-relaxed text-slate-500">
-                  El <strong className="text-slate-700">software garante</strong> es el programa de
-                  facturación que cumple con todos los requisitos técnicos y legales exigidos por la
-                  Hacienda Foral de Navarra: garantiza la{' '}
-                  <strong className="text-slate-700">trazabilidad</strong>,{' '}
-                  <strong className="text-slate-700">inalterabilidad</strong> e{' '}
-                  <strong className="text-slate-700">integridad</strong> de cada registro mediante
-                  hash encadenado, firma electrónica y envío automático a la administración foral.
-                  {brandConfig.app.name} es el único software garante diseñado exclusivamente para
-                  autónomos y pymes navarros.
-                </p>
+                <h3 className="mb-2 text-lg font-bold text-slate-900">{FORAL_FAQ.sending.q}</h3>
+                <p className="text-sm leading-relaxed text-slate-500">{FORAL_FAQ.sending.a}</p>
               </div>
               <div>
                 <h3 className="mb-2 text-lg font-bold text-slate-900">
-                  VeriFactu y NaTicket: las dos obligaciones que vienen para los autónomos navarros
+                  {FORAL_FAQ.naticketReady.q}
                 </h3>
                 <p className="text-sm leading-relaxed text-slate-500">
-                  Los autónomos navarros en estimación directa se enfrentan a dos obligaciones
-                  fiscales: <strong className="text-slate-700">VeriFactu</strong> (el sistema de la
-                  AEAT estatal, obligatorio en {VERIFACTU_ANNOUNCED_DEADLINE.label} según ha
-                  anunciado Hacienda) y <strong className="text-slate-700">NaTicket</strong> (el
-                  sistema propio de Hacienda Foral de Navarra, en desarrollo).{' '}
-                  {brandConfig.app.name} ya está preparado para ambos, actualizándose
-                  automáticamente cuando NaTicket sea obligatorio, sin coste adicional.
-                </p>
-              </div>
-              <div>
-                <h3 className="mb-2 text-lg font-bold text-slate-900">
-                  ¿Qué autónomos navarros necesitan software de facturación certificado?
-                </h3>
-                <p className="text-sm leading-relaxed text-slate-500">
-                  Todos los autónomos navarros en{' '}
-                  <strong className="text-slate-700">estimación directa</strong> (normal o
-                  simplificada) que emitan facturas. Esto incluye profesionales de Pamplona, Tudela,
-                  Estella, Barañáin y cualquier municipio de la Comunidad Foral. El{' '}
-                  <strong className="text-slate-700">Convenio Económico de Navarra</strong>{' '}
-                  establece un régimen tributario independiente de la AEAT estatal, con requisitos
-                  específicos de facturación que los programas genéricos nacionales no cubren
-                  correctamente.
+                  {FORAL_FAQ.naticketReady.a}
                 </p>
               </div>
               <div className="flex flex-wrap gap-4 pt-2">
@@ -782,7 +634,7 @@ export function NafacturaHomePage() {
                   href="/verifactu"
                   className="text-sm font-semibold text-red-600 hover:underline"
                 >
-                  VeriFactu para Navarra →
+                  VeriFactu en Navarra →
                 </Link>
                 <Link
                   href="/mejor-software-facturacion-navarra"
@@ -846,7 +698,7 @@ export function NafacturaHomePage() {
                         { text: 'Hasta 60 facturas al año', ok: true },
                         { text: 'PDF, envío por email y app móvil', ok: true },
                         { text: 'Importación de clientes y productos desde Excel', ok: true },
-                        { text: 'Cumplimiento foral incluido', ok: true },
+                        { text: 'Huella digital y código QR en cada factura', ok: true },
                       ].map(({ text, ok }) => (
                         <li key={text} className="flex items-center gap-2 text-xs">
                           {ok ? (
@@ -864,7 +716,7 @@ export function NafacturaHomePage() {
                       <div>
                         <p className="text-sm font-bold text-slate-800">Plan PRO</p>
                         <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                          Hacienda Navarra
+                          Sin límite de facturas
                         </span>
                       </div>
                       <span className="text-base font-extrabold text-slate-700">
@@ -875,9 +727,9 @@ export function NafacturaHomePage() {
                     <ul className="space-y-1.5">
                       {[
                         'Todo lo del plan Starter',
-                        'Cumplimiento foral automático',
-                        'Envío a Hacienda Navarra',
-                        'Software certificado foral',
+                        'Facturas ilimitadas',
+                        'Gestión de gastos',
+                        'Informes',
                       ].map((text) => (
                         <li key={text} className="flex items-center gap-2 text-xs">
                           <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-red-600" />
@@ -916,13 +768,12 @@ export function NafacturaHomePage() {
                 Comparativa
               </span>
               <h2 className="mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">
-                ¿Tu programa de facturación cumple con la Hacienda Foral de Navarra?
+                ¿En qué se diferencia de un programa tradicional?
               </h2>
             </div>
             <p className="mx-auto mb-10 max-w-xl text-center text-slate-500">
-              La mayoría de programas de facturación no están adaptados al régimen foral navarro ni
-              al Convenio Económico. Comprueba si el tuyo cubre realmente los requisitos de Hacienda
-              Foral.
+              Compara lo que incluye {brandConfig.app.name} con un programa de facturación de los de
+              instalar en el ordenador.
             </p>
             <Card className="overflow-hidden border-2 border-slate-200">
               <div className="overflow-x-auto">
@@ -979,10 +830,9 @@ export function NafacturaHomePage() {
               </div>
             </Card>
             <p className="mx-auto mt-6 max-w-2xl text-center text-sm leading-relaxed text-slate-500">
-              En síntesis: el software tradicional no está adaptado a la Hacienda Foral de Navarra —
-              sin hash encadenado, sin envío integrado a Hacienda Navarra y sin código QR normativo.{' '}
-              {brandConfig.app.name} lo incluye todo de serie, sin instalación, con migración asistida bajo petición y
-              soporte técnico sin coste adicional, y gratis hasta el 30 de junio de 2027.
+              En síntesis: {brandConfig.app.name} incluye huella digital encadenada y código QR en
+              cada factura, sin instalación, con migración asistida bajo petición y soporte técnico
+              sin coste adicional, y gratis hasta el 30 de junio de 2027.
             </p>
           </div>
         </section>
@@ -995,7 +845,7 @@ export function NafacturaHomePage() {
                 Testimonios
               </span>
               <h2 className="mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">
-                Autónomos navarros que ya cumplen con Hacienda Foral
+                Lo que dicen autónomos navarros
               </h2>
             </div>
             <p className="mx-auto mb-12 max-w-xl text-center text-slate-500">
@@ -1054,7 +904,7 @@ export function NafacturaHomePage() {
               Reserva tu acceso gratuito ahora
             </h2>
             <p className="mb-8 text-lg text-slate-500">
-              Únete a los primeros profesionales navarros que ya cumplen con Hacienda Foral.
+              Únete a los primeros profesionales navarros que facturan con {brandConfig.app.name}.
               <br />
               Gratis hasta el 30 de junio de 2027. Sin tarjeta al registrarte. Sin compromiso.
             </p>
@@ -1089,12 +939,12 @@ export function NafacturaHomePage() {
           {
             href: '/naticket',
             label: 'NaTicket Navarra',
-            description: 'El futuro sistema de Hacienda Foral de Navarra, explicado',
+            description: 'Qué se sabe del sistema que prepara la Hacienda Foral',
           },
           {
             href: '/verifactu',
             label: 'VeriFactu en Navarra',
-            description: `Cumplimiento fiscal obligatorio para autónomos navarros desde ${VERIFACTU_ANNOUNCED_DEADLINE.label}`,
+            description: 'A quién se aplica y a quién no',
           },
           {
             href: '/alternativa-holded-navarra',

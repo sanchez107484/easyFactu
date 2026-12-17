@@ -3,11 +3,11 @@ import { brandConfig, PRICING, formatPrice } from '@easyfactura/brand-config';
 
 export const nafacturaPreciosMetadata: Metadata = {
   title: `Precios — Software de facturación para autónomos navarros | ${brandConfig.app.name}`,
-  description: `Gratis hasta el 30 de junio de 2027 para los primeros ${PRICING.freePeriodSlots.toLocaleString('es-ES')} inscritos. Plan Starter desde ${formatPrice(PRICING.starter.monthly)}€/mes o Plan PRO desde ${formatPrice(PRICING.pro.monthly)}€/mes. Adaptado para Hacienda Foral de Navarra.`,
+  description: `Gratis hasta el 30 de junio de 2027 para los primeros ${PRICING.freePeriodSlots.toLocaleString('es-ES')} inscritos. Plan Starter desde ${formatPrice(PRICING.starter.monthly)}€/mes o Plan PRO desde ${formatPrice(PRICING.pro.monthly)}€/mes. Para autónomos y pymes de Navarra.`,
   alternates: { canonical: `${brandConfig.app.url}/precios` },
   openGraph: {
     title: `Precios | ${brandConfig.app.name} — Para autónomos navarros`,
-    description: `Gratis hasta el 30 de junio de 2027. Luego desde ${formatPrice(PRICING.starter.monthly)}€/mes. Adaptado para Hacienda Foral de Navarra.`,
+    description: `Gratis hasta el 30 de junio de 2027. Luego desde ${formatPrice(PRICING.starter.monthly)}€/mes. Para autónomos y pymes de Navarra.`,
     url: `${brandConfig.app.url}/precios`,
     type: 'website',
     siteName: brandConfig.app.name,

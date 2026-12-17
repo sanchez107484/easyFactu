@@ -16,19 +16,19 @@ import { brandConfig, PRICING, formatPrice } from '@easyfactura/brand-config';
 import RelatedLinksSection from '@/components/RelatedLinksSection';
 import SiteHeader from '@/components/site-header';
 import FooterLanding from '@/components/FooterLanding';
-import { VERIFACTU_ANNOUNCED_DEADLINE } from '@/lib/verifactu-deadlines';
+import { FORAL_FAQ, INVOICE_RECORD_TODAY } from '@/lib/navarra-foral';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Metadata
 // ─────────────────────────────────────────────────────────────────────────────
 export const nafacturaPamplonaMetadata: Metadata = {
   title: `Software de facturación para autónomos en Pamplona | ${brandConfig.app.name}`,
-  description: `El programa de facturación para autónomos y pymes de Pamplona adaptado a Hacienda Foral de Navarra. VeriFactu, NaTicket preparado, gratis hasta el 30 de junio de 2027. Cumplimiento fiscal navarro garantizado.`,
+  description: `Programa de facturación para autónomos y pymes de Pamplona: facturas en un minuto, IVA e IRPF calculados y soporte en español. Gratis hasta el 30 de junio de 2027, sin tarjeta.`,
   alternates: { canonical: `${brandConfig.app.url}/software-facturacion-pamplona` },
   openGraph: {
     title: `Software de facturación para autónomos en Pamplona | ${brandConfig.app.name}`,
     description:
-      'Facturación para autónomos de Pamplona con cumplimiento automático de Hacienda Foral de Navarra. Gratis hasta el 30 de junio de 2027.',
+      'Facturación para autónomos y pymes de Pamplona. Facturas en un minuto y gratis hasta el 30 de junio de 2027.',
     url: `${brandConfig.app.url}/software-facturacion-pamplona`,
     type: 'website',
     siteName: brandConfig.app.name,
@@ -45,7 +45,8 @@ export const nafacturaPamplonaMetadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: `Software de facturación para autónomos en Pamplona | ${brandConfig.app.name}`,
-    description: `El programa de facturación para Pamplona adaptado a Hacienda Navarra. Gratis hasta el 30 de junio de 2027.`,
+    description:
+      'Programa de facturación para autónomos de Pamplona. Gratis hasta el 30 de junio de 2027.',
     images: [`${brandConfig.app.url}${brandConfig.app.ogImage}`],
   },
   robots: { index: true, follow: true },
@@ -58,7 +59,7 @@ const localBusinessJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
   name: brandConfig.app.name,
-  description: `Software de facturación para autónomos y pymes de Pamplona y Navarra, con cumplimiento automático de Hacienda Foral de Navarra y preparación para NaTicket.`,
+  description: 'Programa de facturación para autónomos y pymes de Pamplona y Navarra.',
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Web',
   url: brandConfig.app.url,
@@ -113,18 +114,18 @@ const SECTORS = [
 const FEATURES = [
   {
     icon: Shield,
-    title: 'Hacienda Foral de Navarra automático',
-    desc: 'Cumplimiento automático con la Hacienda Foral de Navarra. IVA e IRPF navarros gestionados correctamente desde el primer día, sin configuraciones técnicas.',
+    title: 'IVA e IRPF calculados',
+    desc: 'Eliges el tipo de IVA y la retención de cada factura y el programa calcula los totales. Lo dejas guardado para la siguiente.',
   },
   {
     icon: BadgeCheck,
-    title: 'VeriFactu incluido',
-    desc: 'Sistema VeriFactu (AEAT) integrado de serie. Cada factura emitida en Pamplona queda registrada automáticamente en la Agencia Tributaria con hash encadenado.',
+    title: 'Huella digital y código QR',
+    desc: 'Cada factura confirmada queda enlazada con la anterior y lleva un QR para comprobarla en NaFactura.',
   },
   {
     icon: Map,
-    title: 'Preparado para NaTicket',
-    desc: 'Los autónomos de Pamplona tendrán NaTicket próximamente. Tu software ya está siendo preparado: cuando entre en vigor, no necesitarás cambiar de programa.',
+    title: 'Seguimos de cerca NaTicket',
+    desc: 'NaTicket aún no tiene fecha oficial. Cuando Hacienda Foral publique los requisitos, adaptaremos NaFactura sin coste adicional.',
   },
   {
     icon: Zap,
@@ -170,23 +171,23 @@ const TESTIMONIALS = [
 const FAQS = [
   {
     q: `¿Cuál es el mejor software de facturación para autónomos en Pamplona?`,
-    a: `${brandConfig.app.name} es el software de facturación diseñado específicamente para autónomos y pymes de Pamplona y Navarra. Incluye cumplimiento automático con Hacienda Foral de Navarra, VeriFactu integrado y preparación para NaTicket. Es gratuito hasta el 30 de junio de 2027.`,
+    a: `Depende de lo que necesites. ${brandConfig.app.name} está pensado para autónomos y pymes de Pamplona y Navarra que quieren facturar rápido y sin contabilidad avanzada. Es gratuito hasta el 30 de junio de 2027, así que puedes probarlo sin riesgo.`,
   },
   {
-    q: '¿Cómo funciona la facturación electrónica para autónomos en Pamplona?',
-    a: `Los autónomos de Pamplona están sujetos a la Hacienda Foral de Navarra y al sistema VeriFactu (AEAT). ${VERIFACTU_ANNOUNCED_DEADLINE.summary} como fecha a partir de la cual toda factura deberá registrarse con hash encadenado. NaFactura automatiza este proceso: creas la factura y el registro en Hacienda ocurre automáticamente.`,
+    q: '¿Los autónomos de Pamplona tienen que usar VeriFactu?',
+    a: FORAL_FAQ.verifactu.a,
   },
   {
     q: '¿Los autónomos de Pamplona tienen que usar NaTicket?',
-    a: 'NaTicket es el sistema que Hacienda Foral de Navarra está desarrollando para los autónomos y empresas navarros. A fecha de mayo de 2026 aún no tiene fecha oficial de obligatoriedad, pero se espera su implantación progresiva desde 2027. NaFactura está siendo preparado para la integración completa.',
+    a: FORAL_FAQ.naticketWhen.a,
   },
   {
     q: '¿Existe un software de facturación gratuito para autónomos en Pamplona?',
     a: `Sí. ${brandConfig.app.name} es completamente gratuito para los autónomos de Pamplona hasta el 30 de junio de 2027. Sin tarjeta, sin límites de facturas. Después, desde ${formatPrice(PRICING.starter.monthly)}€/mes sin permanencia.`,
   },
   {
-    q: '¿NaFactura cubre el régimen fiscal de Hacienda Foral de Navarra para Pamplona?',
-    a: 'Sí. NaFactura es el único software de facturación diseñado específicamente para la Hacienda Foral de Navarra: tipos de IVA navarros, retenciones de IRPF navarros, Convenio Económico y preparación para NaTicket. Todo automático, sin configuraciones.',
+    q: '¿NaFactura envía mis facturas a la Hacienda Foral de Navarra?',
+    a: INVOICE_RECORD_TODAY,
   },
 ];
 
@@ -248,11 +249,10 @@ export function NafacturaPamplonaPage(): React.JSX.Element {
               <span className="text-red-600">en Pamplona</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-500">
-              El único programa de facturación diseñado para la realidad fiscal de Pamplona y
-              Navarra. Cumplimiento automático con{' '}
-              <strong className="text-slate-900">Hacienda Foral de Navarra</strong>,{' '}
-              <strong className="text-slate-900">VeriFactu</strong> y preparado para{' '}
-              <strong className="text-slate-900">NaTicket</strong>. Gratis hasta el 30 de junio de 2027.
+              Crea tus facturas en menos de un minuto, con el IVA y el IRPF calculados. Pensado para
+              quien trabaja en Pamplona y tributa en la{' '}
+              <strong className="text-slate-900">Hacienda Foral de Navarra</strong>. Gratis hasta el
+              30 de junio de 2027.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <Link
@@ -284,15 +284,15 @@ export function NafacturaPamplonaPage(): React.JSX.Element {
                 Como autónomo en <strong className="text-slate-900">Pamplona</strong>, tus
                 obligaciones fiscales son gestionadas por la{' '}
                 <strong className="text-slate-900">Hacienda Foral de Navarra</strong>, no por la
-                AEAT. Esto implica que un software de facturación genérico para toda España puede no
-                cubrir correctamente tu caso: tipos impositivos, retenciones IRPF, modelos
-                tributarios y, ahora, los nuevos sistemas de trazabilidad de facturas como{' '}
-                <strong className="text-slate-900">VeriFactu</strong> y el próximo{' '}
-                <strong className="text-slate-900">NaTicket</strong>.
+                AEAT. Por eso los modelos que presentas son distintos (el IVA trimestral, por
+                ejemplo, es el F-69) y, con carácter general,{' '}
+                <strong className="text-slate-900">VeriFactu</strong> no se te aplica. Navarra
+                prepara su propio sistema, <strong className="text-slate-900">NaTicket</strong>, que
+                aún no tiene fecha oficial.
               </p>
               <p>
-                {brandConfig.app.name} existe precisamente para esto. Está construido desde cero
-                para la realidad fiscal de Pamplona y toda la Comunidad Foral de Navarra.
+                {brandConfig.app.name} está pensado para autónomos y pymes de Pamplona y de toda la
+                Comunidad Foral de Navarra.
               </p>
             </div>
           </div>
@@ -431,12 +431,12 @@ export function NafacturaPamplonaPage(): React.JSX.Element {
             {
               href: '/naticket',
               label: 'NaTicket Navarra',
-              description: 'El sistema de Hacienda Foral que viene a partir de 2027',
+              description: 'Qué se sabe del sistema que prepara la Hacienda Foral',
             },
             {
               href: '/verifactu',
-              label: 'VeriFactu para autónomos navarros',
-              description: `Obligatorio en toda España desde ${VERIFACTU_ANNOUNCED_DEADLINE.label} (anunciado)`,
+              label: 'VeriFactu en Navarra',
+              description: 'A quién se aplica y a quién no',
             },
             {
               href: '/alternativa-holded-navarra',

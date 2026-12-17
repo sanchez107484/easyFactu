@@ -21,7 +21,6 @@ import {
   ChevronDown,
   X,
   TrendingUp,
-  AlertTriangle,
   Receipt,
 } from 'lucide-react';
 import { brandConfig, PRICING, PLAZAS_CONFIG, formatPrice } from '@easyfactura/brand-config';
@@ -53,7 +52,7 @@ const schemaData = {
           name: '¿Funciona para autónomos navarros con Hacienda Foral?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: `Sí. ${brandConfig.app.name} está diseñado específicamente para autónomos navarros, incluye los tipos impositivos de Navarra y cumple con los requisitos de Hacienda Foral de Navarra.`,
+            text: `Sí. ${brandConfig.app.name} está pensado para autónomos y pymes de Navarra: tú eliges el IVA y la retención de cada factura y el programa calcula los totales. Hoy no envía facturas a Hacienda Foral de Navarra ni a la AEAT.`,
           },
         },
       ],
@@ -66,11 +65,11 @@ const sharedFeatures = [
   { text: 'PDF profesional personalizable', icon: FileText },
   { text: 'Presupuestos y proformas', icon: CheckCircle2 },
   { text: 'Facturas recurrentes automáticas', icon: Zap },
-  { text: 'VeriFactu automático (hash + QR)', icon: Shield },
-  { text: 'Envío directo a la AEAT', icon: Send },
+  { text: 'Huella digital y código QR', icon: Shield },
+  { text: 'Envío de facturas por email', icon: Send },
   { text: 'App web + móvil', icon: Smartphone },
   { text: 'Seguridad y cifrado RGPD', icon: Lock },
-  { text: 'Adaptado para Navarra', icon: BadgeCheck },
+  { text: 'Pensado para Navarra', icon: BadgeCheck },
   { text: 'Soporte en español', icon: Headphones },
 ];
 
@@ -87,11 +86,21 @@ const comparisonRows = [
   { label: 'PDF profesional', starter: true, pro: true, excel: false, otros: true },
   { label: 'Presupuestos / proformas', starter: true, pro: true, excel: false, otros: '€€ extra' },
   { label: 'Facturas recurrentes', starter: true, pro: true, excel: false, otros: '€€ extra' },
-  { label: 'VeriFactu automático', starter: true, pro: true, excel: false, otros: false },
-  { label: 'Hash encadenado + QR', starter: true, pro: true, excel: false, otros: '€€ extra' },
-  { label: 'Envío AEAT integrado', starter: true, pro: true, excel: false, otros: '€€ extra' },
+  {
+    label: 'Huella digital encadenada + QR',
+    starter: true,
+    pro: true,
+    excel: false,
+    otros: 'Según programa',
+  },
   { label: 'Gestión de gastos (PRO)', starter: false, pro: true, excel: false, otros: false },
-  { label: 'Gratis hasta el 30 de junio de 2027', starter: true, pro: true, excel: false, otros: false },
+  {
+    label: 'Gratis hasta el 30 de junio de 2027',
+    starter: true,
+    pro: true,
+    excel: false,
+    otros: false,
+  },
   { label: 'Sin tarjeta al registrarte', starter: true, pro: true, excel: true, otros: false },
   { label: 'Soporte en español', starter: true, pro: true, excel: false, otros: '€€ extra' },
   { label: 'Sin permanencia', starter: true, pro: true, excel: true, otros: false },
@@ -104,8 +113,8 @@ const comparisonTableJsonLd = {
   '@type': 'Table',
   name: `Comparativa de planes y alternativas: ${brandConfig.app.name} Starter, PRO, Excel y otros software`,
   about:
-    'Comparativa de funcionalidades y precio: límite de facturas, clientes, PDF, presupuestos, facturas recurrentes, VeriFactu, hash encadenado con QR, envío AEAT y permanencia.',
-  description: `Los planes Starter y PRO de ${brandConfig.app.name} incluyen VeriFactu automático, cumplimiento con Hacienda Foral de Navarra, hash encadenado con QR y envío a la AEAT sin coste adicional; la única diferencia entre ellos es el límite de 60 facturas al año del plan Starter. Excel/Word no cumple la normativa y la mayoría de otros software cobran estas funciones aparte.`,
+    'Comparativa de funcionalidades y precio: límite de facturas, clientes, PDF, presupuestos, facturas recurrentes, huella digital encadenada con QR y permanencia.',
+  description: `Los planes Starter y PRO de ${brandConfig.app.name} incluyen huella digital encadenada y código QR en cada factura. El plan Starter tiene un límite de 60 facturas al año; el PRO es ilimitado y añade la gestión de gastos.`,
 };
 
 const testimonials = [
@@ -145,11 +154,11 @@ const faqs = [
   },
   {
     q: '¿Funciona para autónomos navarros con Hacienda Foral?',
-    a: `Sí. ${brandConfig.app.name} está diseñado específicamente para autónomos navarros. Incluye los tipos impositivos de Navarra y cumple con los requisitos de Hacienda Foral de Navarra y el sistema VeriFactu de la AEAT.`,
+    a: `Sí. ${brandConfig.app.name} está pensado para autónomos y pymes de Navarra: tú eliges el IVA y la retención de cada factura y el programa calcula los totales. Hoy no envía facturas a Hacienda Foral de Navarra ni a la AEAT.`,
   },
   {
     q: '¿Cuál es la diferencia entre Plan Starter y Plan PRO?',
-    a: `Ambos planes incluyen VeriFactu automático y cumplimiento con Hacienda Navarra. La diferencia es el límite de facturas: Starter hasta 60 al año, PRO ilimitadas.`,
+    a: `Ambos planes incluyen huella digital encadenada y código QR en cada factura. El Starter llega hasta 60 facturas al año; el PRO es ilimitado y añade la gestión de gastos.`,
   },
   {
     q: `¿Qué incluye el acceso gratuito hasta el 30 de junio de 2027?`,
@@ -356,9 +365,9 @@ export function NafacturaPreciosPage(): React.JSX.Element {
                 {[
                   { icon: CreditCard, text: 'Sin tarjeta al registrarte' },
                   { icon: Clock, text: 'Activación en 2 minutos' },
-                  { icon: Shield, text: 'Adaptado Navarra' },
+                  { icon: Shield, text: 'Hecho para Navarra' },
                   { icon: Lock, text: 'RGPD compliant' },
-                  { icon: BadgeCheck, text: 'Hacienda Navarra' },
+                  { icon: BadgeCheck, text: 'Soporte en español' },
                 ].map(({ icon: Icon, text }) => (
                   <span key={text} className="flex items-center gap-1.5">
                     <Icon className="h-4 w-4 text-red-500" />
@@ -383,8 +392,7 @@ export function NafacturaPreciosPage(): React.JSX.Element {
                       </span>
                       <h3 className="mt-3 text-2xl font-extrabold text-slate-900">Plan Starter</h3>
                       <p className="mt-1 text-sm text-slate-500 leading-snug">
-                        Hacienda Navarra incluida. Perfecto para autónomos navarros con actividad
-                        moderada.
+                        Perfecto para autónomos navarros con actividad moderada.
                       </p>
                       <div className="mt-3 inline-flex items-center gap-2 rounded-xl border-2 border-slate-800 bg-slate-900 px-3 py-1.5">
                         <span className="text-sm font-black text-white">Hasta 60 facturas/año</span>
@@ -466,8 +474,8 @@ export function NafacturaPreciosPage(): React.JSX.Element {
                       </span>
                       <h3 className="mt-3 text-2xl font-extrabold text-slate-900">Plan PRO</h3>
                       <p className="mt-1 text-sm text-slate-500 leading-snug">
-                        Facturas ilimitadas con cumplimiento Hacienda Navarra y tranquilidad fiscal
-                        total desde el primer día.
+                        Facturas ilimitadas y gestión de gastos para negocios navarros en
+                        crecimiento.
                       </p>
                     </div>
                     <div className="mb-6">
@@ -545,7 +553,8 @@ export function NafacturaPreciosPage(): React.JSX.Element {
                 </div>
               </div>
               <p className="mt-6 text-center text-xs text-slate-400">
-                Ambos planes incluyen el acceso gratuito hasta el 30 de junio de 2027. · Sin tarjeta al registrarte.
+                Ambos planes incluyen el acceso gratuito hasta el 30 de junio de 2027. · Sin tarjeta
+                al registrarte.
               </p>
             </div>
           </section>
@@ -594,8 +603,8 @@ export function NafacturaPreciosPage(): React.JSX.Element {
               </h2>
               <p className="mx-auto mb-10 max-w-xl text-center text-slate-500">
                 Ambos planes incluyen{' '}
-                <strong className="text-slate-700">cumplimiento Hacienda Navarra</strong> y
-                VeriFactu. La única diferencia es el número de facturas.
+                <strong className="text-slate-700">huella digital y código QR</strong> en cada
+                factura. El PRO es ilimitado y añade la gestión de gastos.
               </p>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="rounded-2xl border-2 border-slate-200 bg-white p-6">
@@ -620,7 +629,7 @@ export function NafacturaPreciosPage(): React.JSX.Element {
                       'Hasta 60 facturas al año · Clientes ilimitados',
                       'PDF profesional + presupuestos',
                       'Facturas recurrentes automáticas',
-                      'VeriFactu + Hacienda Navarra incluido',
+                      'Huella digital y código QR en cada factura',
                     ].map((t) => (
                       <li key={t} className="flex items-center gap-2">
                         <CheckCircle2 className="h-4 w-4 shrink-0 text-slate-400" />
@@ -688,28 +697,20 @@ export function NafacturaPreciosPage(): React.JSX.Element {
               </div>
               <h2 className="mb-4 text-center text-3xl font-extrabold text-slate-900 sm:text-4xl">
                 Desde {formatPrice(PRICING.starter.annualMonthly)}€/mes es lo que cuesta{' '}
-                <span className="text-red-600">no tener problemas con Hacienda</span>
+                <span className="text-red-600">facturar sin complicaciones</span>
               </h2>
               <p className="mx-auto mb-12 max-w-2xl text-center text-slate-500">
-                Compara el precio de {brandConfig.app.name} con el coste real de no cumplir con las
-                obligaciones fiscales en Navarra.
+                Compara el precio de {brandConfig.app.name} con el tiempo que dedicas hoy a
+                facturar.
               </p>
-              <div className="grid gap-6 sm:grid-cols-3">
+              <div className="mx-auto grid max-w-3xl gap-6 sm:grid-cols-2">
                 {[
-                  {
-                    icon: AlertTriangle,
-                    color: 'red',
-                    label: 'Multa por incumplimiento',
-                    value: 'hasta 50.000€',
-                    sub: 'Ley Antifraude 11/2021 · Ley General Tributaria',
-                    negative: true,
-                  },
                   {
                     icon: Clock,
                     color: 'amber',
                     label: 'Tiempo perdido en burocracia',
-                    value: '~3h/semana',
-                    sub: 'Con software no homologado o Excel',
+                    value: 'Horas cada mes',
+                    sub: 'Rellenando facturas a mano en Excel o Word',
                     negative: true,
                   },
                   {
@@ -774,7 +775,7 @@ export function NafacturaPreciosPage(): React.JSX.Element {
                 {brandConfig.app.name} vs. las alternativas
               </h2>
               <p className="mx-auto mb-10 max-w-xl text-center text-slate-500">
-                ¿Tu software actual cumple con los requisitos de Hacienda Navarra?
+                Compara qué incluye cada opción antes de decidir.
               </p>
               <div className="overflow-hidden rounded-2xl border-2 border-slate-200 bg-white shadow-sm">
                 <table className="w-full text-sm">
@@ -880,11 +881,9 @@ export function NafacturaPreciosPage(): React.JSX.Element {
                 </table>
               </div>
               <p className="mx-auto mt-6 max-w-2xl text-center text-sm leading-relaxed text-slate-500">
-                En resumen: ni Excel/Word ni la mayoría de programas incluyen el cumplimiento con
-                Hacienda Foral de Navarra y el VeriFactu automático — lo cobran aparte o no lo
-                ofrecen. Con {brandConfig.app.name} lo tienes todo incluido tanto en Starter (hasta
-                60 facturas/año) como en PRO (facturas ilimitadas), gratis hasta el 30 de junio de 2027 y sin
-                permanencia.
+                En resumen: {brandConfig.app.name} incluye huella digital encadenada y código QR
+                tanto en Starter (hasta 60 facturas/año) como en PRO (facturas ilimitadas), gratis
+                hasta el 30 de junio de 2027 y sin permanencia.
               </p>
               <p className="mt-4 text-center text-xs text-slate-400">
                 * Datos comparativos basados en análisis de mercado a julio de 2025.
@@ -985,7 +984,9 @@ export function NafacturaPreciosPage(): React.JSX.Element {
               <h2 className="mb-4 text-4xl font-extrabold text-slate-900 sm:text-5xl leading-tight">
                 Empieza gratis hoy.
                 <br />
-                <span className="text-red-600">Gratis hasta el 30 de junio de 2027, sin compromiso.</span>
+                <span className="text-red-600">
+                  Gratis hasta el 30 de junio de 2027, sin compromiso.
+                </span>
               </h2>
               <p className="mx-auto mb-8 max-w-xl text-lg text-slate-500">
                 0€ hasta el 30 de junio de 2027. Luego, plan{' '}
