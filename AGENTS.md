@@ -140,6 +140,7 @@ lib/
   utils.ts                # cn() and generic helpers
   math.ts                 # Client-side math helpers
   structured-data.ts      # Shared JSON-LD builders (Organization, BreadcrumbList, SoftwareApplication) — no aggregateRating without real reviews
+  navarra-foral.ts        # NaFactura: verified VeriFactu/NaTicket facts, official sources and review date — landings must reuse it, never claim sending, signing or certification
 store/
   auth-store.ts           # Zustand: user, currentTenant, tenants[], isAuthenticated
   ui-store.ts             # Zustand: UI state (sidebar, modals, etc.)
