@@ -44,7 +44,7 @@ ${INVOICE_RECORD_TODAY}
 - **Tipo**: Programa de facturación online
 - **Mercado**: Comunidad Foral de Navarra — autónomos, pymes y asesorías navarras
 - **Precio autónomos/pymes**: Gratis hasta el 30 de junio de 2027 (${FREE_SLOTS} plazas totales). Después Plan Starter desde ${STARTER_MONTHLY}€/mes (mensual) o ${STARTER_ANNUAL}€/mes (anual). Plan PRO desde ${PRO_MONTHLY}€/mes (mensual) o ${PRO_ANNUAL}€/mes (anual). Sin permanencia.
-- **Precio asesorías navarras**: Gratis para siempre
+- **Precio asesorías navarras**: Gratis hasta el 30 de junio de 2027, sin límite de clientes
 
 ## ¿Para quién es NaFactura?
 
@@ -63,7 +63,7 @@ Autónomos y pymes que tributan ante la Hacienda Foral de Navarra: profesionales
 - Huella digital encadenada (SHA-256) y código QR en cada factura confirmada
 - Gestión de facturas, presupuestos, clientes y productos
 - Facturas recurrentes y cobros parciales
-- Panel centralizado para asesorías y gestorías navarras (gratis para siempre)
+- Panel centralizado para asesorías y gestorías navarras (gratis hasta el 30 de junio de 2027)
 - Importación de clientes y productos desde Excel
 - Migración gratuita de facturas y otros datos desde otros programas: asistida por el equipo, bajo petición
 - Informes y estadísticas de facturación
@@ -75,7 +75,7 @@ Autónomos y pymes que tributan ante la Hacienda Foral de Navarra: profesionales
 - [Funcionalidades](${BASE}/funcionalidades): Todas las funcionalidades del software de facturación para Navarra
 - [VeriFactu en Navarra](${BASE}/verifactu): Por qué VeriFactu no se aplica, con carácter general, a quien tributa en Navarra
 - [Precios](${BASE}/precios): Planes y precios de NaFactura · Gratis hasta el 30 de junio de 2027
-- [Para asesorías navarras](${BASE}/asesoria): Panel centralizado para asesorías y gestorías de Navarra · Gratis para siempre
+- [Para asesorías navarras](${BASE}/asesoria): Panel centralizado para asesorías y gestorías de Navarra · Gratis hasta el 30 de junio de 2027
 - [Registro gratuito](${BASE}/registro): Crear cuenta sin tarjeta · Activación inmediata
 
 ## Guías especializadas para Navarra

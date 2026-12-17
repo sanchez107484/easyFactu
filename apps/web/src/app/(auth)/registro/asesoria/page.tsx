@@ -13,7 +13,8 @@ import { useAuthStore } from '@/store/auth-store';
 import { AccountType } from '@easyfactura/shared-types';
 import { getErrorMessage } from '@/lib/api-client';
 import { brandConfig } from '@easyfactura/brand-config';
-import { INVOICE_QR_LABEL } from '@/lib/invoice-record-label';
+import { AGENCY_FREE_PERIOD } from '@/lib/agency-pricing';
+import { INVOICE_QR_LABEL, IS_NAFACTURA } from '@/lib/invoice-record-label';
 import { PasswordStrength } from '@/components/auth/password-strength';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -68,7 +69,7 @@ const AGENCY_BENEFITS = [
   {
     icon: Gift,
     title: 'Completamente gratis',
-    description: 'Para asesorías, para siempre. Sin límites de clientes.',
+    description: `Para asesorías, ${AGENCY_FREE_PERIOD}. Sin límites de clientes.`,
   },
   {
     icon: LayoutDashboard,
@@ -77,8 +78,10 @@ const AGENCY_BENEFITS = [
   },
   {
     icon: Shield,
-    title: 'VeriFactu por cada NIF',
-    description: 'Conformidad fiscal automática para cada uno de tus clientes.',
+    title: IS_NAFACTURA ? 'Facturas con cada NIF' : 'VeriFactu por cada NIF',
+    description: IS_NAFACTURA
+      ? 'Cada factura lleva el NIF y la serie de tu cliente.'
+      : 'Conformidad fiscal automática para cada uno de tus clientes.',
   },
   {
     icon: Users,
@@ -124,7 +127,7 @@ function AgencySidePanel() {
           <h2 className="text-3xl font-bold leading-tight">
             Tu herramienta de facturación.
             <br />
-            <span className="text-indigo-200">Gratis. Para siempre.</span>
+            <span className="text-indigo-200">Gratis {AGENCY_FREE_PERIOD}.</span>
           </h2>
           <p className="mt-3 text-indigo-100">
             Gestiona la facturación de toda tu cartera de clientes desde un único panel, con hash y{' '}
@@ -451,7 +454,7 @@ function RegisterAgencyContent() {
               <div className="grid grid-cols-2 gap-1.5">
                 {[
                   'Clientes ilimitados',
-                  'VeriFactu incluido',
+                  IS_NAFACTURA ? 'Código QR en cada factura' : 'VeriFactu incluido',
                   'Soporte prioritario',
                   'Acceso completo',
                 ].map((item) => (

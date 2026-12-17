@@ -455,7 +455,7 @@ export function NafacturaHomePage() {
                     </h3>
                     <p className="mt-1 text-sm" style={{ color: 'rgba(255,255,255,0.8)' }}>
                       Panel centralizado para facturar en nombre de cada uno de tus autónomos, con
-                      su NIF y su serie. Completamente gratis para asesorías.
+                      su NIF y su serie. Gratis hasta el 30 de junio de 2027.
                     </p>
                   </div>
                 </div>

@@ -28,14 +28,14 @@ import {
 export const nafacturaSoftwareParaAsesoriasMetadata: Metadata = {
   title: `Software para asesorías en Navarra que hacen facturas por sus clientes | ${brandConfig.app.name}`,
   description:
-    '¿Tu asesoría hace las facturas de tus clientes navarros? Un solo panel para todos sus NIFs. Exporta a CSV y PDF. Gratis para asesorías.',
+    '¿Tu asesoría hace las facturas de tus clientes navarros? Un solo panel para todos sus NIFs. Gratis hasta el 30 de junio de 2027.',
   alternates: {
     canonical: `${brandConfig.app.url}/software-para-asesorias`,
   },
   openGraph: {
     title: `Software para asesorías en Navarra que hacen facturas por sus clientes | ${brandConfig.app.name}`,
     description:
-      '¿Tu asesoría hace las facturas de tus clientes navarros? Un solo panel para todos sus NIFs. Gratis.',
+      '¿Tu asesoría hace las facturas de tus clientes navarros? Un solo panel para todos sus NIFs. Gratis hasta el 30 de junio de 2027.',
     url: `${brandConfig.app.url}/software-para-asesorias`,
     type: 'website',
     siteName: brandConfig.app.name,
@@ -53,7 +53,7 @@ export const nafacturaSoftwareParaAsesoriasMetadata: Metadata = {
     card: 'summary_large_image',
     title: `Software para asesorías en Navarra | ${brandConfig.app.name}`,
     description:
-      'Gestiona todos tus clientes desde un solo panel, con exportación CSV/PDF. Gratis para asesorías navarras.',
+      'Gestiona todos tus clientes desde un solo panel, con exportación CSV/PDF. Gratis hasta el 30 de junio de 2027.',
     images: [`${brandConfig.app.url}${brandConfig.app.ogImage}`],
   },
   robots: { index: true, follow: true },
@@ -71,8 +71,9 @@ const softwareJsonLd = {
   offers: {
     '@type': 'Offer',
     price: '0',
+    priceValidUntil: '2027-06-30',
     priceCurrency: 'EUR',
-    description: 'Completamente gratuito para asesorías y gestorías en Navarra',
+    description: 'Gratis para asesorías y gestorías en Navarra hasta el 30 de junio de 2027',
   },
   publisher: {
     '@type': 'Organization',
@@ -126,8 +127,9 @@ const serviceJsonLd = {
   offers: {
     '@type': 'Offer',
     price: '0',
+    priceValidUntil: '2027-06-30',
     priceCurrency: 'EUR',
-    description: 'Gratuito para asesorías y gestorías en Navarra',
+    description: 'Gratis para asesorías y gestorías en Navarra hasta el 30 de junio de 2027',
   },
 };
 
@@ -178,9 +180,8 @@ const DIFFERENTIATORS = [
   },
   {
     icon: Gift,
-    title: 'Gratis para asesorías navarras',
-    description:
-      'Sin límite de clientes, sin coste mensual, sin letra pequeña. Completamente gratuito para gestorías.',
+    title: 'Gratis hasta el 30 de junio de 2027',
+    description: 'Sin límite de clientes, sin tarjeta y sin permanencia.',
   },
 ];
 
@@ -256,7 +257,7 @@ const COMPARISON_ROWS = [
   { feature: 'Exportación CSV para ContaPlus / Sage / A3', them: false, us: true },
   { feature: 'Log de auditoría por cada acción en nombre del cliente', them: false, us: true },
   { feature: 'Directorio compartido sin duplicados', them: false, us: true },
-  { feature: 'Gratis para asesorías y gestorías navarras', them: false, us: true },
+  { feature: 'Gratis para asesorías hasta el 30 de junio de 2027', them: false, us: true },
   { feature: 'Cambio de contexto entre clientes en 1 clic', them: false, us: true },
   { feature: 'Soporte técnico especializado en Navarra', them: 'Variable', us: true },
 ];
@@ -269,7 +270,7 @@ const comparisonTableJsonLd = {
   name: `Comparativa: ${brandConfig.app.name} frente a software tradicional para asesorías navarras`,
   about:
     'Comparativa de software de facturación para asesorías en Navarra: panel multi-cliente, facturas con el NIF de cada cliente, exportación CSV, log de auditoría, directorio compartido, precio y soporte.',
-  description: `${brandConfig.app.name} ofrece panel multi-cliente, facturas con el NIF y la serie de cada cliente, exportación CSV para ContaPlus/Sage/A3, log de auditoría por acción, directorio compartido y cambio de contexto en un clic — gratis para asesorías y gestorías navarras.`,
+  description: `${brandConfig.app.name} ofrece panel multi-cliente, facturas con el NIF y la serie de cada cliente, exportación CSV para ContaPlus/Sage/A3, log de auditoría por acción, directorio compartido y cambio de contexto en un clic — gratis para asesorías y gestorías navarras hasta el 30 de junio de 2027.`,
 };
 
 const FAQS = [
@@ -296,7 +297,7 @@ const FAQS = [
   },
   {
     q: '¿NaFactura es realmente gratis para asesorías navarras?',
-    a: `${brandConfig.app.name} es completamente gratuito para asesorías y gestorías en Navarra. Sin límite de clientes, sin coste mensual, sin letra pequeña. El modelo de negocio se sustenta en que tus clientes navarros descubren la plataforma a través de ti. Todo el mundo gana.`,
+    a: 'Sí, hasta el 30 de junio de 2027: tienes todas las funcionalidades, sin límite de clientes y sin tarjeta. El precio para asesorías a partir de esa fecha todavía no está publicado.',
   },
 ];
 
@@ -342,7 +343,7 @@ export function NafacturaSoftwareParaAsesoriasPage() {
           <div className="mx-auto max-w-5xl px-6 text-center">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300">
               <Gift className="h-4 w-4" />
-              Completamente gratis para asesorías y gestorías navarras
+              Gratis para asesorías navarras hasta el 30 de junio de 2027
             </div>
 
             <h1
@@ -358,7 +359,7 @@ export function NafacturaSoftwareParaAsesoriasPage() {
 
             <p className="mx-auto mt-6 max-w-2xl text-lg text-gray-600 dark:text-gray-400">
               Panel centralizado para gestionar la facturación de todos tus clientes navarros. Cada
-              factura lleva el NIF y la serie del cliente. Sin complicaciones, sin coste.
+              factura lleva el NIF y la serie del cliente. Sin complicaciones.
             </p>
 
             <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
@@ -369,7 +370,9 @@ export function NafacturaSoftwareParaAsesoriasPage() {
                 Crear cuenta de asesoría
                 <ArrowRight className="h-5 w-5" />
               </Link>
-              <span className="text-sm text-gray-500">Sin tarjeta · Gratis para siempre</span>
+              <span className="text-sm text-gray-500">
+                Sin tarjeta · Gratis hasta el 30 de junio de 2027
+              </span>
             </div>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-gray-500">
@@ -486,9 +489,9 @@ export function NafacturaSoftwareParaAsesoriasPage() {
                     </p>
                     <div className="mb-3 text-7xl font-bold text-red-600 dark:text-red-400">0€</div>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Plan gratuito
+                      Gratis para asesorías
                       <br />
-                      para asesorías navarras
+                      hasta el 30 de junio de 2027
                     </p>
                   </div>
                 </div>
@@ -679,8 +682,8 @@ export function NafacturaSoftwareParaAsesoriasPage() {
             <p className="mx-auto mt-6 max-w-2xl text-center text-sm leading-relaxed text-gray-600 dark:text-gray-400">
               En resumen: {brandConfig.app.name} incluye de serie para asesorías panel
               multi-cliente, facturas con el NIF de cada cliente, directorio compartido, log de
-              auditoría y exportación CSV para ContaPlus, Sage y A3. Y es gratis para asesorías y
-              gestorías navarras, sin límite de clientes.
+              auditoría y exportación CSV para ContaPlus, Sage y A3. Y es gratis hasta el 30 de
+              junio de 2027, sin límite de clientes.
             </p>
           </div>
         </section>
@@ -693,11 +696,10 @@ export function NafacturaSoftwareParaAsesoriasPage() {
                 <Sparkles className="h-10 w-10 text-red-200" />
               </div>
               <h2 className="mb-4 text-3xl font-bold">
-                Gratis para asesorías navarras. Para siempre.
+                Gratis para asesorías navarras hasta el 30 de junio de 2027
               </h2>
               <p className="mb-8 text-lg text-red-100">
-                Nosotros te damos la herramienta gratis. A cambio, tus clientes navarros descubren{' '}
-                {brandConfig.app.name} a través de ti. Todo el mundo gana.
+                Pruébalo con tu cartera de clientes, sin tarjeta y sin permanencia.
               </p>
               <div className="mb-8 flex flex-col items-center gap-3 text-red-100">
                 <span className="flex items-center gap-2">
