@@ -34,7 +34,7 @@ import {
 import { brandConfig, PRICING } from '@easyfactura/brand-config';
 import SiteHeader from '@/components/site-header';
 import FooterLanding from '@/components/FooterLanding';
-import { INVOICE_RECORD_TODAY, NATICKET_COMMITMENT } from '@/lib/navarra-foral';
+import { INVOICE_RECORD_TODAY, NATICKET_STATUS } from '@/lib/navarra-foral';
 
 export const nafacturaFuncionalidadesMetadata: Metadata = {
   title: `Funcionalidades — Software de facturación para autónomos navarros | ${brandConfig.app.name}`,
@@ -122,10 +122,10 @@ const mainFeatures = [
   },
   {
     icon: Layers,
-    title: 'Seguimos de cerca NaTicket',
-    description: `NaTicket aún no tiene fecha oficial. ${NATICKET_COMMITMENT}`,
+    title: 'Información clara sobre NaTicket',
+    description: `NaTicket aún no tiene fecha oficial. ${NATICKET_STATUS}`,
     highlight: false,
-    badge: 'En seguimiento',
+    badge: 'Guía',
   },
   {
     icon: Zap,

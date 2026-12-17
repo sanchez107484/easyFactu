@@ -28,7 +28,7 @@ const faqs = [
   },
   {
     q: '¿Qué pasa si ahora hago las facturas con Excel?',
-    a: 'Puedes seguir haciéndolo: NaTicket todavía no es obligatorio. Pero con un programa evitas números repetidos, tienes todas las facturas en un sitio y te será más fácil adaptarte cuando Hacienda Foral publique los requisitos.',
+    a: 'Puedes seguir haciéndolo: NaTicket todavía no es obligatorio. Pero con un programa evitas números repetidos y tienes todas las facturas en un sitio.',
   },
   FORAL_FAQ.naticketWhen,
   FORAL_FAQ.sending,
@@ -189,12 +189,12 @@ export function NafacturaAsesoriaFacturasPage() {
                 <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
                 <div>
                   <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
-                    NaTicket llegará: mejor dejar el Excel con tiempo.
+                    NaTicket aún no tiene fecha, pero el Excel ya te quita tiempo.
                   </p>
                   <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">
                     Hacienda Foral de Navarra prepara NaTicket, aunque todavía no hay fecha oficial.
-                    Empezar ahora con un programa te evita hacerlo con prisas. NaFactura es gratis
-                    para tu asesoría.
+                    Mientras tanto, un programa te evita errores de numeración y búsquedas en
+                    carpetas. NaFactura es gratis para tu asesoría.
                   </p>
                 </div>
               </div>
@@ -215,8 +215,8 @@ export function NafacturaAsesoriaFacturasPage() {
                 repetido con cada cliente
               </h2>
               <p className="mx-auto mt-4 max-w-2xl text-lg text-gray-600 dark:text-gray-400">
-                Si haces las facturas de 40 autónomos, repites 40 veces la misma tarea cada mes. Y
-                cuando llegue NaTicket, tendrías que resolver 40 cambios a la vez.
+                Si haces las facturas de 40 autónomos, repites 40 veces la misma tarea cada mes.
+                Cualquier error o cambio de datos también se repite.
               </p>
             </div>
 

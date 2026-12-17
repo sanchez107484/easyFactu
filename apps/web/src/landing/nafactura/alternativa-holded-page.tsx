@@ -139,7 +139,7 @@ const ADVANTAGES = [
   },
   {
     icon: BadgeCheck,
-    title: 'Seguimos de cerca NaTicket',
+    title: 'Información clara sobre NaTicket',
     desc: FORAL_FAQ.naticketReady.a,
   },
 ];

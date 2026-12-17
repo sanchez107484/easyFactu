@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import SiteHeader from '@/components/site-header';
 import FooterLanding from '@/components/FooterLanding';
-import { FORAL_FAQ, INVOICE_RECORD_TODAY } from '@/lib/navarra-foral';
+import { FORAL_FAQ, INVOICE_RECORD_TODAY, NATICKET_STATUS } from '@/lib/navarra-foral';
 import { faqPageJsonLd } from '@/lib/structured-data';
 import { brandConfig } from '@easyfactura/brand-config';
 import {
@@ -468,10 +468,7 @@ export function NafacturaSoftwareParaAsesoriasPage() {
                     {FORAL_FAQ.naticketWhen.a}
                   </p>
                   <ul className="space-y-3">
-                    {[
-                      INVOICE_RECORD_TODAY,
-                      'Cuando se publiquen los requisitos, adaptaremos NaFactura para toda tu cartera',
-                    ].map((item) => (
+                    {[INVOICE_RECORD_TODAY, NATICKET_STATUS].map((item) => (
                       <li
                         key={item}
                         className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400"
@@ -485,11 +482,11 @@ export function NafacturaSoftwareParaAsesoriasPage() {
                 <div className="flex items-center justify-center bg-red-100 p-10 md:col-span-2 dark:bg-red-900/20">
                   <div className="text-center">
                     <p className="mb-1 text-sm font-medium uppercase tracking-widest text-red-500 dark:text-red-400">
-                      Adaptación a NaTicket
+                      Panel para asesorías
                     </p>
                     <div className="mb-3 text-7xl font-bold text-red-600 dark:text-red-400">0€</div>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Incluido en el plan gratuito
+                      Plan gratuito
                       <br />
                       para asesorías navarras
                     </p>

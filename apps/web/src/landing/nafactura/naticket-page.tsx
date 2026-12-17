@@ -10,7 +10,7 @@ import {
   FORAL_FAQ,
   FORAL_REVIEWED_AT,
   INVOICE_RECORD_TODAY,
-  NATICKET_COMMITMENT,
+  NATICKET_STATUS,
   type FaqItem,
 } from '@/lib/navarra-foral';
 import { faqPageJsonLd } from '@/lib/structured-data';
@@ -383,7 +383,7 @@ function ProductSection() {
         </h2>
         <div className="space-y-4 leading-relaxed text-slate-500">
           <p>{INVOICE_RECORD_TODAY}</p>
-          <p>{NATICKET_COMMITMENT}</p>
+          <p>{NATICKET_STATUS}</p>
         </div>
         <Link
           href="/registro"

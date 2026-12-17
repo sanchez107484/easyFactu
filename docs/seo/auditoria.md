@@ -100,10 +100,9 @@ Causa: la consulta de Sanity no filtra por marca (`apps/web/src/sanity/lib/queri
 Testimonios con nombre y "237" usuarios escritos en el código (`home-page.tsx`, `software-pamplona-page.tsx`,
 `precios-page.tsx`, `brand.config.ts`). Si no son reales y demostrables, hay que retirarlos: son riesgo legal y de confianza.
 
-Indicios en contra:
+El propietario confirma que los testimonios son reales (17/12/2026) y que los nombres repetidos eran un error de copia. Corregido en
+`/asesoria`: Laura Millán (asesoría) y Javier Martínez (gestoría). Sigue pendiente:
 
-- Las mismas personas tienen oficios distintos según la página: Ana Barricarte (fotógrafa / "Asesoría Barricarte") y Jon Elizondo
-  (electricista / "Gestoría Elizondo").
 - Varias citas alaban un envío automático a Hacienda que no existe (`home-page.tsx`, `alternativa-holded-page.tsx`, `asesoria-page.tsx`).
 - También están escritos a mano "4,9/5 · 214 valoraciones" (`precios-page.tsx`) y "10.420+ facturas procesadas" (`home-client.tsx`).
 

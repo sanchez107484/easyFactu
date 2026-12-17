@@ -357,7 +357,7 @@ export function NafacturaHomePage() {
               </div>
               <div className="mb-7 ml-2 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-700">
                 <Layers className="h-4 w-4" />
-                Seguimos de cerca NaTicket
+                Guía de NaTicket
               </div>
 
               <h1

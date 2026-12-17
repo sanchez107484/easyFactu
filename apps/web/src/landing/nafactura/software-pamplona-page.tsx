@@ -124,8 +124,8 @@ const FEATURES = [
   },
   {
     icon: Map,
-    title: 'Seguimos de cerca NaTicket',
-    desc: 'NaTicket aún no tiene fecha oficial. Cuando Hacienda Foral publique los requisitos, adaptaremos NaFactura sin coste adicional.',
+    title: 'Información clara sobre NaTicket',
+    desc: 'NaTicket aún no tiene fecha oficial. En nuestra guía te contamos qué se ha publicado y qué falta por conocer.',
   },
   {
     icon: Zap,

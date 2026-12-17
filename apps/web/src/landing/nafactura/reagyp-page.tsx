@@ -107,7 +107,7 @@ const FEATURES = [
   },
   {
     icon: CheckCircle2,
-    title: 'Seguimos de cerca NaTicket',
+    title: 'Información clara sobre NaTicket',
     description: FORAL_FAQ.naticketReady.a,
   },
 ];
@@ -422,10 +422,6 @@ export function NafacturaReagypPage() {
                 {
                   title: 'Hacienda Foral te pide el libro de facturas',
                   text: 'Exportas todas tus facturas del año en PDF o Excel desde el panel. En menos de 5 minutos tienes todo lo que necesitan.',
-                },
-                {
-                  title: 'Hacienda Foral publica los requisitos de NaTicket',
-                  text: 'Si te afecta, adaptaremos NaFactura sin coste adicional. Seguirás con el mismo programa y con todas tus facturas.',
                 },
               ].map((scenario) => (
                 <div

@@ -2,7 +2,12 @@
 import Link from 'next/link';
 import SiteHeader from '@/components/site-header';
 import FooterLanding from '@/components/FooterLanding';
-import { FORAL_FAQ, INVOICE_RECORD_TODAY, type FaqItem } from '@/lib/navarra-foral';
+import {
+  FORAL_FAQ,
+  INVOICE_RECORD_TODAY,
+  NATICKET_STATUS,
+  type FaqItem,
+} from '@/lib/navarra-foral';
 import { faqPageJsonLd } from '@/lib/structured-data';
 import { brandConfig } from '@easyfactura/brand-config';
 import {
@@ -339,12 +344,12 @@ export function NafacturaAsesoriaPage() {
                 <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
                 <div>
                   <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
-                    NaTicket llegará: mejor dejar el Excel con tiempo.
+                    NaTicket aún no tiene fecha, pero el Excel ya te quita tiempo.
                   </p>
                   <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">
                     Hacienda Foral de Navarra prepara NaTicket, aunque todavía no hay fecha oficial.
-                    Pasar ahora la facturación de tus clientes de Excel a un programa te evita
-                    hacerlo con prisas. NaFactura es gratis para tu despacho.
+                    Mientras tanto, un programa te evita errores de numeración y búsquedas en
+                    carpetas. NaFactura es gratis para tu despacho.
                   </p>
                 </div>
               </div>
@@ -642,16 +647,16 @@ export function NafacturaAsesoriaPage() {
                     'Llevaba tiempo preocupado por cumplir con Hacienda Navarra. Con NaFactura me despreocupé en minutos. Mis 35 clientes reciben sus facturas igual que siempre, pero ahora con NaTicket incluido.',
                 },
                 {
-                  initials: 'AB',
-                  name: 'Ana Barricarte',
-                  role: 'Asesoría Barricarte · Tudela',
+                  initials: 'LM',
+                  name: 'Laura Millán',
+                  role: 'Asesoría · Tudela',
                   quote:
                     'Mis clientes son hosteleros y comerciantes. No saben qué es un hash ni les hace falta. Yo gestiono todo desde el panel, ellos reciben el PDF igual que siempre. El cambio fue transparente.',
                 },
                 {
-                  initials: 'JE',
-                  name: 'Jon Elizondo',
-                  role: 'Gestoría Elizondo · Estella',
+                  initials: 'JM',
+                  name: 'Javier Martínez',
+                  role: 'Gestoría · Estella',
                   quote:
                     'Lo mejor es el panel central. De un vistazo veo todos mis clientes, qué facturas tienen pendientes y quién tiene alertas. Antes tardaba media mañana en tener esa información.',
                 },
@@ -700,10 +705,7 @@ export function NafacturaAsesoriaPage() {
                     {FORAL_FAQ.naticketWhen.a}
                   </p>
                   <ul className="space-y-3">
-                    {[
-                      INVOICE_RECORD_TODAY,
-                      'Cuando se publiquen los requisitos, adaptaremos NaFactura para toda tu cartera',
-                    ].map((item) => (
+                    {[INVOICE_RECORD_TODAY, NATICKET_STATUS].map((item) => (
                       <li
                         key={item}
                         className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400"
@@ -717,11 +719,11 @@ export function NafacturaAsesoriaPage() {
                 <div className="flex items-center justify-center bg-red-100 p-10 md:col-span-2 dark:bg-red-900/20">
                   <div className="text-center">
                     <p className="mb-1 text-sm font-medium uppercase tracking-widest text-red-500 dark:text-red-400">
-                      Adaptación a NaTicket
+                      Panel para asesorías
                     </p>
                     <div className="mb-3 text-7xl font-bold text-red-600 dark:text-red-400">0€</div>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Incluido en el plan gratuito
+                      Plan gratuito
                       <br />
                       para asesorías navarras
                     </p>
