@@ -1,16 +1,28 @@
 import { HelpCircle } from 'lucide-react';
 import { FORAL_REVIEWED_AT, FORAL_SOURCES, type FaqItem } from '@/lib/navarra-foral';
 
+interface SourceLink {
+  name: string;
+  url: string;
+}
+
+interface ForalSourcesProps {
+  sources?: ReadonlyArray<SourceLink>;
+  reviewedAt?: { iso: string; label: string };
+}
+
 /** Official sources behind the Navarra fiscal guides, with the last review date. */
-export function ForalSources() {
+export function ForalSources({
+  sources = Object.values(FORAL_SOURCES),
+  reviewedAt = FORAL_REVIEWED_AT,
+}: ForalSourcesProps) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
       <p className="mb-3 font-semibold text-slate-900">
-        Fuentes oficiales (revisadas el{' '}
-        <time dateTime={FORAL_REVIEWED_AT.iso}>{FORAL_REVIEWED_AT.label}</time>)
+        Fuentes oficiales (revisadas el <time dateTime={reviewedAt.iso}>{reviewedAt.label}</time>)
       </p>
       <ul className="space-y-2">
-        {Object.values(FORAL_SOURCES).map(({ name, url }) => (
+        {sources.map(({ name, url }) => (
           <li key={url}>
             <a
               href={url}

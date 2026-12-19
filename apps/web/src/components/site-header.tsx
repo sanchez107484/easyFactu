@@ -133,6 +133,12 @@ const nafacturaNavarraItems = [
     icon: Layers,
   },
   {
+    href: '/iva-trimestral-navarra-f69',
+    label: 'IVA trimestral: modelo F-69',
+    description: 'Plazos y cómo presentarlo en Hacienda Foral',
+    icon: FileText,
+  },
+  {
     href: '/alternativa-holded-navarra',
     label: 'Alternativa a Holded',
     description: 'Por qué los navarros prefieren NaFactura',

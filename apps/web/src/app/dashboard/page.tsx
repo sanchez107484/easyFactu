@@ -54,6 +54,7 @@ import { INVOICE_STATUS_CONFIG } from '@/components/common/invoice-status-badge'
 import { cn, formatCurrency } from '@/lib/utils';
 import { InvitationCards } from '@/components/common/invitation-alert';
 import { AgencyInfoBanner } from '@/components/dashboard/agency-info-banner';
+import { QUARTERLY_VAT_FORM_LABEL } from '@/lib/invoice-record-label';
 
 // ==================== HELPERS ====================
 
@@ -519,7 +520,7 @@ export default function DashboardPage() {
   const chartDataPrevYear = stats?.monthlyChartPrevYear ?? [];
 
   const currentQuarter = Math.floor(now.getMonth() / 3) + 1;
-  const vatDescription = `T${currentQuarter} ${now.getFullYear()} · Modelo 303`;
+  const vatDescription = `T${currentQuarter} ${now.getFullYear()} · ${QUARTERLY_VAT_FORM_LABEL}`;
 
   // YTD: sum monthly chart up to (and including) the current month
   const billedThisYear = chartData
@@ -670,7 +671,9 @@ export default function DashboardPage() {
             </div>
             <div className="min-w-0">
               <p className="text-sm font-medium leading-tight">Crear Plantilla</p>
-              <p className="text-xs text-muted-foreground leading-tight mt-0.5">Diseño de factura</p>
+              <p className="text-xs text-muted-foreground leading-tight mt-0.5">
+                Diseño de factura
+              </p>
             </div>
           </div>
         </Link>
@@ -682,7 +685,9 @@ export default function DashboardPage() {
             </div>
             <div className="min-w-0">
               <p className="text-sm font-medium leading-tight">Crear Proforma</p>
-              <p className="text-xs text-muted-foreground leading-tight mt-0.5">Presupuesto previo</p>
+              <p className="text-xs text-muted-foreground leading-tight mt-0.5">
+                Presupuesto previo
+              </p>
             </div>
           </div>
         </Link>
@@ -694,7 +699,9 @@ export default function DashboardPage() {
             </div>
             <div className="min-w-0">
               <p className="text-sm font-medium leading-tight">Crear Presupuesto</p>
-              <p className="text-xs text-muted-foreground leading-tight mt-0.5">Presupuesto formal</p>
+              <p className="text-xs text-muted-foreground leading-tight mt-0.5">
+                Presupuesto formal
+              </p>
             </div>
           </div>
         </Link>
@@ -706,7 +713,9 @@ export default function DashboardPage() {
             </div>
             <div className="min-w-0">
               <p className="text-sm font-medium leading-tight">Factura Recurrente</p>
-              <p className="text-xs text-muted-foreground leading-tight mt-0.5">Facturación automática</p>
+              <p className="text-xs text-muted-foreground leading-tight mt-0.5">
+                Facturación automática
+              </p>
             </div>
           </div>
         </Link>
