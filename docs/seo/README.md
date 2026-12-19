@@ -9,7 +9,7 @@ Empezado el 17 de diciembre de 2026. Solo NaFactura y Navarra, sin Novafactura.
 | 0    | Datos de partida: tráfico, demanda y preguntas pendientes | Hecha     | [fase-0.md](fase-0.md)                 |
 | 1    | Auditoría técnica y de contenido de la web                | Hecha     | [auditoria.md](auditoria.md)           |
 | 1b   | Datos reales de Google (Search Console, 16 meses)         | Hecha     | [search-console.md](search-console.md) |
-| 2    | Mercado y competencia en Navarra                          | Pendiente | `competencia.md`                       |
+| 2    | Mercado y competencia en Navarra                          | Hecha     | [competencia.md](competencia.md)       |
 | 3    | Palabras clave                                            | Pendiente | `keywords.csv`                         |
 | 4    | Estrategia                                                | Pendiente | `estrategia.md`                        |
 | 5    | Lista de tareas priorizada (ICE)                          | Pendiente | `estrategia.md`                        |
@@ -35,4 +35,4 @@ Hechos antes del calendario porque eran errores graves o mejoras evidentes de la
 
 ## Siguiente paso
 
-Fase 2: competencia en Navarra (Holded, Cegid, Alegra, Billeo y asesorías locales), con precios comprobados.
+Fase 3: palabras clave, con el volumen de búsqueda en Navarra y la página de NaFactura que debe captar cada una.
