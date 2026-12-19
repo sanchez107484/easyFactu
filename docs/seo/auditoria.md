@@ -78,6 +78,9 @@ Responden 200, con `index, follow` y canonical propio, pero no están en el site
 
 Propuesta: devolver 404 en NaFactura y recuperar solo las que tengan una versión navarra propia.
 
+Hecho: Search Console confirma que ninguna tenía impresiones en 16 meses. Ahora devuelven 404 en NaFactura y siguen
+igual en NovaFactura (`components/novafactura-only-layout.tsx`).
+
 ### A5. El blog no tiene contenido navarro · Esfuerzo M · Confianza alta
 
 - 14 artículos, ninguno sobre Navarra. No son exclusivos: se publican iguales en otro dominio.
@@ -91,7 +94,7 @@ Causa: la consulta de Sanity no filtra por marca (`apps/web/src/sanity/lib/queri
 
 ### A6. No se puede medir el SEO de NaFactura · Esfuerzo S · Confianza alta
 
-- No hay Search Console de nafactura.es accesible desde las conexiones disponibles.
+- Search Console de nafactura.es: ya disponible, ver `search-console.md`.
 - No tiene contenedor GTM ni propiedad GA4 propios.
 - `/partner` y `/dashboard` cuentan como visitas y tapan la captación.
 
@@ -141,7 +144,7 @@ El propietario confirma que los testimonios son reales (17/12/2026) y que los no
 
 ## No comprobado
 
-- Páginas indexadas, consultas y posiciones reales: falta Search Console.
+- Páginas indexadas: falta revisar el informe de indexación de Search Console.
 - Core Web Vitals de usuarios reales: PageSpeed no respondió por cuota agotada.
 - Enlaces entrantes: no hay herramienta conectada.
 - Accesibilidad completa: solo se ha revisado el texto alternativo y la estructura.

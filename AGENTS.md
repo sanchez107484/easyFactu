@@ -130,6 +130,7 @@ components/               # Feature + UI components (organized by domain)
   help-chat/              # Dashboard floating help chat, NovaFactura only (NEXT_PUBLIC_HELP_CHAT_ENABLED); talks to app/api/chat-soporte, which validates the session, rate limits and calls n8n
   clientes/               # Customer components
   dashboard/              # Dashboard shell, widgets
+  novafactura-only-layout.tsx # Route layout that returns 404 on NaFactura (nationwide guides: /facturas, /factura-electronica, ...)
   ...
 hooks/                    # TanStack Query hooks (use-invoices.ts, use-customers.ts, etc.)
 lib/
