@@ -116,6 +116,7 @@ modules/
   verifactu/              # AEAT VeriFactu: hash, XML, signing, sending, QR
   agency/                 # Gestoría/agency multi-client management (confirmed ✅)
   partner/                # Cross-tenant internal endpoints. PARTNER_SECRET: stats + tenant delete. N8N_API_KEY (x-api-key, read-only): new-signups + lifecycle candidates for n8n emails; n8n decides which email to send and tracks what it sent
+                          # /partner/stats: 12-month history; only really issued invoices count (ISSUED_INVOICE_STATUSES). Monthly active users come from `user_activity_months`, written by auth on login/refresh
   email-preferences/      # Public signed-token unsubscribe from lifecycle emails (User.marketingOptOutAt); web page /baja-correos
   reports/                # PRO reports: summary, grouped SALES/EXPENSES/COLLECTIONS (GROUPING SETS engine in grouping/, comparison, sort, top N), RECEIVABLES aging, free-text lines matched to products via `product_aliases` + pg_trgm (invoices never modified) → Excel + history in Supabase Storage bucket `reports`
 ```
