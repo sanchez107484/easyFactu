@@ -8,11 +8,11 @@ medición móvil con Playwright. Esfuerzo: S (horas), M (1-3 días), L (más de 
 
 ## Estado de las correcciones
 
-A1, A2, A3, B4 y parte de M4 y M8 ya están en `main`. A4 está en el PR #10.
+A1, A2, A3, A4, B4, M2 y parte de M4 y M8 están corregidos en `main`.
 
-M2 está en la rama `feat/nafactura-single-agency-landing`. Ahora hay una sola página de asesorías, `/software-para-asesorias`,
-centrada en Pamplona y Navarra. `/asesoria`, `/asesoria-facturas-clientes` y `/asesorias` redirigen a ella con un 301.
-Es la URL que Search Console ya asociaba a las búsquedas de asesorías en Pamplona: posición 5-8 y 0 clics en 16 meses.
+M2: ahora hay una sola página de asesorías, `/software-para-asesorias`, centrada en Pamplona y Navarra. `/asesoria`,
+`/asesoria-facturas-clientes` y `/asesorias` redirigen a ella con un 301. Es la URL que Search Console ya asociaba a las
+búsquedas de asesorías en Pamplona: posición 5-8 y 0 clics en 16 meses.
 
 El resto sigue pendiente.
 Los datos verificados y sus fuentes están en `apps/web/src/lib/navarra-foral.ts`. Excepción: los testimonios no se han tocado (A7).
