@@ -187,6 +187,7 @@ model User {
   recurringInvoicesCreated RecurringInvoice[]       @relation("RecurringInvoiceCreatedBy")
   reportsGenerated         ReportHistory[]          @relation("ReportGeneratedBy")
   tenantUsers              TenantUser[]
+  activityMonths           UserActivityMonth[]
 
   @@index([signupLandingPath])
   @@index([createdAt])
@@ -195,6 +196,17 @@ model User {
 }
 
 /// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+/// One row per user and calendar month (Europe/Madrid) with activity; feeds the /partner history.
+model UserActivityMonth {
+  userId String   @map("user_id")
+  month  DateTime @db.Date
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, month])
+  @@index([month])
+  @@map("user_activity_months")
+}
+
 model Customer {
   id                      String             @id @default(uuid())
   tenantId                String             @map("tenant_id")
