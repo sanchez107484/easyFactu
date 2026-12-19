@@ -91,7 +91,7 @@ Autónomos y pymes que tributan ante la Hacienda Foral de Navarra: profesionales
 - [NaTicket — qué es y cuándo será obligatorio en Navarra](${BASE}/naticket): Qué se ha publicado y qué falta por conocer, con fuentes oficiales. Diferencias con VeriFactu y TicketBAI.
 - [Modelo F-69 — el IVA trimestral en Navarra](${BASE}/iva-trimestral-navarra-f69): Quién lo presenta, plazos de cada trimestre, cómo se presenta en Hacienda Foral y diferencias con el 303. Con fuentes oficiales.
 - [Alternativa a Holded para autónomos navarros](${BASE}/alternativa-holded-navarra): Comparativa entre NaFactura y Holded para autónomos y pymes de Navarra.
-- [Mejor software de facturación para autónomos navarros 2027](${BASE}/mejor-software-facturacion-navarra): Comparativa de NaFactura, Holded, Billin y Quipu por precio, facilidad de uso y soporte.
+- [Mejores programas de facturación en Navarra: comparativa](${BASE}/mejor-software-facturacion-navarra): Comparativa de NaFactura, Holded, Billin y Quipu por precio, facilidad de uso y soporte.
 - [Software de facturación para autónomos en Pamplona](${BASE}/software-facturacion-pamplona): Programa de facturación para autónomos y pymes de Pamplona y la Comunidad Foral de Navarra.
 
 ## Preguntas frecuentes

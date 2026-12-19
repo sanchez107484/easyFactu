@@ -22,11 +22,11 @@ import { FORAL_FAQ, INVOICE_RECORD_TODAY } from '@/lib/navarra-foral';
 // Metadata
 // ─────────────────────────────────────────────────────────────────────────────
 export const nafacturaPamplonaMetadata: Metadata = {
-  title: `Software de facturación para autónomos en Pamplona | ${brandConfig.app.name}`,
-  description: `Programa de facturación para autónomos y pymes de Pamplona: facturas en un minuto, IVA e IRPF calculados y soporte en español. Gratis hasta el 30 de junio de 2027, sin tarjeta.`,
+  title: `Programa de facturación en Pamplona para autónomos y pymes | ${brandConfig.app.name}`,
+  description: `Programa de facturación para autónomos y pymes de Pamplona y su comarca: facturas en un minuto, IVA e IRPF calculados. Gratis hasta el 30 de junio de 2027.`,
   alternates: { canonical: `${brandConfig.app.url}/software-facturacion-pamplona` },
   openGraph: {
-    title: `Software de facturación para autónomos en Pamplona | ${brandConfig.app.name}`,
+    title: `Programa de facturación en Pamplona para autónomos y pymes | ${brandConfig.app.name}`,
     description:
       'Facturación para autónomos y pymes de Pamplona. Facturas en un minuto y gratis hasta el 30 de junio de 2027.',
     url: `${brandConfig.app.url}/software-facturacion-pamplona`,
@@ -44,7 +44,7 @@ export const nafacturaPamplonaMetadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: `Software de facturación para autónomos en Pamplona | ${brandConfig.app.name}`,
+    title: `Programa de facturación en Pamplona para autónomos y pymes | ${brandConfig.app.name}`,
     description:
       'Programa de facturación para autónomos de Pamplona. Gratis hasta el 30 de junio de 2027.',
     images: [`${brandConfig.app.url}${brandConfig.app.ogImage}`],
@@ -245,7 +245,7 @@ export function NafacturaPamplonaPage(): React.JSX.Element {
               data-speakable
               className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl"
             >
-              Software de facturación para autónomos{' '}
+              Programa de facturación para autónomos y pymes{' '}
               <span className="text-red-600">en Pamplona</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-500">
@@ -445,7 +445,7 @@ export function NafacturaPamplonaPage(): React.JSX.Element {
             },
             {
               href: '/mejor-software-facturacion-navarra',
-              label: 'Mejor software Navarra 2027',
+              label: 'Comparativa de programas en Navarra',
               description: 'Los 4 mejores comparados en detalle',
             },
           ]}

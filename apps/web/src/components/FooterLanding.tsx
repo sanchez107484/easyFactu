@@ -64,7 +64,7 @@ const nafacturaFooterColumns = [
       { href: '/naticket', label: 'NaTicket Navarra' },
       { href: '/iva-trimestral-navarra-f69', label: 'IVA trimestral (F-69)' },
       { href: '/alternativa-holded-navarra', label: 'Alternativa a Holded' },
-      { href: '/mejor-software-facturacion-navarra', label: 'Mejor software Navarra' },
+      { href: '/mejor-software-facturacion-navarra', label: 'Comparativa de programas' },
       { href: '/software-facturacion-pamplona', label: 'Software Pamplona' },
       { href: '/facturacion-autonomo-agricola', label: 'Autónomos agrícolas' },
     ],

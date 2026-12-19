@@ -156,7 +156,7 @@ const RELATED_LINKS = [
   },
   {
     href: '/mejor-software-facturacion-navarra',
-    label: 'Mejor software Navarra 2027',
+    label: 'Comparativa de programas en Navarra',
     description: 'Comparativa de 4 programas de facturación',
   },
   {
