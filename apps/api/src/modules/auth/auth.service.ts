@@ -22,6 +22,7 @@ import { ActivateAccountDto } from './dto/activate-account.dto';
 import { JwtValidationCacheService } from './jwt-validation-cache.service';
 import { toSignupAttributionColumns } from './signup-attribution.mapper';
 import { computeActivityUpdate } from './user-activity';
+import { UserActivityMonthService } from './user-activity-month.service';
 
 @Injectable()
 export class AuthService {
@@ -33,7 +34,8 @@ export class AuthService {
     private configService: ConfigService,
     private invoiceSeriesService: InvoiceSeriesService,
     private emailService: EmailService,
-    private jwtCache: JwtValidationCacheService
+    private jwtCache: JwtValidationCacheService,
+    private activityMonths: UserActivityMonthService
   ) {}
 
   async register(dto: RegisterDto) {
@@ -132,6 +134,7 @@ export class AuthService {
       where: { id: result.user.id },
       data: { refreshToken: tokens.refreshToken },
     });
+    await this.activityMonths.record(result.user.id);
 
     const subscription = await this.prisma.subscription.findUnique({
       where: { tenantId: result.tenant.id },
@@ -356,6 +359,7 @@ export class AuthService {
         ...computeActivityUpdate(user, 'login'),
       },
     });
+    await this.activityMonths.record(user.id);
 
     return {
       user: {
@@ -678,6 +682,7 @@ export class AuthService {
       where: { id: user.id },
       data: { refreshToken: tokens.refreshToken, ...computeActivityUpdate(user, 'refresh') },
     });
+    await this.activityMonths.record(user.id);
 
     return tokens;
   }
@@ -1039,6 +1044,7 @@ export class AuthService {
         lastActiveAt: new Date(),
       },
     });
+    await this.activityMonths.record(user.id);
 
     const activeTenantUser = tenantUsers.find((tu) => tu.tenantId === activeTenantId);
 
