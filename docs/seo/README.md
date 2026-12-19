@@ -10,7 +10,7 @@ Empezado el 17 de diciembre de 2026. Solo NaFactura y Navarra, sin Novafactura.
 | 1    | Auditoría técnica y de contenido de la web                | Hecha     | [auditoria.md](auditoria.md)           |
 | 1b   | Datos reales de Google (Search Console, 16 meses)         | Hecha     | [search-console.md](search-console.md) |
 | 2    | Mercado y competencia en Navarra                          | Hecha     | [competencia.md](competencia.md)       |
-| 3    | Palabras clave                                            | Pendiente | `keywords.csv`                         |
+| 3    | Palabras clave                                            | En curso  | [keywords.csv](keywords.csv)           |
 | 4    | Estrategia                                                | Pendiente | `estrategia.md`                        |
 | 5    | Lista de tareas priorizada (ICE)                          | Pendiente | `estrategia.md`                        |
 | 6    | Calendario con fichas de cada tarea                       | Pendiente | `calendario.md` y `calendario.csv`     |
@@ -32,7 +32,10 @@ Hechos antes del calendario porque eran errores graves o mejoras evidentes de la
 - "factura electronica navarra" es la búsqueda que funciona (31 clics).
 - La mayor oportunidad son las asesorías de Pamplona: más de 1.000 impresiones en posición 5-10 y casi ningún clic.
 - NaTicket y "verifactu navarra" tienen demanda, pero la web aparece lejos (posición 20-37).
+- Google Ads: lo que más se busca en Navarra es el IVA foral (F-69), con picos de 590 búsquedas al mes cada trimestre.
+  "Programa de facturación" apenas se busca (10 al mes) y es caro en anuncios.
 
 ## Siguiente paso
 
-Fase 3: palabras clave, con el volumen de búsqueda en Navarra y la página de NaFactura que debe captar cada una.
+Terminar la fase 3: asignar cada palabra clave a una página de NaFactura y decidir las páginas nuevas (la primera, la guía
+del F-69, antes del pico de enero de 2027).
