@@ -8,6 +8,7 @@ import {
 } from '@/lib/plan-features';
 import { VERIFACTU_ANNOUNCED_DEADLINE } from '@/lib/verifactu-deadlines';
 import { FORAL_FAQ, FORAL_SOURCES, INVOICE_RECORD_TODAY } from '@/lib/navarra-foral';
+import { VAT_RETURN_FAQ, VAT_RETURN_SOURCES } from '@/lib/navarra-vat-return';
 
 // Force static generation at build time — brand is determined by NEXT_PUBLIC_BRAND
 export const dynamic = 'force-static';
@@ -57,6 +58,13 @@ Autónomos y pymes que tributan ante la Hacienda Foral de Navarra: profesionales
 - **${FORAL_FAQ.naticketWhen.q}** ${FORAL_FAQ.naticketWhen.a} Fuente: ${FORAL_SOURCES.naticket.url}
 - **${FORAL_FAQ.naticketReady.q}** ${FORAL_FAQ.naticketReady.a}
 
+## IVA trimestral en Navarra (modelo F-69)
+
+- **${VAT_RETURN_FAQ.what.q}** ${VAT_RETURN_FAQ.what.a} Fuente: ${VAT_RETURN_SOURCES.order.url}
+- **${VAT_RETURN_FAQ.deadline.q}** ${VAT_RETURN_FAQ.deadline.a} Fuente: ${VAT_RETURN_SOURCES.procedure.url}
+- **${VAT_RETURN_FAQ.vs303.q}** ${VAT_RETURN_FAQ.vs303.a}
+
+
 ## Funcionalidades principales
 
 - Facturación en menos de 60 segundos, con IVA e IRPF calculados
@@ -81,6 +89,7 @@ Autónomos y pymes que tributan ante la Hacienda Foral de Navarra: profesionales
 ## Guías especializadas para Navarra
 
 - [NaTicket — qué es y cuándo será obligatorio en Navarra](${BASE}/naticket): Qué se ha publicado y qué falta por conocer, con fuentes oficiales. Diferencias con VeriFactu y TicketBAI.
+- [Modelo F-69 — el IVA trimestral en Navarra](${BASE}/iva-trimestral-navarra-f69): Quién lo presenta, plazos de cada trimestre, cómo se presenta en Hacienda Foral y diferencias con el 303. Con fuentes oficiales.
 - [Alternativa a Holded para autónomos navarros](${BASE}/alternativa-holded-navarra): Comparativa entre NaFactura y Holded para autónomos y pymes de Navarra.
 - [Mejor software de facturación para autónomos navarros 2027](${BASE}/mejor-software-facturacion-navarra): Comparativa de NaFactura, Holded, Billin y Quipu por precio, facilidad de uso y soporte.
 - [Software de facturación para autónomos en Pamplona](${BASE}/software-facturacion-pamplona): Programa de facturación para autónomos y pymes de Pamplona y la Comunidad Foral de Navarra.
