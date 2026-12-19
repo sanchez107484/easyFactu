@@ -39,6 +39,17 @@ const LEGACY_REDIRECTS: Readonly<Record<string, string>> = {
   '/terminos': '/terminos-uso',
 };
 
+// NaFactura has a single agency landing: the older agency URLs point to it.
+const NAFACTURA_AGENCY_LANDING = '/software-para-asesorias';
+const BRAND_LEGACY_REDIRECTS: Readonly<Record<string, string>> =
+  process.env.NEXT_PUBLIC_BRAND === 'nafactura'
+    ? {
+        '/asesorias': NAFACTURA_AGENCY_LANDING,
+        '/asesoria': NAFACTURA_AGENCY_LANDING,
+        '/asesoria-facturas-clientes': NAFACTURA_AGENCY_LANDING,
+      }
+    : {};
+
 const canonicalHost = brandConfig.app.url.replace(/^https?:\/\//, '').toLowerCase();
 
 function getRequestHost(request: NextRequest): string {
@@ -67,7 +78,7 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const requestHost = getRequestHost(request);
   const isLocal = isLocalRequest(requestHost);
-  const legacyTarget = LEGACY_REDIRECTS[pathname];
+  const legacyTarget = BRAND_LEGACY_REDIRECTS[pathname] ?? LEGACY_REDIRECTS[pathname];
 
   const isCanonicalOrigin =
     isLocal || (requestHost === canonicalHost && getRequestProtocol(request) === 'https');

@@ -4,6 +4,7 @@ import SiteHeader from '@/components/site-header';
 import FooterLanding from '@/components/FooterLanding';
 import { FORAL_FAQ, INVOICE_RECORD_TODAY, NATICKET_STATUS } from '@/lib/navarra-foral';
 import { faqPageJsonLd } from '@/lib/structured-data';
+import { AgencyBeforeAfter, AgencyHowItWorks, AgencyTestimonials } from './agency-sections';
 import { brandConfig } from '@easyfactura/brand-config';
 import {
   ArrowRight,
@@ -26,16 +27,16 @@ import {
 } from 'lucide-react';
 
 export const nafacturaSoftwareParaAsesoriasMetadata: Metadata = {
-  title: `Software para asesorías en Navarra que hacen facturas por sus clientes | ${brandConfig.app.name}`,
+  title: `Software para asesorías y gestorías en Pamplona y Navarra, gratis | ${brandConfig.app.name}`,
   description:
-    '¿Tu asesoría hace las facturas de tus clientes navarros? Un solo panel para todos sus NIFs. Exporta a CSV y PDF. Gratis para asesorías.',
+    'Programa de facturación para asesorías y gestorías de Pamplona y toda Navarra: todos tus clientes en un panel y cada factura con su NIF y su serie. Gratis para siempre.',
   alternates: {
     canonical: `${brandConfig.app.url}/software-para-asesorias`,
   },
   openGraph: {
-    title: `Software para asesorías en Navarra que hacen facturas por sus clientes | ${brandConfig.app.name}`,
+    title: `Software para asesorías y gestorías en Pamplona y Navarra, gratis | ${brandConfig.app.name}`,
     description:
-      '¿Tu asesoría hace las facturas de tus clientes navarros? Un solo panel para todos sus NIFs. Gratis.',
+      'Todos los clientes de tu asesoría o gestoría navarra en un solo panel, cada factura con su NIF. Gratis para siempre.',
     url: `${brandConfig.app.url}/software-para-asesorias`,
     type: 'website',
     siteName: brandConfig.app.name,
@@ -45,13 +46,13 @@ export const nafacturaSoftwareParaAsesoriasMetadata: Metadata = {
         url: `${brandConfig.app.url}${brandConfig.app.ogImage}`,
         width: 1200,
         height: 630,
-        alt: `${brandConfig.app.name} — Software para asesorías en Navarra`,
+        alt: `${brandConfig.app.name} — Software para asesorías en Pamplona y Navarra`,
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: `Software para asesorías en Navarra | ${brandConfig.app.name}`,
+    title: `Software para asesorías en Pamplona y Navarra | ${brandConfig.app.name}`,
     description:
       'Gestiona todos tus clientes desde un solo panel, con exportación CSV/PDF. Gratis para asesorías navarras.',
     images: [`${brandConfig.app.url}${brandConfig.app.ogImage}`],
@@ -278,6 +279,18 @@ const FAQS = [
     a: 'Sí. El panel de asesoría te permite acceder al dashboard de cada cliente con un solo clic. Emites facturas en nombre de cada uno, con su NIF y su serie. Sin límite de clientes.',
   },
   {
+    q: '¿Las facturas quedan a nombre de mi cliente?',
+    a: 'Sí. Aunque las crees desde tu sesión de asesoría, cada factura lleva el NIF del cliente y su propia serie. El emisor es el cliente, no tu despacho.',
+  },
+  {
+    q: '¿Cómo sé en todo momento a qué cliente le estoy haciendo la factura?',
+    a: 'Un banner fijo muestra el nombre y el NIF del cliente con el que estás trabajando, y no desaparece hasta que cambias de cliente. Así evitas emitir una factura con el NIF equivocado.',
+  },
+  {
+    q: '¿Qué pasa si ahora hago las facturas de mis clientes con Excel?',
+    a: 'Puedes seguir haciéndolo: NaTicket todavía no es obligatorio. Pero con un programa evitas números repetidos o saltados y tienes todas las facturas de cada cliente en un sitio.',
+  },
+  {
     q: '¿Las facturas de mis clientes ya salen con NaTicket?',
     a: FORAL_FAQ.naticketReady.a,
   },
@@ -349,16 +362,17 @@ export function NafacturaSoftwareParaAsesoriasPage() {
               data-speakable
               className="text-4xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-5xl md:text-6xl"
             >
-              Software para asesorías en Navarra:
+              Software para asesorías y gestorías en Pamplona y Navarra:
               <br />
               <span className="text-red-600 dark:text-red-400">
-                gestiona todos tus clientes desde un solo panel
+                todos tus clientes en un solo panel
               </span>
             </h1>
 
             <p className="mx-auto mt-6 max-w-2xl text-lg text-gray-600 dark:text-gray-400">
-              Panel centralizado para gestionar la facturación de todos tus clientes navarros. Cada
-              factura lleva el NIF y la serie del cliente. Sin complicaciones, sin coste.
+              ¿Haces tú las facturas de tus clientes? Emítelas desde un solo panel, cada una con el
+              NIF y la serie del cliente, sin que ellos tengan que tocar nada. Gratis para tu
+              despacho.
             </p>
 
             <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
@@ -369,8 +383,14 @@ export function NafacturaSoftwareParaAsesoriasPage() {
                 Crear cuenta de asesoría
                 <ArrowRight className="h-5 w-5" />
               </Link>
-              <span className="text-sm text-gray-500">Sin tarjeta · Gratis para siempre</span>
+              <Link
+                href="#como-funciona"
+                className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-8 py-4 text-base font-semibold text-gray-900 shadow-sm transition-all hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+              >
+                Ver cómo funciona
+              </Link>
             </div>
+            <p className="mt-4 text-sm text-gray-500">Sin tarjeta · Gratis para siempre</p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-gray-500">
               {[
@@ -386,6 +406,10 @@ export function NafacturaSoftwareParaAsesoriasPage() {
             </div>
           </div>
         </section>
+
+        <AgencyBeforeAfter />
+
+        <AgencyHowItWorks />
 
         {/* Key differentiators */}
         <section className="py-20 md:py-28">
@@ -603,6 +627,8 @@ export function NafacturaSoftwareParaAsesoriasPage() {
           </div>
         </section>
 
+        <AgencyTestimonials />
+
         {/* Comparison table */}
         <section className="py-20 md:py-28">
           <div className="mx-auto max-w-5xl px-6">
@@ -732,7 +758,7 @@ export function NafacturaSoftwareParaAsesoriasPage() {
         <section className="bg-gray-50 py-20 dark:bg-gray-900/50 md:py-28">
           <div className="mx-auto max-w-3xl px-6">
             <h2 className="mb-12 text-center text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
-              Preguntas frecuentes sobre el software para asesorías en Navarra
+              Preguntas frecuentes sobre el software para asesorías en Pamplona y Navarra
             </h2>
             <div className="space-y-6">
               {FAQS.map(({ q, a }) => (

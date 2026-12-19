@@ -56,11 +56,7 @@ const nafacturaFooterColumns = [
   },
   {
     title: 'Para asesorías',
-    links: [
-      { href: '/asesoria', label: 'Landing para asesorías' },
-      { href: '/software-para-asesorias', label: 'Software para asesorías' },
-      { href: '/asesoria-facturas-clientes', label: 'Haces facturas de tus clientes' },
-    ],
+    links: [{ href: '/software-para-asesorias', label: 'Software para asesorías en Navarra' }],
   },
   {
     title: 'Navarra',

@@ -8,7 +8,13 @@ medición móvil con Playwright. Esfuerzo: S (horas), M (1-3 días), L (más de 
 
 ## Estado de las correcciones
 
-A1, A2, A3, B4 y parte de M4 y M8 están corregidos en la rama `fix/nafactura-foral-claims`, sin publicar. El resto sigue pendiente.
+A1, A2, A3, B4 y parte de M4 y M8 ya están en `main`. A4 está en el PR #10.
+
+M2 está en la rama `feat/nafactura-single-agency-landing`. Ahora hay una sola página de asesorías, `/software-para-asesorias`,
+centrada en Pamplona y Navarra. `/asesoria`, `/asesoria-facturas-clientes` y `/asesorias` redirigen a ella con un 301.
+Es la URL que Search Console ya asociaba a las búsquedas de asesorías en Pamplona: posición 5-8 y 0 clics en 16 meses.
+
+El resto sigue pendiente.
 Los datos verificados y sus fuentes están en `apps/web/src/lib/navarra-foral.ts`. Excepción: los testimonios no se han tocado (A7).
 
 ## Conclusión
@@ -18,14 +24,14 @@ contenido son genéricas de España. Corregirlo va antes que crear páginas nuev
 
 ## Situación real
 
-| Entrada (90 días)                        | Sesiones |
-| ---------------------------------------- | -------: |
-| `/partner`, `/login` y `/dashboard`      |       57 |
-| Buscadores (Google 9, Bing 2)            |       11 |
-| Directo a la portada                     |        2 |
-| ChatGPT                                  |        1 |
-| Sin página de entrada                    |        3 |
-| **Total**                                |   **74** |
+| Entrada (90 días)                   | Sesiones |
+| ----------------------------------- | -------: |
+| `/partner`, `/login` y `/dashboard` |       57 |
+| Buscadores (Google 9, Bing 2)       |       11 |
+| Directo a la portada                |        2 |
+| ChatGPT                             |        1 |
+| Sin página de entrada               |        3 |
+| **Total**                           |   **74** |
 
 Registros medidos: 0. Clics en botones: 3. La captación real ronda las 14 sesiones en tres meses. Confianza media: GA4 solo
 cuenta a quien acepta las cookies.
@@ -111,28 +117,28 @@ El propietario confirma que los testimonios son reales (17/12/2026) y que los no
 
 ## Hallazgos de prioridad media
 
-| ID | Hallazgo | Evidencia | Esfuerzo | Confianza |
-| -- | -------- | --------- | -------- | --------- |
-| M1 | Ninguna página trata F-69, 715 ni IVA de Navarra, que sí tienen búsquedas. | Rastreo: 0 menciones a F-69 y 715 | L | Alta |
-| M2 | Tres páginas de asesorías con la misma intención: `/asesoria`, `/software-para-asesorias` y `/asesoria-facturas-clientes`. | Títulos y H1 | M | Alta |
-| M3 | Portada, Pamplona y "mejor software" compiten por "software de facturación para autónomos". | Títulos y H1 | M | Media |
-| M4 | El título de `/verifactu` no contiene "VeriFactu", y el de `/naticket` sugiere 2027 sin fecha oficial. | Rastreo | S | Alta |
-| M5 | Las páginas legales identifican al titular como proyecto "en proceso de constitución legal". Resta confianza en contenido fiscal. | `/aviso-legal` | M | Alta |
-| M6 | Mucho JavaScript en móvil: entre 0,8 y 1,9 s de bloqueo con CPU limitada 4x. Puede perjudicar el INP. | Playwright | M | Media |
-| M7 | Artículos y página agraria con fechas de 2027 por revisar. | `/blog/multas-y-sanciones...`, `/facturacion-autonomo-agricola` | S | Media |
-| M8 | "Mejor software en Navarra" evalúa a competidores y gana la propia marca. Necesita criterios y fuentes verificables. | `mejor-software-navarra-page.tsx` | M | Media |
+| ID  | Hallazgo                                                                                                                          | Evidencia                                                       | Esfuerzo | Confianza |
+| --- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | -------- | --------- |
+| M1  | Ninguna página trata F-69, 715 ni IVA de Navarra, que sí tienen búsquedas.                                                        | Rastreo: 0 menciones a F-69 y 715                               | L        | Alta      |
+| M2  | Tres páginas de asesorías con la misma intención: `/asesoria`, `/software-para-asesorias` y `/asesoria-facturas-clientes`.        | Títulos y H1                                                    | M        | Alta      |
+| M3  | Portada, Pamplona y "mejor software" compiten por "software de facturación para autónomos".                                       | Títulos y H1                                                    | M        | Media     |
+| M4  | El título de `/verifactu` no contiene "VeriFactu", y el de `/naticket` sugiere 2027 sin fecha oficial.                            | Rastreo                                                         | S        | Alta      |
+| M5  | Las páginas legales identifican al titular como proyecto "en proceso de constitución legal". Resta confianza en contenido fiscal. | `/aviso-legal`                                                  | M        | Alta      |
+| M6  | Mucho JavaScript en móvil: entre 0,8 y 1,9 s de bloqueo con CPU limitada 4x. Puede perjudicar el INP.                             | Playwright                                                      | M        | Media     |
+| M7  | Artículos y página agraria con fechas de 2027 por revisar.                                                                        | `/blog/multas-y-sanciones...`, `/facturacion-autonomo-agricola` | S        | Media     |
+| M8  | "Mejor software en Navarra" evalúa a competidores y gana la propia marca. Necesita criterios y fuentes verificables.              | `mejor-software-navarra-page.tsx`                               | M        | Media     |
 
 ## Hallazgos de prioridad baja
 
-| ID | Hallazgo | Esfuerzo |
-| -- | -------- | -------- |
-| B1 | 12 de las 13 páginas fijas tienen descripciones de más de 150 caracteres (hasta 208); Google puede cortarlas. | S |
-| B2 | 9 de las 13 páginas fijas tienen títulos de más de 60 caracteres. | S |
-| B3 | `/contacto` solo recibe un enlace interno, desde `/precios`. | S |
-| B4 | `/facturacion-autonomo-agricola` declara dos veces `FAQPage`. | S |
-| B5 | `/registro` repite la marca en el título y tiene dos H1. Es `noindex`, sin impacto SEO. | S |
-| B6 | En cuatro H1 se pegan palabras al leer el texto ("facturasde", "Navarra0€"). | S |
-| B7 | Un artículo dice 2025 en el título y 2026 en el H1. | S |
+| ID  | Hallazgo                                                                                                      | Esfuerzo |
+| --- | ------------------------------------------------------------------------------------------------------------- | -------- |
+| B1  | 12 de las 13 páginas fijas tienen descripciones de más de 150 caracteres (hasta 208); Google puede cortarlas. | S        |
+| B2  | 9 de las 13 páginas fijas tienen títulos de más de 60 caracteres.                                             | S        |
+| B3  | `/contacto` solo recibe un enlace interno, desde `/precios`.                                                  | S        |
+| B4  | `/facturacion-autonomo-agricola` declara dos veces `FAQPage`.                                                 | S        |
+| B5  | `/registro` repite la marca en el título y tiene dos H1. Es `noindex`, sin impacto SEO.                       | S        |
+| B6  | En cuatro H1 se pegan palabras al leer el texto ("facturasde", "Navarra0€").                                  | S        |
+| B7  | Un artículo dice 2025 en el título y 2026 en el H1.                                                           | S        |
 
 ## Lo que ya funciona
 

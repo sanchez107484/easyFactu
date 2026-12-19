@@ -460,7 +460,7 @@ export function NafacturaHomePage() {
                   </div>
                 </div>
                 <Link
-                  href="/asesoria"
+                  href="/software-para-asesorias"
                   className="inline-flex flex-shrink-0 items-center gap-2 rounded-xl bg-white px-6 py-3 text-base font-bold shadow-lg transition-all hover:bg-slate-100 hover:shadow-xl"
                   style={{ color: brandConfig.colors.highlight }}
                 >
