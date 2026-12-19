@@ -274,7 +274,7 @@ const homepageSoftwareJsonLd = {
 // SEO — Metadata
 // ─────────────────────────────────────────────────────────────────────────────
 export const nafacturaHomeMetadata: Metadata = {
-  title: `Software de facturación Navarra 2027 | Gratis | ${brandConfig.app.name}`,
+  title: `Software de facturación en Navarra, gratis | ${brandConfig.app.name}`,
   description:
     'Programa de facturación para autónomos y pymes de Navarra: facturas en un minuto, IVA e IRPF calculados y código QR. Gratis hasta el 30 de junio de 2027, sin tarjeta.',
   alternates: {
@@ -284,7 +284,7 @@ export const nafacturaHomeMetadata: Metadata = {
     type: 'website',
     locale: 'es_ES',
     url: brandConfig.app.url,
-    title: `Software de facturación Navarra 2027 | Gratis | ${brandConfig.app.name}`,
+    title: `Software de facturación en Navarra, gratis | ${brandConfig.app.name}`,
     description:
       'Programa de facturación para autónomos y pymes de Navarra: facturas en un minuto, IVA e IRPF calculados y código QR. Gratis hasta el 30 de junio de 2027, sin tarjeta.',
     siteName: brandConfig.app.name,
@@ -299,7 +299,7 @@ export const nafacturaHomeMetadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: `Software de facturación Navarra 2027 | Gratis | ${brandConfig.app.name}`,
+    title: `Software de facturación en Navarra, gratis | ${brandConfig.app.name}`,
     description:
       'Programa de facturación para autónomos y pymes de Navarra: facturas en un minuto, IVA e IRPF calculados y código QR. Gratis hasta el 30 de junio de 2027, sin tarjeta.',
     images: [`${brandConfig.app.url}${brandConfig.app.ogImage}`],
@@ -953,7 +953,7 @@ export function NafacturaHomePage() {
           },
           {
             href: '/mejor-software-facturacion-navarra',
-            label: 'Mejor software Navarra 2027',
+            label: 'Comparativa de programas en Navarra',
             description: 'Comparativa de los 4 mejores programas para autónomos navarros',
           },
           {

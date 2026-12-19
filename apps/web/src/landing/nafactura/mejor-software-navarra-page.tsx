@@ -11,11 +11,11 @@ import { FORAL_FAQ, FORAL_REVIEWED_AT } from '@/lib/navarra-foral';
 // Metadata
 // ─────────────────────────────────────────────────────────────────────────────
 export const nafacturaMejorSoftwareMetadata: Metadata = {
-  title: `Mejor software de facturación para autónomos navarros 2027 | ${brandConfig.app.name}`,
-  description: `Comparativa de los mejores programas de facturación para autónomos y pymes de Navarra en 2027: precio, facilidad de uso y soporte. ${brandConfig.app.name} gratis hasta el 30 de junio de 2027.`,
+  title: `Mejores programas de facturación en Navarra: comparativa | ${brandConfig.app.name}`,
+  description: `Comparamos programas de facturación para autónomos y pymes de Navarra: precio, facilidad de uso y soporte. La publica ${brandConfig.app.name}, uno de los comparados.`,
   alternates: { canonical: `${brandConfig.app.url}/mejor-software-facturacion-navarra` },
   openGraph: {
-    title: `Mejor software de facturación para autónomos navarros 2027 | ${brandConfig.app.name}`,
+    title: `Mejores programas de facturación en Navarra: comparativa | ${brandConfig.app.name}`,
     description: `Comparativa completa de programas de facturación para autónomos de Navarra: precio, facilidad de uso y soporte.`,
     url: `${brandConfig.app.url}/mejor-software-facturacion-navarra`,
     type: 'website',
@@ -26,13 +26,13 @@ export const nafacturaMejorSoftwareMetadata: Metadata = {
         url: `${brandConfig.app.url}${brandConfig.app.ogImage}`,
         width: 1200,
         height: 630,
-        alt: `Mejor software facturación Navarra — Comparativa 2027 | ${brandConfig.app.name}`,
+        alt: `Comparativa de programas de facturación en Navarra | ${brandConfig.app.name}`,
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: `Mejor software facturación autónomos Navarra 2027 | ${brandConfig.app.name}`,
+    title: `Mejores programas de facturación en Navarra: comparativa | ${brandConfig.app.name}`,
     description:
       'Comparativa completa de programas de facturación para Navarra. Gratis hasta el 30 de junio de 2027.',
     images: [`${brandConfig.app.url}${brandConfig.app.ogImage}`],
@@ -46,7 +46,7 @@ export const nafacturaMejorSoftwareMetadata: Metadata = {
 const articleJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
-  headline: 'Mejor software de facturación para autónomos navarros 2027: comparativa completa',
+  headline: 'Mejores programas de facturación en Navarra: comparativa',
   description:
     'Comparativa de los mejores programas de facturación para autónomos y pymes navarras, por precio, facilidad de uso y soporte.',
   url: `${brandConfig.app.url}/mejor-software-facturacion-navarra`,
@@ -73,7 +73,7 @@ const breadcrumbJsonLd = {
     {
       '@type': 'ListItem',
       position: 2,
-      name: 'Mejor software facturación Navarra',
+      name: 'Comparativa de programas de facturación en Navarra',
       item: `${brandConfig.app.url}/mejor-software-facturacion-navarra`,
     },
   ],
@@ -146,7 +146,7 @@ const SOFTWARE_LIST = [
 
 const FAQS = [
   {
-    q: `¿Cuál es el mejor software de facturación para autónomos en Navarra en 2027?`,
+    q: `¿Cuál es el mejor software de facturación para autónomos en Navarra?`,
     a: `Depende de lo que necesites. Si quieres facturar de forma sencilla y tributas en Navarra, ${brandConfig.app.name} está pensado para ti y es gratuito hasta el 30 de junio de 2027. Si necesitas CRM, inventario o RRHH, te encaja mejor un ERP como Holded. Esta comparativa la publica ${brandConfig.app.name}.`,
   },
   {
@@ -208,7 +208,7 @@ export function NafacturaMejorSoftwarePage(): React.JSX.Element {
                   </Link>
                 </li>
                 <li aria-hidden="true">/</li>
-                <li className="font-medium text-slate-700">Mejor software Navarra 2027</li>
+                <li className="font-medium text-slate-700">Comparativa de programas</li>
               </ol>
             </nav>
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700">
@@ -219,8 +219,8 @@ export function NafacturaMejorSoftwarePage(): React.JSX.Element {
               data-speakable
               className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl"
             >
-              Mejor software de facturación para{' '}
-              <span className="text-red-600">autónomos navarros</span> en 2027
+              Mejores programas de facturación para{' '}
+              <span className="text-red-600">autónomos navarros</span>: comparativa
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-500">
               Comparativa honesta de los programas de facturación más usados por autónomos y pymes

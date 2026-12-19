@@ -146,7 +146,7 @@ const nafacturaNavarraItems = [
   },
   {
     href: '/mejor-software-facturacion-navarra',
-    label: 'Mejor software Navarra 2027',
+    label: 'Comparativa de programas en Navarra',
     description: 'Comparativa de los 4 mejores programas',
     icon: Award,
   },

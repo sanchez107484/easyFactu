@@ -25,7 +25,7 @@ import { faqPageJsonLd } from '@/lib/structured-data';
 import { ForalFaqList, ForalSources, JsonLdScripts } from './foral-sections';
 
 const PAGE_URL = `${brandConfig.app.url}/verifactu`;
-const PAGE_TITLE = '¿Es obligatorio VeriFactu en Navarra? Guía 2027';
+const PAGE_TITLE = '¿Es obligatorio VeriFactu en Navarra? A quién se aplica';
 const PAGE_DESCRIPTION =
   'VeriFactu no se aplica, con carácter general, a quien tributa en la Hacienda Foral de Navarra. Te explicamos a quién sí obliga, qué es NaTicket y qué hacer hoy.';
 
@@ -138,7 +138,7 @@ const RELATED_LINKS = [
   },
   {
     href: '/mejor-software-facturacion-navarra',
-    label: 'Mejor software de facturación Navarra',
+    label: 'Comparativa de programas en Navarra',
     description: 'Comparativa de 4 programas para autónomos navarros',
   },
   {
