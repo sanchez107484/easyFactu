@@ -11,6 +11,7 @@ const BRAND = process.env.NEXT_PUBLIC_BRAND ?? 'novafactura';
 
 // Static dates — avoid regenerating "modified today" on every build
 const UPDATED_RECENT = new Date('2026-05-19');
+const UPDATED_NAFACTURA_AGENCY = new Date('2026-12-19');
 const UPDATED_STABLE = new Date('2025-06-01');
 const UPDATED_VERIFACTU_CALENDAR = new Date(VERIFACTU_CALENDAR_UPDATED_AT.iso);
 // Pages reworked in the October 2026 SEO sprint (HU-12 to HU-17)
@@ -38,9 +39,7 @@ const SHARED_ROUTES: MetadataRoute.Sitemap = [
   entry('/', 1.0, UPDATED_RECENT, 'weekly'),
   entry('/funcionalidades', 0.8),
   entry('/verifactu', 0.9),
-  entry('/asesoria', 0.9),
-  entry('/software-para-asesorias', 0.85, UPDATED_OCTOBER_2026),
-  entry('/asesoria-facturas-clientes', 0.7),
+
   entry('/precios', 0.8, UPDATED_OCTOBER_2026),
   // /blog is added in sitemap() with its real lastmod (latest Sanity post).
   // Excluded on purpose: /login and /registro (noindex) and the legal pages
@@ -52,6 +51,9 @@ const SHARED_ROUTES: MetadataRoute.Sitemap = [
 const BRAND_ROUTES: Partial<Record<string, MetadataRoute.Sitemap>> = {
   novafactura: [
     entry('/contacto', 0.6, UPDATED_STABLE),
+    entry('/asesoria', 0.9),
+    entry('/asesoria-facturas-clientes', 0.7),
+    entry('/software-para-asesorias', 0.85, UPDATED_OCTOBER_2026),
     entry('/facturacion-online', 0.9),
     entry('/factura-electronica', 0.85, UPDATED_OCTOBER_2026),
     entry('/factura-electronica/facturae', 0.7, UPDATED_OCTOBER_2026),
@@ -72,6 +74,7 @@ const BRAND_ROUTES: Partial<Record<string, MetadataRoute.Sitemap>> = {
   nafactura: [
     entry('/contacto', 0.6, UPDATED_STABLE),
     entry('/naticket', 0.95),
+    entry('/software-para-asesorias', 0.95, UPDATED_NAFACTURA_AGENCY),
     entry('/alternativa-holded-navarra', 0.8),
     entry('/mejor-software-facturacion-navarra', 0.8),
     entry('/software-facturacion-pamplona', 0.75),

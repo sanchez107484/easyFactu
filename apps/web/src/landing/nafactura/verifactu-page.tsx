@@ -147,7 +147,7 @@ const RELATED_LINKS = [
     description: `Desde ${formatPrice(PRICING.starter.monthly)}€/mes. Gratis hasta el 30 de junio de 2027.`,
   },
   {
-    href: '/asesoria',
+    href: '/software-para-asesorias',
     label: 'Para asesorías en Navarra',
     description: 'Gestiona la facturación de todos tus clientes navarros',
   },
