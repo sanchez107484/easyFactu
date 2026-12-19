@@ -4,21 +4,16 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import Image from 'next/image';
 import { brandConfig } from '@easyfactura/brand-config';
 import {
-  Users,
   FileText,
-  Building2,
-  TrendingUp,
   Shield,
   RefreshCw,
   LogOut,
   CheckCircle2,
   XCircle,
   AlertTriangle,
-  Activity,
   UserCheck,
   Zap,
   CreditCard,
-  BarChart3,
   Clock,
   Search,
   X,
@@ -27,70 +22,15 @@ import {
   EyeOff,
   Trash2,
 } from 'lucide-react';
+import { PartnerKpis } from '@/components/partner/partner-kpis';
+import { PartnerMonthlyHistory } from '@/components/partner/partner-monthly-history';
+import type { PartnerStats } from '@/components/partner/types';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-interface GrowthSeries {
-  startDate: string;
-  endDate: string;
-  users: Array<{ date: string; count: number }>;
-  invoices: Array<{ date: string; count: number }>;
-}
-
-interface PartnerStats {
-  users: {
-    total: number;
-    verified: number;
-    unverified: number;
-    newThisWeek: number;
-    newThisMonth: number;
-  };
-  tenants: {
-    total: number;
-    active: number;
-    inactive: number;
-    setupCompleted: number;
-    byPlan: { FREE: number; BASIC: number; PROFESSIONAL: number };
-    byType: { INDIVIDUAL: number; BUSINESS: number; AGENCY: number; COLLABORATIVE: number };
-  };
-  invoices: {
-    total: number;
-    thisWeek: number;
-    thisMonth: number;
-    byStatus: Record<string, number>;
-    totalAmount: number;
-    thisMonthAmount: number;
-  };
-  verifactu: {
-    tenantsWithCertificate: number;
-    totalSent: number;
-  };
-  growth: {
-    currentPeriod: GrowthSeries;
-    previousPeriod: GrowthSeries;
-  };
-  recentTenants: Array<{
-    id: string;
-    businessName: string;
-    email: string;
-    planTier: string;
-    accountType: string;
-    setupCompleted: boolean;
-    createdAt: string;
-    invoiceCount: number;
-    customerCount: number;
-    productCount: number;
-    recurringInvoiceCount: number;
-    expenseCount: number;
-    agencyName: string | null;
-    lastUserActivityAt: string | null;
-  }>;
-  generatedAt: string;
-}
-
-type PlanFilter = 'ALL' | 'FREE' | 'BASIC' | 'PROFESSIONAL';
+type PlanFilter = 'ALL' | 'BASIC' | 'PROFESSIONAL';
 type TypeFilter = 'ALL' | 'INDIVIDUAL' | 'BUSINESS' | 'AGENCY' | 'COLLABORATIVE';
-type QuickFilter = 'sinSetup' | 'soloPago';
+type QuickFilter = 'sinSetup';
 
 interface FilterState {
   search: string;
@@ -109,16 +49,11 @@ interface SortState {
 const STORAGE_KEY = 'partner_key';
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1';
 
-const PERIODS = [
-  { label: '7d', days: 7 },
-  { label: '30d', days: 30 },
-  { label: '45d', days: 45 },
-  { label: '3 meses', days: 90 },
-  { label: '6 meses', days: 180 },
-  { label: '1 año', days: 365 },
-] as const;
+const PLAN_ORDER: Record<string, number> = { BASIC: 1, PROFESSIONAL: 2 };
 
-const PLAN_ORDER: Record<string, number> = { FREE: 0, BASIC: 1, PROFESSIONAL: 2 };
+function planRank(tier: string | null): number {
+  return tier ? (PLAN_ORDER[tier] ?? 0) : 0;
+}
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -144,17 +79,13 @@ function fmtDateTime(iso: string) {
   });
 }
 
-function fmtDateShort(iso: string) {
-  return new Date(iso).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
-}
-
 function pct(num: number, denom: number): string {
   if (!denom) return '0%';
   return `${Math.round((num / denom) * 100)}%`;
 }
 
-async function fetchStats(key: string, days: number): Promise<PartnerStats> {
-  const res = await fetch(`${API_URL}/partner/stats?days=${days}`, {
+async function fetchStats(key: string): Promise<PartnerStats> {
+  const res = await fetch(`${API_URL}/partner/stats`, {
     headers: { Authorization: `Bearer ${key}` },
     cache: 'no-store',
   });
@@ -169,45 +100,6 @@ async function apiDeleteTenant(key: string, tenantId: string): Promise<void> {
     headers: { Authorization: `Bearer ${key}` },
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-}
-
-// ── KpiCard ────────────────────────────────────────────────────────────────────
-
-function KpiCard({
-  icon: Icon,
-  label,
-  value,
-  sub,
-  color = 'blue',
-}: {
-  icon: React.ElementType;
-  label: string;
-  value: string | number;
-  sub?: string;
-  color?: 'blue' | 'green' | 'purple' | 'orange' | 'indigo' | 'cyan';
-}) {
-  const iconColors: Record<string, string> = {
-    blue: 'bg-blue-500/20 text-blue-400',
-    green: 'bg-emerald-500/20 text-emerald-400',
-    purple: 'bg-purple-500/20 text-purple-400',
-    orange: 'bg-orange-500/20 text-orange-400',
-    indigo: 'bg-indigo-500/20 text-indigo-400',
-    cyan: 'bg-cyan-500/20 text-cyan-400',
-  };
-  return (
-    <div className="rounded-2xl border border-white/5 bg-gray-900 p-5 shadow-sm">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="truncate text-sm text-gray-400">{label}</p>
-          <p className="mt-1 text-2xl font-bold text-white sm:text-3xl">{value}</p>
-          {sub && <p className="mt-1 text-xs text-gray-500">{sub}</p>}
-        </div>
-        <div className={`shrink-0 rounded-xl p-2.5 ${iconColors[color]}`}>
-          <Icon className="h-5 w-5" />
-        </div>
-      </div>
-    </div>
-  );
 }
 
 // ── HealthBadge ───────────────────────────────────────────────────────────────
@@ -282,194 +174,6 @@ function PlanBar({
   );
 }
 
-// ── DualLineChart (GSC-style) ─────────────────────────────────────────────────
-
-function DualLineChart({
-  current,
-  previous,
-  color,
-  gradientId,
-  currentLabel,
-  previousLabel,
-  icon: Icon,
-  title,
-  subtitle,
-}: {
-  current: Array<{ date: string; count: number }>;
-  previous: Array<{ date: string; count: number }>;
-  color: string;
-  gradientId: string;
-  currentLabel: string;
-  previousLabel: string;
-  icon: React.ElementType;
-  title: string;
-  subtitle: string;
-}) {
-  const W = 400;
-  const H = 140;
-  const padX = 6;
-  const padY = 8;
-
-  const allCounts = [...current.map((d) => d.count), ...previous.map((d) => d.count)];
-  const max = Math.max(...allCounts, 1);
-
-  function toPoints(data: Array<{ date: string; count: number }>) {
-    if (!data.length) return [];
-    return data.map((d, i) => ({
-      x: padX + (i / Math.max(data.length - 1, 1)) * (W - padX * 2),
-      y: padY + (1 - d.count / max) * (H - padY * 2),
-      count: d.count,
-    }));
-  }
-
-  function buildPath(pts: ReturnType<typeof toPoints>) {
-    if (!pts.length) return '';
-    return pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-  }
-
-  const curPts = toPoints(current);
-  const prevPts = toPoints(previous);
-  const curPath = buildPath(curPts);
-  const prevPath = buildPath(prevPts);
-  const areaPath =
-    curPath && curPts.length > 1
-      ? `${curPath} L${curPts[curPts.length - 1].x.toFixed(1)},${H} L${curPts[0].x.toFixed(1)},${H} Z`
-      : '';
-
-  const curTotal = current.reduce((s, d) => s + d.count, 0);
-  const prevTotal = previous.reduce((s, d) => s + d.count, 0);
-  const delta = prevTotal > 0 ? Math.round(((curTotal - prevTotal) / prevTotal) * 100) : null;
-  const positive = delta !== null && delta >= 0;
-
-  const gridYs = [0.25, 0.5, 0.75].map((f) => (padY + (1 - f) * (H - padY * 2)).toFixed(1));
-
-  const noData = !current.length && !previous.length;
-
-  return (
-    <div className="rounded-2xl border border-white/5 bg-gray-900 p-5">
-      {/* Header */}
-      <div className="mb-5 flex items-center gap-2.5">
-        <div className="rounded-lg p-2" style={{ background: `${color}22` }}>
-          <Icon className="h-4 w-4" style={{ color }} />
-        </div>
-        <div>
-          <h3 className="font-semibold text-white">{title}</h3>
-          <p className="text-xs text-gray-500">{subtitle}</p>
-        </div>
-      </div>
-
-      {/* Hero stat */}
-      <div className="mb-1 flex items-end gap-3">
-        <span className="text-4xl font-extrabold leading-none tabular-nums text-white">
-          {fmt(curTotal)}
-        </span>
-        {delta !== null ? (
-          <span
-            className={`mb-0.5 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${
-              positive ? 'bg-emerald-900/40 text-emerald-400' : 'bg-red-900/40 text-red-400'
-            }`}
-          >
-            {positive ? '▲' : '▼'} {Math.abs(delta)}%
-            <span className="font-normal opacity-60">vs anterior</span>
-          </span>
-        ) : (
-          <span className="mb-0.5 rounded-full bg-gray-800 px-2.5 py-1 text-xs text-gray-600">
-            sin datos anteriores
-          </span>
-        )}
-      </div>
-
-      {/* Period comparison row */}
-      <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs">
-        <div className="flex items-center gap-1.5">
-          <span
-            className="inline-block h-[2px] w-4 rounded-full"
-            style={{ backgroundColor: color }}
-          />
-          <span className="text-gray-300">{currentLabel}</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <svg width="14" height="4" className="shrink-0">
-            <line
-              x1="0"
-              y1="2"
-              x2="14"
-              y2="2"
-              stroke="#4b5563"
-              strokeWidth="2"
-              strokeDasharray="4 2"
-            />
-          </svg>
-          <span className="text-gray-500">
-            {previousLabel}
-            {' · '}
-            <strong className="text-gray-400">{fmt(prevTotal)}</strong>
-          </span>
-        </div>
-      </div>
-
-      {/* Chart */}
-      {noData ? (
-        <div className="flex h-28 items-center justify-center rounded-xl bg-gray-800/40 text-sm text-gray-600">
-          Sin datos para este período
-        </div>
-      ) : (
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={color} stopOpacity="0.2" />
-              <stop offset="100%" stopColor={color} stopOpacity="0" />
-            </linearGradient>
-          </defs>
-
-          {/* Grid lines */}
-          {gridYs.map((y) => (
-            <line key={y} x1={padX} y1={y} x2={W - padX} y2={y} stroke="#1f2937" strokeWidth="1" />
-          ))}
-
-          {/* Previous period */}
-          {prevPath && (
-            <path
-              d={prevPath}
-              fill="none"
-              stroke="#374151"
-              strokeWidth="1.5"
-              strokeDasharray="5 4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          )}
-
-          {/* Current period */}
-          {areaPath && <path d={areaPath} fill={`url(#${gradientId})`} />}
-          {curPath && (
-            <path
-              d={curPath}
-              fill="none"
-              stroke={color}
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          )}
-
-          {/* End dot */}
-          {curPts.length > 0 && (
-            <circle
-              cx={curPts[curPts.length - 1].x}
-              cy={curPts[curPts.length - 1].y}
-              r="4"
-              fill={color}
-              stroke="#111827"
-              strokeWidth="2"
-            />
-          )}
-        </svg>
-      )}
-    </div>
-  );
-}
-
 // ── SortableHeader ────────────────────────────────────────────────────────────
 
 function SortableHeader({
@@ -507,7 +211,6 @@ function SortableHeader({
 
 const PLAN_OPTIONS: Array<{ value: PlanFilter; label: string }> = [
   { value: 'ALL', label: 'Todos' },
-  { value: 'FREE', label: 'FREE' },
   { value: 'BASIC', label: 'BASIC' },
   { value: 'PROFESSIONAL', label: 'PRO' },
 ];
@@ -623,18 +326,6 @@ function FilterBar({
           Sin setup
         </button>
 
-        {/* Quick: Solo de pago */}
-        <button
-          onClick={() => toggleQuick('soloPago')}
-          className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
-            filter.quick.has('soloPago')
-              ? 'border-cyan-500/50 bg-cyan-900/30 text-cyan-300'
-              : 'border-gray-800 bg-gray-900 text-gray-400 hover:text-gray-200'
-          }`}
-        >
-          Solo de pago
-        </button>
-
         {/* Reset */}
         {hasActiveFilters && (
           <button
@@ -664,7 +355,7 @@ function LoginForm({ onSuccess }: { onSuccess: (key: string) => void }) {
     setLoading(true);
     setError('');
     try {
-      await fetchStats(key.trim(), 30);
+      await fetchStats(key.trim());
       localStorage.setItem(STORAGE_KEY, key.trim());
       onSuccess(key.trim());
     } catch {
@@ -742,16 +433,12 @@ const ACCOUNT_TYPE_LABEL: Record<string, string> = {
 function Dashboard({
   stats,
   partnerKey,
-  selectedDays,
-  onPeriodChange,
   onRefresh,
   onLogout,
   refreshing,
 }: {
   stats: PartnerStats;
   partnerKey: string;
-  selectedDays: number;
-  onPeriodChange: (days: number) => void;
   onRefresh: () => void;
   onLogout: () => void;
   refreshing: boolean;
@@ -788,16 +475,7 @@ function Dashboard({
   }
 
   const totalTenants = stats.tenants.total;
-  const payingTenants = stats.tenants.byPlan.BASIC + stats.tenants.byPlan.PROFESSIONAL;
-  const payingRate = pct(payingTenants, totalTenants);
   const verifactuRate = pct(stats.verifactu.tenantsWithCertificate, totalTenants);
-  const avgInvoicesPerTenant =
-    totalTenants > 0 ? Math.round(stats.invoices.total / totalTenants) : 0;
-
-  const { currentPeriod, previousPeriod } = stats.growth;
-  const currentLabel = `${fmtDateShort(currentPeriod.startDate)} – ${fmtDateShort(currentPeriod.endDate)}`;
-  const previousLabel = `${fmtDateShort(previousPeriod.startDate)} – ${fmtDateShort(previousPeriod.endDate)}`;
-
   const filteredTenants = useMemo(() => {
     const filtered = stats.recentTenants.filter((t) => {
       const q = filter.search.toLowerCase();
@@ -815,7 +493,7 @@ function Dashboard({
       let cmp = 0;
       if (col === 'businessName') cmp = a.businessName.localeCompare(b.businessName, 'es');
       else if (col === 'email') cmp = a.email.localeCompare(b.email, 'es');
-      else if (col === 'plan') cmp = (PLAN_ORDER[a.planTier] ?? 0) - (PLAN_ORDER[b.planTier] ?? 0);
+      else if (col === 'plan') cmp = planRank(a.planTier) - planRank(b.planTier);
       else if (col === 'accountType') cmp = a.accountType.localeCompare(b.accountType, 'es');
       else if (col === 'invoiceCount') cmp = a.invoiceCount - b.invoiceCount;
       else if (col === 'recurringInvoiceCount')
@@ -888,51 +566,23 @@ function Dashboard({
           <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-gray-500">
             Métricas clave
           </p>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            <KpiCard
-              icon={Users}
-              label="Usuarios"
-              value={fmt(stats.users.total)}
-              sub={`+${fmt(stats.users.newThisMonth)} este mes`}
-              color="blue"
-            />
-            <KpiCard
-              icon={Building2}
-              label="Empresas"
-              value={fmt(totalTenants)}
-              sub={`${fmt(stats.tenants.active)} activas`}
-              color="purple"
-            />
-            <KpiCard
-              icon={FileText}
-              label="Facturas emitidas"
-              value={fmt(stats.invoices.total)}
-              sub={`+${fmt(stats.invoices.thisMonth)} este mes`}
-              color="green"
-            />
-            <KpiCard
-              icon={CreditCard}
-              label="Clientes de pago"
-              value={fmt(payingTenants)}
-              sub={`${payingRate} del total`}
-              color="cyan"
-            />
-            <KpiCard
-              icon={BarChart3}
-              label="Fact. por empresa"
-              value={fmt(avgInvoicesPerTenant)}
-              sub="media acumulada"
-              color="indigo"
-            />
-          </div>
+          <PartnerKpis stats={stats} />
         </section>
 
-        {/* ── 2. SALUD ── */}
+        {/* ── 2. HISTÓRICO MENSUAL ── */}
+        <section>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-gray-500">
+            Últimos 12 meses
+          </p>
+          <PartnerMonthlyHistory data={stats.monthly} />
+        </section>
+
+        {/* ── 3. SALUD ── */}
         <section>
           <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-gray-500">
             Salud del negocio
           </p>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <HealthBadge
               label="Emails verificados"
               num={stats.users.verified}
@@ -946,19 +596,13 @@ function Dashboard({
               threshold={0.5}
             />
             <HealthBadge
-              label="Empresas activas"
+              label="Empresas activas (30 días)"
               num={stats.tenants.active}
               denom={totalTenants}
               threshold={0.4}
             />
             <HealthBadge
-              label="Conversión a pago"
-              num={payingTenants}
-              denom={totalTenants}
-              threshold={0.1}
-            />
-            <HealthBadge
-              label="Adopción VeriFactu"
+              label="Con certificado VeriFactu"
               num={stats.verifactu.tenantsWithCertificate}
               denom={totalTenants}
               threshold={0.2}
@@ -966,129 +610,12 @@ function Dashboard({
           </div>
         </section>
 
-        {/* ── 3. CRECIMIENTO ── */}
-        <section>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">
-              Crecimiento
-            </p>
-            <div className="flex items-center gap-0.5 rounded-xl border border-gray-800 bg-gray-900 p-1">
-              {PERIODS.map(({ label, days }) => (
-                <button
-                  key={days}
-                  onClick={() => onPeriodChange(days)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                    selectedDays === days
-                      ? 'bg-blue-600 text-white shadow'
-                      : 'text-gray-400 hover:text-gray-200'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <DualLineChart
-              icon={Users}
-              title="Nuevos usuarios"
-              subtitle="Registros diarios"
-              current={currentPeriod.users}
-              previous={previousPeriod.users}
-              color="#3b82f6"
-              gradientId="usersGrad"
-              currentLabel={currentLabel}
-              previousLabel={previousLabel}
-            />
-            <DualLineChart
-              icon={TrendingUp}
-              title="Facturas emitidas"
-              subtitle="Confirmadas por día"
-              current={currentPeriod.invoices}
-              previous={previousPeriod.invoices}
-              color="#10b981"
-              gradientId="invoicesGrad"
-              currentLabel={currentLabel}
-              previousLabel={previousLabel}
-            />
-          </div>
-        </section>
-
-        {/* ── Aviso período ── */}
-        <div className="flex items-start gap-2 rounded-xl border border-gray-800 bg-gray-900/50 px-4 py-3 text-xs text-gray-500">
-          <span className="mt-0.5 shrink-0 text-gray-600">ℹ</span>
-          <span>
-            Las secciones siguientes (adquisición, actividad, monetización y VeriFactu) muestran
-            datos <strong className="text-gray-400">acumulados totales</strong> y no cambian al
-            seleccionar un período de crecimiento. Solo los gráficos de arriba reflejan el período
-            seleccionado.
-          </span>
-        </div>
-
-        {/* ── 4. ADQUISICIÓN + ACTIVIDAD ── */}
+        {/* ── 4. DISTRIBUCIÓN ── */}
         <section className="grid gap-4 lg:grid-cols-3">
           <div className="rounded-2xl border border-white/5 bg-gray-900 p-5">
             <div className="mb-4 flex items-center gap-2">
-              <Users className="h-5 w-5 text-blue-400" />
-              <h3 className="font-semibold text-white">Adquisición de usuarios</h3>
-            </div>
-            <div className="space-y-3">
-              {[
-                { label: 'Esta semana', value: stats.users.newThisWeek, color: 'text-blue-400' },
-                { label: 'Este mes', value: stats.users.newThisMonth, color: 'text-blue-300' },
-                {
-                  label: 'Email verificado',
-                  value: stats.users.verified,
-                  color: 'text-emerald-400',
-                },
-                { label: 'Sin verificar', value: stats.users.unverified, color: 'text-orange-400' },
-                { label: 'Total acumulado', value: stats.users.total, color: 'text-white' },
-              ].map(({ label, value, color }) => (
-                <div key={label} className="flex items-center justify-between text-sm">
-                  <span className="text-gray-400">{label}</span>
-                  <span className={`font-bold ${color}`}>{fmt(value)}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-white/5 bg-gray-900 p-5">
-            <div className="mb-4 flex items-center gap-2">
-              <Activity className="h-5 w-5 text-purple-400" />
-              <h3 className="font-semibold text-white">Estado de empresas</h3>
-            </div>
-            <div className="space-y-3">
-              {[
-                { label: 'Total registradas', value: totalTenants, color: 'text-white' },
-                {
-                  label: 'Activas (período)',
-                  value: stats.tenants.active,
-                  color: 'text-emerald-400',
-                },
-                { label: 'Inactivas', value: stats.tenants.inactive, color: 'text-gray-500' },
-                {
-                  label: 'Setup completado',
-                  value: stats.tenants.setupCompleted,
-                  color: 'text-blue-400',
-                },
-                {
-                  label: 'Sin completar',
-                  value: totalTenants - stats.tenants.setupCompleted,
-                  color: 'text-orange-400',
-                },
-              ].map(({ label, value, color }) => (
-                <div key={label} className="flex items-center justify-between text-sm">
-                  <span className="text-gray-400">{label}</span>
-                  <span className={`font-bold ${color}`}>{fmt(value)}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-white/5 bg-gray-900 p-5">
-            <div className="mb-4 flex items-center gap-2">
               <FileText className="h-5 w-5 text-emerald-400" />
-              <h3 className="font-semibold text-white">Actividad de facturación</h3>
+              <h3 className="font-semibold text-white">Facturas por estado</h3>
             </div>
             <div className="space-y-3">
               {[
@@ -1106,38 +633,26 @@ function Dashboard({
                 </div>
               ))}
             </div>
-            <div className="mt-3 border-t border-gray-800 pt-3">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-gray-500">Esta semana</span>
-                <span className="font-semibold text-white">+{fmt(stats.invoices.thisWeek)}</span>
-              </div>
-            </div>
           </div>
-        </section>
 
-        {/* ── 5. MONETIZACIÓN ── */}
-        <section className="grid gap-4 lg:grid-cols-2">
           <div className="rounded-2xl border border-white/5 bg-gray-900 p-5">
             <div className="mb-5 flex items-start justify-between">
               <div className="flex items-center gap-2">
                 <CreditCard className="h-5 w-5 text-cyan-400" />
                 <h3 className="font-semibold text-white">Distribución por plan</h3>
               </div>
-              <span className="rounded-full bg-cyan-900/40 px-2.5 py-0.5 text-xs font-semibold text-cyan-300">
-                {payingRate} de pago
-              </span>
             </div>
             <div className="space-y-4">
               <PlanBar
                 label="BASIC"
-                value={stats.tenants.byPlan.BASIC}
+                value={stats.tenants.byPlan.BASIC ?? 0}
                 max={totalTenants}
                 colorClass="bg-blue-500"
                 badgeClass="bg-blue-900/50 text-blue-300"
               />
               <PlanBar
                 label="PROFESSIONAL"
-                value={stats.tenants.byPlan.PROFESSIONAL}
+                value={stats.tenants.byPlan.PROFESSIONAL ?? 0}
                 max={totalTenants}
                 colorClass="bg-purple-500"
                 badgeClass="bg-purple-900/50 text-purple-300"
@@ -1153,28 +668,28 @@ function Dashboard({
             <div className="space-y-4">
               <PlanBar
                 label="Autónomos"
-                value={stats.tenants.byType.INDIVIDUAL}
+                value={stats.tenants.byType.INDIVIDUAL ?? 0}
                 max={totalTenants}
                 colorClass="bg-orange-500"
                 badgeClass="bg-orange-900/50 text-orange-300"
               />
               <PlanBar
                 label="Empresas"
-                value={stats.tenants.byType.BUSINESS}
+                value={stats.tenants.byType.BUSINESS ?? 0}
                 max={totalTenants}
                 colorClass="bg-blue-500"
                 badgeClass="bg-blue-900/50 text-blue-300"
               />
               <PlanBar
                 label="Asesorías"
-                value={stats.tenants.byType.AGENCY}
+                value={stats.tenants.byType.AGENCY ?? 0}
                 max={totalTenants}
                 colorClass="bg-emerald-500"
                 badgeClass="bg-emerald-900/50 text-emerald-300"
               />
               <PlanBar
                 label="Colaborativos"
-                value={stats.tenants.byType.COLLABORATIVE}
+                value={stats.tenants.byType.COLLABORATIVE ?? 0}
                 max={totalTenants}
                 colorClass="bg-purple-500"
                 badgeClass="bg-purple-900/50 text-purple-300"
@@ -1183,7 +698,7 @@ function Dashboard({
           </div>
         </section>
 
-        {/* ── 6. VERIFACTU ── */}
+        {/* ── 5. VERIFACTU ── */}
         <section>
           <div className="rounded-2xl border border-indigo-900/40 bg-indigo-950/30 p-5">
             <div className="mb-5 flex items-center gap-2">
@@ -1199,9 +714,9 @@ function Dashboard({
               </div>
               <div className="rounded-xl bg-gray-900 p-4 text-center">
                 <p className="text-3xl font-bold text-emerald-400">
-                  {fmt(stats.verifactu.totalSent)}
+                  {fmt(stats.verifactu.accepted)}
                 </p>
-                <p className="mt-1 text-xs text-gray-400">Facturas enviadas a la AEAT</p>
+                <p className="mt-1 text-xs text-gray-400">Facturas aceptadas por la AEAT</p>
               </div>
               <div className="rounded-xl bg-gray-900 p-4">
                 <p className="mb-2 text-xs text-gray-400">Tasa de adopción</p>
@@ -1217,11 +732,11 @@ function Dashboard({
           </div>
         </section>
 
-        {/* ── 7. TABLA DE EMPRESAS ── */}
+        {/* ── 6. TABLA DE EMPRESAS ── */}
         <section>
           <div className="mb-4 flex items-center gap-2">
             <UserCheck className="h-5 w-5 text-purple-400" />
-            <h3 className="font-semibold text-white">Empresas registradas</h3>
+            <h3 className="font-semibold text-white">Últimas 100 empresas registradas</h3>
             <div className="ml-auto flex items-center gap-1.5 rounded-full border border-white/5 bg-gray-900 px-3 py-1 text-xs text-gray-400">
               <Clock className="h-3.5 w-3.5" />
               Haz clic en cualquier columna para ordenar
@@ -1299,7 +814,7 @@ function Dashboard({
                                   : 'bg-gray-700 text-gray-400'
                             }`}
                           >
-                            {t.planTier === 'PROFESSIONAL' ? 'PRO' : t.planTier}
+                            {t.planTier === 'PROFESSIONAL' ? 'PRO' : (t.planTier ?? '—')}
                           </span>
                         </td>
                         <td className="px-4 py-3 text-center text-xs text-gray-400">
@@ -1433,15 +948,14 @@ function Dashboard({
 export default function PartnerPage() {
   const [partnerKey, setPartnerKey] = useState<string | null>(null);
   const [stats, setStats] = useState<PartnerStats | null>(null);
-  const [selectedDays, setSelectedDays] = useState(30);
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
 
-  const loadStats = useCallback(async (key: string, days: number) => {
+  const loadStats = useCallback(async (key: string) => {
     setRefreshing(true);
     setError('');
     try {
-      const data = await fetchStats(key, days);
+      const data = await fetchStats(key);
       setStats(data);
     } catch {
       setError('No se pudieron cargar las estadísticas.');
@@ -1455,14 +969,14 @@ export default function PartnerPage() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       setPartnerKey(saved);
-      loadStats(saved, 30);
+      loadStats(saved);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function handleLoginSuccess(key: string) {
     setPartnerKey(key);
-    loadStats(key, selectedDays);
+    loadStats(key);
   }
 
   function handleLogout() {
@@ -1472,12 +986,7 @@ export default function PartnerPage() {
   }
 
   function handleRefresh() {
-    if (partnerKey) loadStats(partnerKey, selectedDays);
-  }
-
-  function handlePeriodChange(days: number) {
-    setSelectedDays(days);
-    if (partnerKey) loadStats(partnerKey, days);
+    if (partnerKey) loadStats(partnerKey);
   }
 
   if (!partnerKey) return <LoginForm onSuccess={handleLoginSuccess} />;
@@ -1511,8 +1020,6 @@ export default function PartnerPage() {
     <Dashboard
       stats={stats!}
       partnerKey={partnerKey}
-      selectedDays={selectedDays}
-      onPeriodChange={handlePeriodChange}
       onRefresh={handleRefresh}
       onLogout={handleLogout}
       refreshing={refreshing}
