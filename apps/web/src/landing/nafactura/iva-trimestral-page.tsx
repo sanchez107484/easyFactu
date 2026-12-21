@@ -77,6 +77,11 @@ const FAQS = [
 
 const RELATED_LINKS = [
   {
+    href: '/modelo-130-navarra',
+    label: 'Modelo 130 en Navarra',
+    description: 'El IRPF trimestral, con los mismos plazos que el F-69',
+  },
+  {
     href: '/naticket',
     label: 'NaTicket Navarra',
     description: 'Qué se sabe y qué falta por publicar',

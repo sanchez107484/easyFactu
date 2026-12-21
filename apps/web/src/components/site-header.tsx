@@ -139,6 +139,12 @@ const nafacturaNavarraItems = [
     icon: FileText,
   },
   {
+    href: '/modelo-130-navarra',
+    label: 'IRPF trimestral: modelo 130',
+    description: 'Quién lo presenta, porcentajes y plazos',
+    icon: FileText,
+  },
+  {
     href: '/alternativa-holded-navarra',
     label: 'Alternativa a Holded',
     description: 'Por qué los navarros prefieren NaFactura',

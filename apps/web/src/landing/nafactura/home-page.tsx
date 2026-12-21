@@ -891,6 +891,11 @@ export function NafacturaHomePage() {
             description: 'Plazos de cada trimestre y cómo presentarlo en Hacienda Foral',
           },
           {
+            href: '/modelo-130-navarra',
+            label: 'Modelo 130 en Navarra',
+            description: 'El IRPF trimestral del autónomo: porcentajes y plazos',
+          },
+          {
             href: '/naticket',
             label: 'NaTicket Navarra',
             description: 'Qué se sabe del sistema que prepara la Hacienda Foral',

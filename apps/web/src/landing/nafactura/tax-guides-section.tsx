@@ -6,7 +6,7 @@ import { FORAL_FAQ } from '@/lib/navarra-foral';
 /**
  * Homepage section that links to the Navarra tax guides.
  * Each link text is the search its page targets (docs/seo, task T3): keep them aligned
- * with the page titles, and add the modelo 130 guide here once it is published.
+ * with the page titles.
  */
 const TAX_GUIDES = [
   {
@@ -14,6 +14,11 @@ const TAX_GUIDES = [
     label: 'IVA trimestral en Navarra (F-69)',
     description:
       'Quién lo presenta, plazos de cada trimestre y cómo presentarlo en Hacienda Foral.',
+  },
+  {
+    href: '/modelo-130-navarra',
+    label: 'Modelo 130 en Navarra',
+    description: 'El IRPF trimestral del autónomo: quién lo presenta, porcentajes y plazos.',
   },
   {
     href: '/naticket',
@@ -76,7 +81,7 @@ function TaxIntro() {
 
 function TaxGuideLinks() {
   return (
-    <ul className="mt-8 grid gap-4 sm:grid-cols-3">
+    <ul className="mt-8 grid gap-4 sm:grid-cols-2">
       {TAX_GUIDES.map(({ href, label, description }) => (
         <li key={href}>
           <Link
