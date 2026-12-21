@@ -316,7 +316,7 @@ export function NafacturaPreciosPage(): React.JSX.Element {
               >
                 <span className="block text-slate-500 text-2xl font-semibold mb-2 sm:text-3xl">
                   Precio de {brandConfig.app.name} para Navarra
-                </span>
+                </span>{' '}
                 <span className="relative inline-block text-red-600">
                   0€ hasta el 30 de junio de 2027.
                   <svg
