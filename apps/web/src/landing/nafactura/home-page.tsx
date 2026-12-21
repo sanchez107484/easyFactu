@@ -837,6 +837,12 @@ export function NafacturaHomePage() {
               Resolvemos las consultas más frecuentes de autónomos y pymes navarros
             </p>
             <HomeFaqAccordion faqs={faqs} />
+            <p className="mt-8 text-center text-sm text-slate-500">
+              ¿No encuentras tu respuesta?{' '}
+              <Link href="/contacto" className="font-semibold text-red-600 hover:underline">
+                Escríbenos y te contestamos
+              </Link>
+            </p>
           </div>
         </section>
 

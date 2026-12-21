@@ -362,8 +362,7 @@ export function NafacturaSoftwareParaAsesoriasPage() {
               data-speakable
               className="text-4xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-5xl md:text-6xl"
             >
-              Software para asesorías y gestorías en Pamplona y Navarra:
-              <br />
+              Software para asesorías y gestorías en Pamplona y Navarra: <br />
               <span className="text-red-600 dark:text-red-400">
                 todos tus clientes en un solo panel
               </span>

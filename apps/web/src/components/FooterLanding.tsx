@@ -52,6 +52,7 @@ const nafacturaFooterColumns = [
       { href: '/verifactu', label: 'VeriFactu' },
       { href: '/precios', label: 'Precios' },
       { href: '/blog', label: 'Blog' },
+      { href: '/contacto', label: 'Contacto' },
     ],
   },
   {
