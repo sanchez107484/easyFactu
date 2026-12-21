@@ -32,6 +32,7 @@ import {
   HomeAnimatedStats,
   HomeFaqAccordion,
 } from '@/components/home/home-client';
+import { NavarraTaxGuidesSection } from './tax-guides-section';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Data — NaFactura (Hacienda Foral de Navarra)
@@ -41,7 +42,7 @@ const testimonials = [
     name: 'Mikel Iraizoz',
     role: 'Asesor freelance',
     location: 'Pamplona',
-    text: `Llevaba tiempo preocupado por cumplir con Hacienda Navarra. Con ${brandConfig.app.name} me despreocupé en minutos. Envío automático, sin complicaciones. Y encima gratis hasta el 30 de junio de 2027.`,
+    text: `Llevaba tiempo preocupado por cumplir con Hacienda Navarra. Con ${brandConfig.app.name} me despreocupé en minutos. Sin complicaciones. Y encima gratis hasta el 30 de junio de 2027.`,
     stars: 5,
     initials: 'MI',
   },
@@ -49,7 +50,7 @@ const testimonials = [
     name: 'Ana Barricarte',
     role: 'Fotógrafa autónoma',
     location: 'Tudela',
-    text: `Perfecta para autónomos navarros. Fácil, rápida y adaptada a la Hacienda Foral. En 60 segundos tengo la factura lista, firmada y enviada.`,
+    text: `Perfecta para autónomos navarros. Fácil, rápida y adaptada a la Hacienda Foral. En 60 segundos tengo la factura lista.`,
     stars: 5,
     initials: 'AB',
   },
@@ -57,7 +58,7 @@ const testimonials = [
     name: 'Jon Elizondo',
     role: 'Electricista autónomo',
     location: 'Estella',
-    text: `No tengo tiempo para complicaciones fiscales. Con ${brandConfig.app.name} creo la factura y se envía a Hacienda Navarra automáticamente. Sin dolores de cabeza.`,
+    text: `No tengo tiempo para complicaciones fiscales. Con ${brandConfig.app.name} creo la factura sin dolores de cabeza.`,
     stars: 5,
     initials: 'JE',
   },
@@ -586,66 +587,8 @@ export function NafacturaHomePage() {
           </div>
         </section>
 
-        {/* ══ SECTION 6 — HACIENDA NAVARRA CONTEXT ══ */}
-        <section className="border-y border-slate-100 bg-slate-50 py-16 md:py-24">
-          <div className="mx-auto max-w-4xl px-4">
-            <div className="mb-8 text-center">
-              <span className="mb-4 inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600">
-                Información normativa
-              </span>
-              <h2 className="mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">
-                ¿Qué obligaciones fiscales tienen los autónomos navarros?
-              </h2>
-            </div>
-            <div className="space-y-4 text-slate-500">
-              <p>
-                Navarra gestiona sus propios impuestos en virtud del{' '}
-                <strong className="text-slate-800">Convenio Económico</strong>. Con carácter
-                general, si tributas en Navarra presentas el IVA y el IRPF ante la{' '}
-                <strong className="text-slate-800">Hacienda Foral</strong>, no ante la AEAT.
-              </p>
-              <p>
-                En tus facturas, lo importante es lo de siempre: todos los datos fiscales,
-                numeración correlativa, los impuestos correctos y conservarlas ordenadas.{' '}
-                {brandConfig.app.name} te ayuda con la numeración, los cálculos y el archivo.
-              </p>
-            </div>
-            <div className="mt-10 space-y-6">
-              <div>
-                <h3 className="mb-2 text-lg font-bold text-slate-900">{FORAL_FAQ.sending.q}</h3>
-                <p className="text-sm leading-relaxed text-slate-500">{FORAL_FAQ.sending.a}</p>
-              </div>
-              <div>
-                <h3 className="mb-2 text-lg font-bold text-slate-900">
-                  {FORAL_FAQ.naticketReady.q}
-                </h3>
-                <p className="text-sm leading-relaxed text-slate-500">
-                  {FORAL_FAQ.naticketReady.a}
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-4 pt-2">
-                <Link
-                  href="/naticket"
-                  className="text-sm font-semibold text-red-600 hover:underline"
-                >
-                  Guía NaTicket →
-                </Link>
-                <Link
-                  href="/verifactu"
-                  className="text-sm font-semibold text-red-600 hover:underline"
-                >
-                  VeriFactu en Navarra →
-                </Link>
-                <Link
-                  href="/mejor-software-facturacion-navarra"
-                  className="text-sm font-semibold text-red-600 hover:underline"
-                >
-                  Comparativa software Navarra →
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* ══ SECTION 6 — NAVARRA TAX GUIDES ══ */}
+        <NavarraTaxGuidesSection />
 
         {/* ══ SECTION 7 — OFFER ══ */}
         <section id="registro" className="py-16 md:py-24">
@@ -936,6 +879,11 @@ export function NafacturaHomePage() {
       <RelatedLinksSection
         title="Guías para autónomos navarros"
         links={[
+          {
+            href: '/iva-trimestral-navarra-f69',
+            label: 'IVA trimestral en Navarra (F-69)',
+            description: 'Plazos de cada trimestre y cómo presentarlo en Hacienda Foral',
+          },
           {
             href: '/naticket',
             label: 'NaTicket Navarra',
