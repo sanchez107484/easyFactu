@@ -64,6 +64,7 @@ const nafacturaFooterColumns = [
     links: [
       { href: '/naticket', label: 'NaTicket Navarra' },
       { href: '/iva-trimestral-navarra-f69', label: 'IVA trimestral (F-69)' },
+      { href: '/modelo-130-navarra', label: 'Modelo 130 en Navarra' },
       { href: '/alternativa-holded-navarra', label: 'Alternativa a Holded' },
       { href: '/mejor-software-facturacion-navarra', label: 'Comparativa de programas' },
       { href: '/software-facturacion-pamplona', label: 'Software Pamplona' },
