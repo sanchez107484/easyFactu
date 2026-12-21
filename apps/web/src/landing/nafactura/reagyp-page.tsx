@@ -169,15 +169,18 @@ const serviceJsonLd = {
   },
 };
 
+// Targets the search "factura agricultor" (Search Console, docs/seo task T6).
+const PAGE_TITLE = `Factura de agricultor en Navarra: qué IVA aplicar | ${brandConfig.app.name}`;
+const PAGE_DESCRIPTION =
+  'Cómo hacer la factura de un agricultor o ganadero en Navarra: datos obligatorios y tipo de IVA de cada producto. Hazlas gratis hasta el 30 de junio de 2027.';
+
 export const nafacturaReagypMetadata: Metadata = {
-  title: `Facturación para autónomos agrícolas en Navarra | ${brandConfig.app.name}`,
-  description:
-    'Programa de facturación para autónomos del sector agrario navarro: agricultores, ganaderos y pescadores. Elige el IVA de cada línea y ten tus facturas en orden. Gratis hasta el 30 de junio de 2027.',
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
   alternates: { canonical: `${brandConfig.app.url}/facturacion-autonomo-agricola` },
   openGraph: {
-    title: `Facturación para autónomos agrícolas en Navarra | ${brandConfig.app.name}`,
-    description:
-      'Programa de facturación para autónomos del régimen agrario navarro. Elige el IVA de cada línea y ten tus facturas en orden. Gratis hasta el 30 de junio de 2027.',
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
     url: `${brandConfig.app.url}/facturacion-autonomo-agricola`,
     type: 'website',
     siteName: brandConfig.app.name,
@@ -193,9 +196,8 @@ export const nafacturaReagypMetadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: `Facturación para autónomos agrícolas en Navarra | ${brandConfig.app.name}`,
-    description:
-      'Gestiona el IVA agrario navarro y emite facturas legales para Hacienda Foral. Gratis hasta el 30 de junio de 2027.',
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
     images: [`${brandConfig.app.url}${brandConfig.app.ogImage}`],
   },
   robots: { index: true, follow: true },
