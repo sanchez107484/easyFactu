@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RecurringStatus, Frequency } from '@easyfactura/shared-types';
+import { computeFirstRunDate, computeNextRunDate } from '@easyfactura/shared-constants';
 import { CreateRecurringInvoiceDto } from './dto/create-recurring-invoice.dto';
 import { UpdateRecurringInvoiceDto } from './dto/update-recurring-invoice.dto';
 import { QueryRecurringInvoiceDto } from './dto/query-recurring-invoice.dto';
@@ -14,64 +15,6 @@ import { Prisma, RecurringStatus as PrismaRecurringStatus } from '@prisma/client
 @Injectable()
 export class RecurringInvoiceService {
   constructor(private readonly prisma: PrismaService) {}
-
-  // ==================== DATE HELPERS ====================
-
-  /**
-   * Converts a Frequency to its equivalent number of months.
-   */
-  private static frequencyToMonths(frequency: Frequency): number {
-    switch (frequency) {
-      case Frequency.MONTHLY:
-        return 1;
-      case Frequency.QUARTERLY:
-        return 3;
-      case Frequency.SEMIANNUAL:
-        return 6;
-      case Frequency.ANNUAL:
-        return 12;
-    }
-  }
-
-  /**
-   * Builds a UTC Date for year/month (0-based)/dayOfMonth,
-   * clamping dayOfMonth to the last real day of the month.
-   * All arithmetic in UTC to avoid DST issues (BUG-05).
-   */
-  private static buildUtcDate(year: number, month: number, dayOfMonth: number): Date {
-    const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-    const clampedDay = Math.min(dayOfMonth, daysInMonth);
-    return new Date(Date.UTC(year, month, clampedDay));
-  }
-
-  /**
-   * Computes the next UTC date on which a recurring invoice should run.
-   *
-   * Algorithm:
-   *   1. Build candidate = baseDate year/month at dayOfMonth (clamped to month end).
-   *   2. If candidate is strictly after baseDate, use it.
-   *   3. Otherwise advance by one frequency period and return.
-   *
-   * All arithmetic is done in UTC to avoid timezone/DST discrepancies.
-   */
-  static computeNextRunDate(baseDate: Date, frequency: Frequency, dayOfMonth: number): Date {
-    const months = RecurringInvoiceService.frequencyToMonths(frequency);
-    let year = baseDate.getUTCFullYear();
-    let month = baseDate.getUTCMonth(); // 0-based
-
-    const candidate = RecurringInvoiceService.buildUtcDate(year, month, dayOfMonth);
-
-    if (candidate > baseDate) {
-      return candidate;
-    }
-
-    // Advance by one period
-    month += months;
-    year += Math.floor(month / 12);
-    month = month % 12;
-
-    return RecurringInvoiceService.buildUtcDate(year, month, dayOfMonth);
-  }
 
   // ==================== PRIVATE HELPERS ====================
 
@@ -126,30 +69,6 @@ export class RecurringInvoiceService {
     }
 
     return result;
-  }
-
-  private calculateInitialNextRunDate(
-    startDate: string,
-    dayOfMonth: number,
-    frequency: Frequency
-  ): Date {
-    // Parse date parts directly to avoid UTC vs local timezone ambiguity.
-    // "2026-04-03" must always mean UTC April 3, never "March 31 22:00 UTC" in UTC+2.
-    const parts = startDate.split('-').map(Number);
-    const y = parts[0] ?? 2000;
-    const m = parts[1] ?? 1;
-    const d = parts[2] ?? 1;
-    const startDate_ = new Date(Date.UTC(y, m - 1, d));
-
-    const todayUTC = new Date();
-    const today = new Date(
-      Date.UTC(todayUTC.getUTCFullYear(), todayUTC.getUTCMonth(), todayUTC.getUTCDate())
-    );
-
-    // Use the later of startDate and today as base reference
-    const base = startDate_ > today ? startDate_ : today;
-
-    return RecurringInvoiceService.computeNextRunDate(base, frequency, dayOfMonth);
   }
 
   private buildLinesCreateData(
@@ -400,7 +319,12 @@ export class RecurringInvoiceService {
     }
 
     const dayOfMonth = dto.dayOfMonth ?? 1;
-    const nextRunDate = this.calculateInitialNextRunDate(dto.startDate, dayOfMonth, dto.frequency);
+    const nextRunDate = computeFirstRunDate(new Date(dto.startDate), dto.frequency, dayOfMonth);
+    if (dto.endDate && new Date(dto.endDate) < nextRunDate) {
+      throw new BadRequestException(
+        'La fecha de fin es anterior a la primera factura: no se generaría ninguna'
+      );
+    }
 
     // RE is incompatible with REAGYP
     const isReagyp = dto.compensacionPercent != null && dto.compensacionPercent > 0;
@@ -484,7 +408,7 @@ export class RecurringInvoiceService {
       (dto.frequency !== undefined && dto.frequency !== existing.frequency) ||
       (dto.dayOfMonth !== undefined && dto.dayOfMonth !== existing.dayOfMonth);
     const recalculatedNextRunDate = schedulingParamsChanged
-      ? RecurringInvoiceService.computeNextRunDate(new Date(), newFrequency, newDayOfMonth)
+      ? computeFirstRunDate(existing.startDate, newFrequency, newDayOfMonth)
       : undefined;
 
     // Recompute denormalized estimatedTotal whenever lines or any percentage change.
@@ -562,9 +486,8 @@ export class RecurringInvoiceService {
     }
     // BUG-02: Recalculate nextRunDate from today when resuming to avoid scheduling
     // past dates (e.g. if the recurring invoice was paused for several periods).
-    const today = new Date();
-    const nextRunDate = RecurringInvoiceService.computeNextRunDate(
-      today,
+    const nextRunDate = computeFirstRunDate(
+      recurring.startDate,
       recurring.frequency as Frequency,
       recurring.dayOfMonth
     );
@@ -635,7 +558,7 @@ export class RecurringInvoiceService {
    * Returns null when another run already claimed this period.
    */
   async claimNextRun(recurring: RecurringRunSource): Promise<RecurringRunClaim | null> {
-    const nextRunDate = RecurringInvoiceService.computeNextRunDate(
+    const nextRunDate = computeNextRunDate(
       recurring.nextRunDate,
       recurring.frequency as Frequency,
       recurring.dayOfMonth

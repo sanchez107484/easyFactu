@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/select';
 import { Frequency } from '@easyfactura/shared-types';
 import { FREQUENCY_OPTIONS } from '@easyfactura/shared-constants';
+import { ISSUE_DATE_LIMITS, MAX_DUE_DATE, issueDateSchema } from '@/lib/invoice-dates';
 
 // ==================== SCHEMA ====================
 
@@ -35,7 +36,7 @@ const schema = z
       .number()
       .min(1, 'Mínimo 1')
       .max(28, 'Máximo 28 para compatibilidad con todos los meses'),
-    startDate: z.string().min(1, 'La fecha de inicio es obligatoria'),
+    startDate: issueDateSchema,
     hasEndDate: z.boolean(),
     endDate: z.string().optional(),
     autoConfirm: z.boolean(),
@@ -144,6 +145,7 @@ export function ConvertToRecurringModal({
             <Input
               id="modal-startDate"
               type="date"
+              {...ISSUE_DATE_LIMITS}
               {...form.register('startDate')}
               className={errors.startDate ? 'border-destructive' : ''}
             />
@@ -169,6 +171,7 @@ export function ConvertToRecurringModal({
               <Input
                 id="modal-endDate"
                 type="date"
+                max={MAX_DUE_DATE}
                 {...form.register('endDate')}
                 className={errors.endDate ? 'border-destructive' : ''}
               />
