@@ -14,3 +14,13 @@ export function madridDate(instant: Date): string {
 export function madridMonth(instant: Date): string {
   return madridDate(instant).slice(0, 7);
 }
+
+/** Calendar year in Spain. */
+export function madridYear(instant: Date): number {
+  return Number(madridDate(instant).slice(0, 4));
+}
+
+/** Today in Spain as a UTC-midnight Date, ready to be stored in a `@db.Date` column. */
+export function madridToday(): Date {
+  return new Date(madridDate(new Date()));
+}

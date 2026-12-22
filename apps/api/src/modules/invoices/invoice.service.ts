@@ -31,9 +31,14 @@ import { UpdateInvoiceNotesDto } from './dto/update-invoice-notes.dto';
 import { VerifactuService } from '../verifactu/services/verifactu.service';
 import { InvoiceNumberService } from './invoice-number.service';
 import { InvoiceCalculationService } from './invoice-calculation.service';
+import { InvoiceSeriesYearService } from '../invoice-series/invoice-series-year.service';
+import { madridToday } from '../../common/utils/madrid-date';
 import { withTransactionRetry } from '../../prisma/with-transaction-retry';
 
 const RECTIFIABLE_STATUSES = [InvoiceStatus.CONFIRMED, InvoiceStatus.SENT, InvoiceStatus.PAID];
+/** Simultaneous confirmations compete for the series counter, and each round only one wins. */
+const CONFIRM_MAX_ATTEMPTS = 6;
+
 const EDITABLE_STATUSES = [InvoiceStatus.DRAFT, InvoiceStatus.PROFORMA, InvoiceStatus.QUOTE];
 
 /**
@@ -100,7 +105,8 @@ export class InvoiceService {
     @Inject(forwardRef(() => VerifactuService))
     private verifactuService: VerifactuService,
     private invoiceNumberService: InvoiceNumberService,
-    private calculationService: InvoiceCalculationService
+    private calculationService: InvoiceCalculationService,
+    private readonly seriesYearService: InvoiceSeriesYearService
   ) {}
 
   // ==================== PRIVATE HELPERS ====================
@@ -114,11 +120,13 @@ export class InvoiceService {
   private runTransaction<T>(
     context: string,
     fn: (tx: Prisma.TransactionClient) => Promise<T>,
-    options: TransactionOptions = {}
+    options: TransactionOptions = {},
+    maxAttempts?: number
   ): Promise<T> {
     return withTransactionRetry(
       () => this.prisma.$transaction(fn, { ...TRANSACTION_OPTIONS, ...options }),
-      context
+      context,
+      maxAttempts
     );
   }
 
@@ -457,22 +465,40 @@ export class InvoiceService {
 
   private async resolveSeriesId(
     tenantId: string,
-    seriesId?: string,
-    expectedType?: SeriesType
+    seriesId: string | undefined,
+    seriesType: SeriesType,
+    issueDate: Date
   ): Promise<string> {
-    if (seriesId) {
-      const series = await this.invoiceNumberService.validateSeries(
+    const series = seriesId
+      ? await this.invoiceNumberService.validateSeries(tenantId, seriesId, seriesType, issueDate)
+      : await this.invoiceNumberService.findDefaultSeries(tenantId, seriesType, issueDate);
+    return series.id;
+  }
+
+  /**
+   * Series for an edited draft. Without an explicit choice the stored series is kept,
+   * moved to its equivalent when the new date falls in another year.
+   */
+  private async resolveSeriesIdForUpdate(
+    tenantId: string,
+    invoice: { seriesId: string; issueDate: Date; invoiceType: string; isRectificative: boolean },
+    dto: UpdateInvoiceDto
+  ): Promise<string> {
+    // Quotes got their number at creation, so they stay in the series that numbered them.
+    if (invoice.invoiceType === 'quote') return invoice.seriesId;
+
+    const issueDate = dto.issueDate ? new Date(dto.issueDate) : invoice.issueDate;
+    if (!dto.seriesId) {
+      const series = await this.seriesYearService.resolveForYear(
         tenantId,
-        seriesId,
-        expectedType
+        invoice.seriesId,
+        issueDate.getUTCFullYear()
       );
       return series.id;
     }
-    const defaultSeries = await this.invoiceNumberService.findDefaultSeries(
-      tenantId,
-      expectedType ?? SeriesType.INVOICE
-    );
-    return defaultSeries.id;
+
+    const seriesType = invoice.isRectificative ? SeriesType.RECTIFICATIVE : SeriesType.INVOICE;
+    return this.resolveSeriesId(tenantId, dto.seriesId, seriesType, issueDate);
   }
 
   private async validateCustomer(tenantId: string, customerId: string) {
@@ -580,15 +606,21 @@ export class InvoiceService {
   async create(tenantId: string, createdByUserId: string | null, dto: CreateInvoiceDto) {
     const isQuote = dto.invoiceType === 'quote';
     const isProforma = dto.invoiceType === 'proforma';
+    const issueDate = new Date(dto.issueDate);
 
-    // For quotes the series is auto-resolved inside the transaction; skip the default lookup.
+    // For quotes without a chosen series it is found or created inside the transaction.
     // If the frontend sends compensacionPercent (including 0), use it directly.
     // Otherwise derive it from the tenant/customer fiscal regime.
     const useFrontendCompensacion = dto.compensacionPercent !== undefined;
     const [seriesId, resolvedCompensacion] = await Promise.all([
-      isQuote
+      isQuote && !dto.seriesId
         ? Promise.resolve('')
-        : this.resolveSeriesId(tenantId, dto.seriesId, SeriesType.INVOICE),
+        : this.resolveSeriesId(
+            tenantId,
+            dto.seriesId,
+            isQuote ? SeriesType.QUOTE : SeriesType.INVOICE,
+            issueDate
+          ),
       useFrontendCompensacion
         ? Promise.resolve(dto.compensacionPercent)
         : this.resolveCompensacionPercent(tenantId, dto.customerId),
@@ -630,13 +662,19 @@ export class InvoiceService {
       let resolvedSeriesId = seriesId;
 
       if (isQuote) {
-        const quoteSeries = await this.invoiceNumberService.findOrCreateQuoteSeries(tenantId, tx);
+        if (!resolvedSeriesId) {
+          const quoteSeries = await this.invoiceNumberService.findOrCreateQuoteSeries(
+            tenantId,
+            issueDate,
+            tx
+          );
+          resolvedSeriesId = quoteSeries.id;
+        }
         quoteNumber = await this.invoiceNumberService.generateNextNumber(
           tenantId,
-          quoteSeries.id,
+          resolvedSeriesId,
           tx
         );
-        resolvedSeriesId = quoteSeries.id;
       }
 
       // Only store createdByUserId when the creator is NOT the tenant owner.
@@ -656,7 +694,7 @@ export class InvoiceService {
           seriesId: resolvedSeriesId,
           customerId: dto.customerId,
           number: quoteNumber,
-          issueDate: new Date(dto.issueDate),
+          issueDate,
           dueDate: dto.dueDate ? new Date(dto.dueDate) : null,
           status: invoiceStatus,
           invoiceType: (dto.invoiceType ?? 'standard') as PrismaInvoiceType,
@@ -1315,7 +1353,7 @@ export class InvoiceService {
         rectificationType: true,
         validUntil: true,
         quoteAcceptanceStatus: true,
-        series: { select: { id: true, type: true } },
+        series: { select: { id: true, type: true, code: true, year: true } },
         lines: {
           orderBy: { sortOrder: 'asc' },
           select: {
@@ -1542,15 +1580,7 @@ export class InvoiceService {
     }
 
     const customerId = dto.customerId ?? invoice.customerId;
-    const isQuote = invoice.invoiceType === 'quote';
-    const expectedSeriesType = invoice.isRectificative
-      ? SeriesType.RECTIFICATIVE
-      : SeriesType.INVOICE;
-    const seriesId = isQuote
-      ? invoice.seriesId
-      : dto.seriesId
-        ? await this.resolveSeriesId(tenantId, dto.seriesId, expectedSeriesType)
-        : invoice.seriesId;
+    const seriesId = await this.resolveSeriesIdForUpdate(tenantId, invoice, dto);
 
     const linesToUse = dto.lines ?? (invoice.lines as unknown as CreateInvoiceLineDto[]);
     if (dto.lines) {
@@ -1600,7 +1630,7 @@ export class InvoiceService {
 
       const updateData: Prisma.InvoiceUncheckedUpdateInput = {
         customerId,
-        seriesId: seriesId as string,
+        seriesId,
         // Auto-correct status if a proforma was erroneously saved as DRAFT
         ...(invoice.invoiceType === 'proforma' ? { status: PrismaInvoiceStatus.PROFORMA } : {}),
         // Auto-correct status if a quote was erroneously saved as DRAFT
@@ -1685,6 +1715,9 @@ export class InvoiceService {
         'Inconsistencia detectada: la factura usa una serie rectificativa pero no está marcada como rectificativa.'
       );
     }
+
+    // Last chance to catch a mismatch: after this the number is assigned and irreversible.
+    this.invoiceNumberService.assertSeriesMatchesDate(invoice.series, invoice.issueDate);
 
     // Validación específica para facturas rectificativas
     if (invoice.isRectificative) {
@@ -1813,7 +1846,8 @@ export class InvoiceService {
 
         return updatedInvoice;
       },
-      { isolationLevel: 'Serializable' }
+      { isolationLevel: 'Serializable' },
+      CONFIRM_MAX_ATTEMPTS
     );
 
     this.verifactuService.processInvoice(tenantId, id).catch((error: unknown) => {
@@ -1944,6 +1978,7 @@ export class InvoiceService {
 
   async duplicate(tenantId: string, id: string) {
     const original = await this.findForMutation(tenantId, id);
+    const issueDate = madridToday();
 
     const isQuote = original.invoiceType === 'quote';
     const isProforma = original.invoiceType === 'proforma';
@@ -1981,7 +2016,11 @@ export class InvoiceService {
       let duplicateNumber: string | null = null;
 
       if (isQuote) {
-        const quoteSeries = await this.invoiceNumberService.findOrCreateQuoteSeries(tenantId, tx);
+        const quoteSeries = await this.invoiceNumberService.findOrCreateQuoteSeries(
+          tenantId,
+          issueDate,
+          tx
+        );
         duplicateNumber = await this.invoiceNumberService.generateNextNumber(
           tenantId,
           quoteSeries.id,
@@ -1991,7 +2030,9 @@ export class InvoiceService {
       } else {
         const defaultSeries = await this.invoiceNumberService.findDefaultSeries(
           tenantId,
-          original.isRectificative ? SeriesType.RECTIFICATIVE : SeriesType.INVOICE
+          original.isRectificative ? SeriesType.RECTIFICATIVE : SeriesType.INVOICE,
+          issueDate,
+          tx
         );
         resolvedSeriesId = defaultSeries.id;
       }
@@ -2002,7 +2043,7 @@ export class InvoiceService {
           seriesId: resolvedSeriesId,
           customerId: original.customerId,
           number: duplicateNumber,
-          issueDate: new Date(),
+          issueDate,
           dueDate: null,
           status: duplicateStatus,
           invoiceType: original.invoiceType as PrismaInvoiceType,
@@ -2047,6 +2088,7 @@ export class InvoiceService {
 
   async rectify(tenantId: string, id: string, dto: RectifyInvoiceDto) {
     const original = await this.findForMutation(tenantId, id);
+    const issueDate = madridToday();
 
     if (!RECTIFIABLE_STATUSES.includes(original.status as InvoiceStatus)) {
       throw new ConflictException(
@@ -2083,7 +2125,8 @@ export class InvoiceService {
 
     const rectificativeSeries = await this.invoiceNumberService.findDefaultSeries(
       tenantId,
-      SeriesType.RECTIFICATIVE
+      SeriesType.RECTIFICATIVE,
+      issueDate
     );
 
     await this.validateProductIds(tenantId, dto.lines);
@@ -2150,7 +2193,7 @@ export class InvoiceService {
             seriesId: rectificativeSeries.id,
             customerId: original.customerId,
             number: null,
-            issueDate: new Date(),
+            issueDate,
             status: PrismaInvoiceStatus.DRAFT,
             isRectificative: true,
             rectifiedInvoiceId: id,
@@ -2238,6 +2281,14 @@ export class InvoiceService {
       );
     }
 
+    // The proforma may have been created last year: the invoice is issued today.
+    const issueDate = madridToday();
+    const series = await this.seriesYearService.resolveForYear(
+      tenantId,
+      invoice.seriesId,
+      issueDate.getUTCFullYear()
+    );
+
     const lines = invoice.lines as unknown as CreateInvoiceLineDto[];
     const compensacionPercent = await this.resolveCompensacionPercent(tenantId, invoice.customerId);
     const equivalenceSurchargeRates = await this.resolveEquivalenceSurchargeRates(
@@ -2264,10 +2315,10 @@ export class InvoiceService {
         const newInvoice = await tx.invoice.create({
           data: {
             tenantId,
-            seriesId: invoice.seriesId,
+            seriesId: series.id,
             customerId: invoice.customerId,
             number: null,
-            issueDate: new Date(),
+            issueDate,
             dueDate: invoice.dueDate ?? null,
             status: PrismaInvoiceStatus.DRAFT,
             invoiceType: 'standard',
@@ -2387,9 +2438,11 @@ export class InvoiceService {
       );
     }
 
+    const issueDate = madridToday();
     const defaultSeries = await this.invoiceNumberService.findDefaultSeries(
       tenantId,
-      SeriesType.INVOICE
+      SeriesType.INVOICE,
+      issueDate
     );
 
     const lines = invoice.lines as unknown as CreateInvoiceLineDto[];
@@ -2416,7 +2469,7 @@ export class InvoiceService {
             seriesId: defaultSeries.id,
             customerId: invoice.customerId,
             number: null,
-            issueDate: new Date(),
+            issueDate,
             dueDate: invoice.dueDate ?? null,
             status: PrismaInvoiceStatus.PROFORMA,
             invoiceType: 'proforma',
@@ -2478,9 +2531,11 @@ export class InvoiceService {
       );
     }
 
+    const issueDate = madridToday();
     const defaultSeries = await this.invoiceNumberService.findDefaultSeries(
       tenantId,
-      SeriesType.INVOICE
+      SeriesType.INVOICE,
+      issueDate
     );
 
     const lines = invoice.lines as unknown as CreateInvoiceLineDto[];
@@ -2507,7 +2562,7 @@ export class InvoiceService {
             seriesId: defaultSeries.id,
             customerId: invoice.customerId,
             number: null,
-            issueDate: new Date(),
+            issueDate,
             dueDate: invoice.dueDate ?? null,
             status: PrismaInvoiceStatus.DRAFT,
             invoiceType: 'standard',

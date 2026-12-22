@@ -109,6 +109,8 @@ modules/
   products/               # Product/service catalog
   invoices/               # Invoice lifecycle + calculation + numbering
   invoice-series/         # Serie management (A-2025, R-2025, etc.)
+                          # Series are per year. InvoiceSeriesYearService creates a new year's series on first use (no cron), copied from the latest earlier year
+                          # Rule: series year = issueDate year, checked on create/update/confirm. Series sharing a prefix without year share one counter
   invoice-templates/      # PDF template layouts (JSON)
   invoice-defaults/       # Default values per tenant
   recurring-invoices/     # Cron-based recurring billing

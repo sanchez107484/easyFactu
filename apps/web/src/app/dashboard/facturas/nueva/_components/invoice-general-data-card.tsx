@@ -12,14 +12,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { AlertCircle } from 'lucide-react';
+import { InvoiceSeriesSelect } from '@/components/invoice-series/invoice-series-select';
 import { CustomerCombobox } from '@/components/clientes/CustomerCombobox';
 import { DueDatePicker } from '@/components/facturas/DueDatePicker';
 import {
   PaymentDetailsFields,
   PaymentDetailsValues,
 } from '@/components/facturas/PaymentDetailsFields';
-import { formatSeriesPreview } from '@easyfactura/shared-validators';
 import { PAYMENT_METHOD_LABELS } from '@easyfactura/shared-constants';
 import {
   PaymentMethod,
@@ -64,6 +63,7 @@ interface InvoiceGeneralDataCardProps {
   loadingShared: boolean;
   availableSeries: InvoiceSeries[];
   effectiveSeriesId: string;
+  seriesError: string | null;
   isProforma: boolean;
   tenantData: Tenant | null | undefined;
   currentTenant: Tenant | null | undefined;
@@ -88,6 +88,7 @@ export function InvoiceGeneralDataCard({
   loadingShared,
   availableSeries,
   effectiveSeriesId,
+  seriesError,
   isProforma,
   tenantData,
   currentTenant,
@@ -193,39 +194,22 @@ export function InvoiceGeneralDataCard({
               {isRectificativa ? 'Serie de rectificativas' : 'Serie de facturación'}{' '}
               <span className="text-destructive">*</span>
             </Label>
-            <Select
+            <InvoiceSeriesSelect
+              series={availableSeries}
               value={effectiveSeriesId}
-              onValueChange={(v) => form.setValue('seriesId', v, { shouldDirty: true })}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Selecciona una serie" />
-              </SelectTrigger>
-              <SelectContent>
-                {availableSeries.map((s) => (
-                  <SelectItem key={s.id} value={s.id}>
-                    {s.name}
-                    {' — '}
-                    <span className="font-mono text-xs">
-                      {formatSeriesPreview(s.prefix, s.year, s.nextNumber)}
-                    </span>
-                    {s.isDefault && (
-                      <span className="ml-1 text-[10px] text-primary">(por defecto)</span>
-                    )}
-                  </SelectItem>
-                ))}
-                {availableSeries.length === 0 && (
-                  <div className="p-3 text-sm text-muted-foreground flex gap-2 items-start">
-                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                    {isRectificativa
-                      ? 'No hay series de rectificativas activas.'
-                      : 'No hay series activas.'}{' '}
-                    <Link href="/dashboard/ajustes/facturacion" className="underline text-primary">
-                      Crea una en ajustes
-                    </Link>
-                  </div>
-                )}
-              </SelectContent>
-            </Select>
+              onChange={(v) => form.setValue('seriesId', v, { shouldDirty: true })}
+              error={seriesError}
+              emptyMessage={
+                <>
+                  {isRectificativa
+                    ? 'No hay series de rectificativas activas.'
+                    : 'No hay series activas.'}{' '}
+                  <Link href="/dashboard/ajustes/facturacion" className="underline text-primary">
+                    Crea una en ajustes
+                  </Link>
+                </>
+              }
+            />
           </section>
         )}
 
