@@ -89,6 +89,21 @@ function buildSafeFilename(invoiceNumber: string, customerName: string): string 
   return `${number} - ${customer}.pdf`;
 }
 
+// HTTP headers only accept Latin-1, so names with characters such as "–" or "€" would throw.
+// `filename` carries an ASCII fallback and `filename*` (RFC 5987) the exact name.
+function buildContentDisposition(filename: string): string {
+  const asciiFallback = filename
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u2010-\u2015]/g, '-')
+    .replace(/[^\x20-\x7e]/g, '_');
+  const encodedFilename = encodeURIComponent(filename).replace(
+    /['()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+  return `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodedFilename}`;
+}
+
 // ==================== HANDLER ====================
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -172,11 +187,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         margin: { top: '0', right: '0', bottom: '0', left: '0' },
       });
 
-      const encodedFilename = encodeURIComponent(safeFilename);
       return new NextResponse(new Uint8Array(pdf), {
         headers: {
           'Content-Type': 'application/pdf',
-          'Content-Disposition': `attachment; filename="${safeFilename}"; filename*=UTF-8''${encodedFilename}`,
+          'Content-Disposition': buildContentDisposition(safeFilename),
           'X-Content-Type-Options': 'nosniff',
         },
       });
