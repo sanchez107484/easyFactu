@@ -94,7 +94,7 @@ export class InvoiceNumberService {
 
   /**
    * Finds or creates the QUOTE series for a tenant in the year of the quote date.
-   * Auto-creates with prefix "PRE-" and 4 digits if it doesn't exist yet.
+   * Auto-creates with the year in the prefix ("PRE-2027-") and 4 digits if it doesn't exist yet.
    * This avoids requiring the user to create a quote series before using quotes.
    */
   async findOrCreateQuoteSeries(tenantId: string, issueDate: Date, tx: Prisma.TransactionClient) {
@@ -118,7 +118,7 @@ export class InvoiceNumberService {
           code: `PRE-${year}`,
           name: `Presupuestos ${year}`,
           type: SeriesType.QUOTE,
-          prefix: 'PRE-',
+          prefix: `PRE-${year}-`,
           nextNumber: 1,
           digits: 4,
           year,

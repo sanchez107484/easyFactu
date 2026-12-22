@@ -262,13 +262,19 @@ describe('numbering', () => {
     expect(numbers).toEqual(['F-0120', 'F-0121', 'F-0122', 'F-0123']);
   });
 
-  it('continues the quote numbering in the new year', async () => {
-    const { prisma, numberService } = setup([
+  it.each([
+    ['PRE-', 'PRE-2027-0001'],
+    ['PRE', 'PRE-2027-0001'],
+    ['P/', 'P/2027/0001'],
+    ['PRE26-', 'PRE27-0001'],
+    ['PRE-2026-', 'PRE-2027-0001'],
+  ])('restarts quotes with the year in the prefix: %s → %s', async (prefix, expected) => {
+    const { prisma, numberService, of } = setup([
       series('q', {
         type: SeriesType.QUOTE,
         code: 'PRE-2026',
         name: 'Presupuestos 2026',
-        prefix: 'PRE-',
+        prefix,
         nextNumber: 43,
       }),
     ]);
@@ -277,7 +283,16 @@ describe('numbering', () => {
     const number = await numberService.generateNextNumber(TENANT, quote.id, prisma);
 
     expect(quote).toMatchObject({ year: 2027, code: 'PRE-2027', name: 'Presupuestos 2027' });
-    expect(number).toBe('PRE-0043');
+    expect(number).toBe(expected);
+    expect(of(2026)[0]).toMatchObject({ prefix, nextNumber: 43 });
+  });
+
+  it('puts the year in the first quote series of a tenant', async () => {
+    const { prisma, numberService } = setup([]);
+
+    const quote = await numberService.findOrCreateQuoteSeries(TENANT, IN_2027, prisma);
+
+    expect(await numberService.generateNextNumber(TENANT, quote.id, prisma)).toBe('PRE-2027-0001');
   });
 });
 

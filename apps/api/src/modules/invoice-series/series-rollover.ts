@@ -1,4 +1,4 @@
-import { InvoiceSeries, Prisma } from '@prisma/client';
+import { InvoiceSeries, Prisma, SeriesType } from '@prisma/client';
 
 type RolloverSource = Pick<
   InvoiceSeries,
@@ -18,6 +18,18 @@ export function rollYear(text: string, fromYear: number, toYear: number): string
 }
 
 /**
+ * Quotes always carry the year from the new year on: "PRE-" becomes "PRE-2027-".
+ * Invoices keep the prefix the user chose, because their numbering is fiscal.
+ */
+function rollPrefix(source: RolloverSource, year: number): string {
+  const rolled = rollYear(source.prefix, source.year, year);
+  if (source.type !== SeriesType.QUOTE || rolled !== source.prefix) return rolled;
+
+  const separator = /[^\p{L}\p{N}]$/u.exec(source.prefix)?.[0];
+  return separator ? `${source.prefix}${year}${separator}` : `${source.prefix}-${year}-`;
+}
+
+/**
  * Same series for another year. The numbering restarts only when the prefix carries the
  * year: with a fixed prefix ("F-") restarting would repeat numbers already issued.
  */
@@ -25,7 +37,7 @@ export function buildSeriesForYear(
   source: RolloverSource,
   year: number
 ): Prisma.InvoiceSeriesCreateManyInput {
-  const prefix = rollYear(source.prefix, source.year, year);
+  const prefix = rollPrefix(source, year);
   return {
     tenantId: source.tenantId,
     code: rollYear(source.code, source.year, year),
