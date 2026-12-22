@@ -4,9 +4,10 @@ import { RecurringInvoiceService } from './recurring-invoice.service';
 import { RecurringInvoiceSchedulerService } from './recurring-invoice-scheduler.service';
 import { RecurringInvoiceGeneratorService } from './recurring-invoice-generator.service';
 import { InvoiceModule } from '../invoices/invoice.module';
+import { InvoiceSeriesModule } from '../invoice-series/invoice-series.module';
 
 @Module({
-  imports: [InvoiceModule],
+  imports: [InvoiceModule, InvoiceSeriesModule],
   controllers: [RecurringInvoiceController],
   providers: [
     RecurringInvoiceService,

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -20,13 +20,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { ArrowLeft, Plus, AlertCircle, Save, Pencil, ClipboardList, X } from 'lucide-react';
+import { ArrowLeft, Plus, Save, Pencil, ClipboardList, X } from 'lucide-react';
 import { InvoiceLineItem } from '@/components/facturas/InvoiceLineItem';
 import { extendedLineSchema, EMPTY_LINE, ExtendedLineData } from '@/lib/invoice-line-types';
 import { useCreateInvoice, useUpdateInvoice, useInvoice } from '@/hooks/use-invoices';
 import { useCustomers, useSharedCustomerPool, useImportFromPool } from '@/hooks/use-customers';
 import { useDefaultTemplate } from '@/hooks/use-invoice-templates';
-import { useInvoiceSeries } from '@/hooks/use-invoice-series';
+import { useSeriesForDate } from '@/hooks/use-series-for-date';
+import { InvoiceSeriesSelect } from '@/components/invoice-series/invoice-series-select';
 import { useInvoiceDefaults } from '@/hooks/use-invoice-defaults';
 import { useTenant } from '@/hooks/use-tenant';
 import { useAuthStore } from '@/store/auth-store';
@@ -39,6 +40,7 @@ import {
   Tenant,
   TaxRegime,
 } from '@easyfactura/shared-types';
+import { ISSUE_DATE_LIMITS, issueDateSchema } from '@/lib/invoice-dates';
 import { resolveUrl } from '@/lib/utils';
 import { PAYMENT_METHOD_LABELS, EQUIVALENCE_SURCHARGE_RATES } from '@easyfactura/shared-constants';
 import {
@@ -47,7 +49,6 @@ import {
   buildUpdateInput,
   calculateDueDate,
 } from '@/lib/invoice-helpers';
-import { formatSeriesPreview } from '@easyfactura/shared-validators';
 import { DueDatePicker } from '@/components/facturas/DueDatePicker';
 import { LiveInvoicePreview } from '@/components/facturas/LiveInvoicePreview';
 import type { PaymentDetails } from '@/components/facturas/LiveInvoicePreview';
@@ -77,7 +78,7 @@ const paymentDetailsSchema = z
 
 const formSchema = z.object({
   customerId: z.string().min(1, 'Selecciona un cliente'),
-  issueDate: z.string().min(1, 'La fecha es obligatoria'),
+  issueDate: issueDateSchema,
   dueDate: z.string().optional(),
   seriesId: z.string().optional().default(''),
   discountPercent: z.number().min(0).max(100).optional(),
@@ -120,7 +121,6 @@ interface QuoteFormProps {
 function QuoteForm({ defaultValues, editId }: QuoteFormProps) {
   const router = useRouter();
   const currentTenant = useAuthStore((s) => s.currentTenant);
-  const currentYear = new Date().getFullYear();
 
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [showQuickClient, setShowQuickClient] = useState(false);
@@ -132,7 +132,6 @@ function QuoteForm({ defaultValues, editId }: QuoteFormProps) {
   });
   const { data: defaultTemplate } = useDefaultTemplate();
   const { data: tenantData } = useTenant();
-  const { data: seriesData } = useInvoiceSeries(currentYear);
   const createMutation = useCreateInvoice();
   const updateMutation = useUpdateInvoice();
 
@@ -154,16 +153,6 @@ function QuoteForm({ defaultValues, editId }: QuoteFormProps) {
 
   const customers: Customer[] = customersData?.data ?? [];
   const effectiveTemplate: InvoiceTemplate | null = defaultTemplate ?? null;
-
-  const availableSeries = useMemo(
-    () => (seriesData?.data ?? []).filter((s) => s.type === SeriesType.QUOTE),
-    [seriesData],
-  );
-
-  const defaultSeriesId = useMemo(
-    () => (availableSeries.find((s) => s.isDefault) ?? availableSeries[0])?.id ?? '',
-    [availableSeries],
-  );
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -190,8 +179,14 @@ function QuoteForm({ defaultValues, editId }: QuoteFormProps) {
 
   const watchedValues = form.watch();
 
-  const effectiveSeriesId = watchedValues.seriesId || defaultSeriesId;
-  const selectedSeries = availableSeries.find((s) => s.id === effectiveSeriesId) ?? null;
+  const { issueYear, availableSeries, effectiveSeriesId, selectedSeries, yearMismatchError } =
+    useSeriesForDate({
+      issueDate: watchedValues.issueDate,
+      type: SeriesType.QUOTE,
+      selectedSeriesId: watchedValues.seriesId,
+    });
+  // A saved quote keeps its number and series even if its date moves to another year
+  const seriesError = editId ? null : yearMismatchError;
   const selectedCustomer = customers.find((c) => c.id === watchedValues.customerId);
   const showCompensacion = tenantData?.taxRegime === TaxRegime.REAGYP;
 
@@ -261,10 +256,14 @@ function QuoteForm({ defaultValues, editId }: QuoteFormProps) {
   };
 
   const handleSave = async (data: FormData) => {
+    if (seriesError) {
+      toast.error(seriesError);
+      return;
+    }
     try {
       const base = buildCreateInput({
         ...data,
-        seriesId: data.seriesId || defaultSeriesId,
+        seriesId: effectiveSeriesId,
         invoiceType: 'quote',
         templateId: defaultTemplate?.id,
       });
@@ -421,7 +420,12 @@ function QuoteForm({ defaultValues, editId }: QuoteFormProps) {
                       <Label htmlFor="issueDate">
                         Fecha emisión <span className="text-destructive">*</span>
                       </Label>
-                      <Input id="issueDate" type="date" {...form.register('issueDate')} />
+                      <Input
+                        id="issueDate"
+                        type="date"
+                        {...ISSUE_DATE_LIMITS}
+                        {...form.register('issueDate', { onBlur: () => form.trigger('issueDate') })}
+                      />
                       {form.formState.errors.issueDate && (
                         <p className="text-sm text-destructive">
                           {form.formState.errors.issueDate.message}
@@ -447,47 +451,36 @@ function QuoteForm({ defaultValues, editId }: QuoteFormProps) {
                     onFocus={() => setActiveSection('seriesId')}
                   >
                     <Label>Serie de numeración</Label>
-                    <Select
+                    <InvoiceSeriesSelect
+                      series={availableSeries}
                       value={effectiveSeriesId}
-                      onValueChange={(v) => form.setValue('seriesId', v, { shouldDirty: true })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecciona una serie (opcional)" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {availableSeries.map((s) => (
-                          <SelectItem key={s.id} value={s.id}>
-                            {s.name}
-                            {' — '}
-                            <span className="font-mono text-xs">
-                              {formatSeriesPreview(s.prefix, s.year, s.nextNumber)}
-                            </span>
-                            {s.isDefault && (
-                              <span className="ml-1 text-[10px] text-primary">(por defecto)</span>
-                            )}
-                          </SelectItem>
-                        ))}
-                        {availableSeries.length === 0 && (
-                          <div className="p-3 text-sm text-muted-foreground flex gap-2 items-start">
-                            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                            <span>
-                              Se usará la serie <span className="font-mono font-medium">PRE-</span>{' '}
-                              automáticamente. Puedes crear una serie personalizada en{' '}
-                              <Link
-                                href="/dashboard/ajustes/facturacion"
-                                className="underline text-primary"
-                              >
-                                Ajustes
-                              </Link>
-                              .
-                            </span>
-                          </div>
-                        )}
-                      </SelectContent>
-                    </Select>
+                      onChange={(v) => form.setValue('seriesId', v, { shouldDirty: true })}
+                      placeholder="Selecciona una serie (opcional)"
+                      error={seriesError}
+                      disabled={!!editId}
+                      emptyMessage={
+                        <>
+                          Se usará{' '}
+                          <span className="font-mono font-medium">
+                            PRE-{issueYear}-
+                          </span>{' '}
+                          automáticamente. Puedes crear una serie personalizada en{' '}
+                          <Link
+                            href="/dashboard/ajustes/facturacion"
+                            className="underline text-primary"
+                          >
+                            Ajustes
+                          </Link>
+                          .
+                        </>
+                      }
+                    />
                     <p className="text-xs text-muted-foreground">
                       Recomendamos usar una serie con prefijo{' '}
-                      <span className="font-mono font-medium">PRE-</span> para diferenciar
+                      <span className="font-mono font-medium">
+                        PRE-{issueYear}-
+                      </span>{' '}
+                      para diferenciar
                       presupuestos de facturas.
                     </p>
                   </section>

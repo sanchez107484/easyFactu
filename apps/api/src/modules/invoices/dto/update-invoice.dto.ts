@@ -19,6 +19,7 @@ import {
 import { Type } from 'class-transformer';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PaymentMethod } from '@easyfactura/shared-types';
+import { IsIssueDate } from '../../../common/validators/is-issue-date.validator';
 import { CreateInvoiceLineDto, PaymentDetailsDto } from './create-invoice.dto';
 
 export class UpdateInvoiceDto {
@@ -34,7 +35,7 @@ export class UpdateInvoiceDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsDateString()
+  @IsIssueDate()
   issueDate?: string;
 
   @ApiPropertyOptional()

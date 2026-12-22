@@ -35,7 +35,8 @@ function sleep(ms: number): Promise<void> {
  */
 export async function withTransactionRetry<T>(
   operation: () => Promise<T>,
-  context: string
+  context: string,
+  maxAttempts: number = MAX_ATTEMPTS
 ): Promise<T> {
   for (let attempt = 1; ; attempt++) {
     try {
@@ -43,12 +44,12 @@ export async function withTransactionRetry<T>(
     } catch (error) {
       const code =
         error instanceof Prisma.PrismaClientKnownRequestError ? error.code : 'unknown';
-      if (!RETRYABLE_ERROR_CODES.has(code) || attempt === MAX_ATTEMPTS) {
+      if (!RETRYABLE_ERROR_CODES.has(code) || attempt === maxAttempts) {
         throw error;
       }
       const delayMs = 2 ** (attempt - 1) * BASE_DELAY_MS + Math.random() * BASE_DELAY_MS;
       logger.warn(
-        `${context}: transient error ${code}, retrying (${attempt + 1}/${MAX_ATTEMPTS}) in ${Math.round(delayMs)}ms`
+        `${context}: transient error ${code}, retrying (${attempt + 1}/${maxAttempts}) in ${Math.round(delayMs)}ms`
       );
       await sleep(delayMs);
     }

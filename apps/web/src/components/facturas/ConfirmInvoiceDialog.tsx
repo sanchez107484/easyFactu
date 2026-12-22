@@ -23,6 +23,7 @@ import { Label } from '@/components/ui/label';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { Frequency } from '@easyfactura/shared-types';
 import { FREQUENCY_OPTIONS } from '@easyfactura/shared-constants';
+import { ISSUE_DATE_LIMITS, MAX_DUE_DATE, issueDateSchema } from '@/lib/invoice-dates';
 
 // ==================== TYPES ====================
 
@@ -68,6 +69,10 @@ export function ConfirmInvoiceDialog({
   recurringConfig,
 }: ConfirmInvoiceDialogProps) {
   const isProforma = invoiceType === 'proforma';
+  // Checked here because the recurring template is created after the invoice is confirmed
+  const startDateError = recurringConfig?.isRecurring
+    ? issueDateSchema.safeParse(recurringConfig.startDate).error?.issues[0]?.message
+    : undefined;
   const formattedTotal = summary.total.toLocaleString('es-ES', {
     style: 'currency',
     currency: 'EUR',
@@ -189,10 +194,14 @@ export function ConfirmInvoiceDialog({
                         <Label className="text-xs">Fecha de inicio</Label>
                         <Input
                           type="date"
+                          {...ISSUE_DATE_LIMITS}
                           className="h-8 text-xs"
                           value={recurringConfig.startDate}
                           onChange={(e) => recurringConfig.onStartDateChange(e.target.value)}
                         />
+                        {startDateError && (
+                          <p className="text-xs text-destructive">{startDateError}</p>
+                        )}
                       </div>
                       <div className="flex items-center gap-2">
                         <Switch
@@ -212,6 +221,7 @@ export function ConfirmInvoiceDialog({
                           <Label className="text-xs">Fecha de fin</Label>
                           <Input
                             type="date"
+                            max={MAX_DUE_DATE}
                             className="h-8 text-xs"
                             value={recurringConfig.endDate}
                             onChange={(e) => recurringConfig.onEndDateChange(e.target.value)}
@@ -248,7 +258,7 @@ export function ConfirmInvoiceDialog({
           <AlertDialogCancel onClick={onCancel} disabled={isPending}>
             Cancelar
           </AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm} disabled={isPending}>
+          <AlertDialogAction onClick={onConfirm} disabled={isPending || !!startDateError}>
             {isPending
               ? isProforma
                 ? 'Guardando...'

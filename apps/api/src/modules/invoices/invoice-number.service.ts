@@ -2,32 +2,39 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
 import { SeriesType } from '@easyfactura/shared-types';
+import {
+  InvoiceSeriesYearService,
+  missingSeriesMessage,
+} from '../invoice-series/invoice-series-year.service';
 
 @Injectable()
 export class InvoiceNumberService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private readonly seriesYearService: InvoiceSeriesYearService
+  ) {}
 
   /**
-   * Finds the default series for a tenant of the given type and current year.
-   * Used when no seriesId is explicitly provided.
+   * Finds the default series of the given type for the year of the invoice date.
+   * Used when no seriesId is explicitly provided. Falls back to the first series of that
+   * type when none is marked as default, which is what the web form preselects.
    */
-  async findDefaultSeries(tenantId: string, seriesType: SeriesType = SeriesType.INVOICE) {
-    const currentYear = new Date().getFullYear();
+  async findDefaultSeries(
+    tenantId: string,
+    seriesType: SeriesType,
+    issueDate: Date,
+    client: Prisma.TransactionClient | PrismaService = this.prisma
+  ) {
+    const year = issueDate.getUTCFullYear();
+    await this.seriesYearService.ensureYear(tenantId, year, client);
 
-    const series = await this.prisma.invoiceSeries.findFirst({
-      where: {
-        tenantId,
-        type: seriesType,
-        isDefault: true,
-        year: currentYear,
-      },
+    const series = await client.invoiceSeries.findFirst({
+      where: { tenantId, type: seriesType, year },
+      orderBy: [{ isDefault: 'desc' }, { code: 'asc' }],
     });
 
     if (!series) {
-      throw new NotFoundException(
-        `No se encontró una serie por defecto para el año ${currentYear}. ` +
-          'Ve a Ajustes > Series de facturación para crear una.'
-      );
+      throw new NotFoundException(missingSeriesMessage(year));
     }
 
     return series;
@@ -39,6 +46,10 @@ export class InvoiceNumberService {
    * RULE: Must be called inside a Prisma transaction to ensure atomicity.
    * The UPDATE query on next_number is atomic at DB level (row lock).
    *
+   * Series sharing a prefix (e.g. "F-" in 2026 and in 2027) produce the same printed
+   * numbers, so they also share the counter. Otherwise an invoice dated in the old year
+   * and issued in the new one would repeat a number.
+   *
    * @returns The formatted invoice number (e.g. "F-2025-0001")
    */
   async generateNextNumber(
@@ -46,32 +57,29 @@ export class InvoiceNumberService {
     seriesId: string,
     tx: Prisma.TransactionClient
   ): Promise<string> {
-    // Atomically increment next_number and return new value
-    // PostgreSQL UPDATE acquires a row lock, making this thread-safe
-    const updated = await tx.invoiceSeries.update({
-      where: {
-        id: seriesId,
-        tenantId, // Security: ensure series belongs to tenant
-      },
-      data: {
-        nextNumber: { increment: 1 },
-      },
-      select: {
-        nextNumber: true,
-        prefix: true,
-        digits: true,
-        year: true,
-      },
+    const series = await tx.invoiceSeries.findFirst({
+      where: { id: seriesId, tenantId },
+      select: { prefix: true, digits: true, year: true },
     });
 
-    if (!updated) {
+    if (!series) {
       throw new NotFoundException('Serie de facturación no encontrada');
     }
 
-    // nextNumber is already incremented, so the assigned number is nextNumber - 1
-    const assignedNumber = updated.nextNumber - 1;
+    const samePrefix = { tenantId, prefix: series.prefix };
+    const counters = await tx.invoiceSeries.updateManyAndReturn({
+      where: samePrefix,
+      data: { nextNumber: { increment: 1 } },
+      select: { nextNumber: true },
+    });
+    const nextNumber = Math.max(...counters.map((counter) => counter.nextNumber));
 
-    return this.formatNumber(updated.prefix, updated.year, assignedNumber, updated.digits);
+    if (counters.some((counter) => counter.nextNumber !== nextNumber)) {
+      await tx.invoiceSeries.updateMany({ where: samePrefix, data: { nextNumber } });
+    }
+
+    // nextNumber is already incremented, so the assigned number is nextNumber - 1
+    return this.formatNumber(series.prefix, series.year, nextNumber - 1, series.digits);
   }
 
   /**
@@ -85,43 +93,56 @@ export class InvoiceNumberService {
   }
 
   /**
-   * Finds or creates the QUOTE series for a tenant in the current year.
-   * Auto-creates with prefix "PRE-" and 4 digits if it doesn't exist yet.
+   * Finds or creates the QUOTE series for a tenant in the year of the quote date.
+   * Auto-creates with the year in the prefix ("PRE-2027-") and 4 digits if it doesn't exist yet.
    * This avoids requiring the user to create a quote series before using quotes.
    */
-  async findOrCreateQuoteSeries(tenantId: string, tx: Prisma.TransactionClient) {
-    const currentYear = new Date().getFullYear();
+  async findOrCreateQuoteSeries(tenantId: string, issueDate: Date, tx: Prisma.TransactionClient) {
+    const year = issueDate.getUTCFullYear();
+    await this.seriesYearService.ensureYear(tenantId, year, tx);
 
-    const existing = await tx.invoiceSeries.findFirst({
-      where: { tenantId, type: SeriesType.QUOTE, year: currentYear },
-    });
+    const findQuoteSeries = () =>
+      tx.invoiceSeries.findFirst({
+        where: { tenantId, type: SeriesType.QUOTE, year },
+        orderBy: [{ isDefault: 'desc' }, { code: 'asc' }],
+      });
 
+    const existing = await findQuoteSeries();
     if (existing) return existing;
 
-    return tx.invoiceSeries.create({
-      data: {
-        tenantId,
-        code: `PRE-${currentYear}`,
-        name: `Presupuestos ${currentYear}`,
-        type: SeriesType.QUOTE,
-        prefix: 'PRE-',
-        nextNumber: 1,
-        digits: 4,
-        year: currentYear,
-        isDefault: true,
-      },
+    // skipDuplicates: two first quotes created at once must share the series, not fail
+    await tx.invoiceSeries.createMany({
+      data: [
+        {
+          tenantId,
+          code: `PRE-${year}`,
+          name: `Presupuestos ${year}`,
+          type: SeriesType.QUOTE,
+          prefix: `PRE-${year}-`,
+          nextNumber: 1,
+          digits: 4,
+          year,
+          isDefault: true,
+        },
+      ],
+      skipDuplicates: true,
     });
+
+    const created = await findQuoteSeries();
+    if (!created) throw new NotFoundException(missingSeriesMessage(year));
+    return created;
   }
 
   /**
-   * Validates that a series belongs to a tenant, is for the current year, and optionally
-   * matches the expected series type.
-   *
-   * @param tenantId - The tenant ID
-   * @param seriesId - The series ID to validate
-   * @param expectedType - Optional expected series type (INVOICE, RECTIFICATIVE, QUOTE)
+   * Validates that a series belongs to a tenant, matches the expected type and is of the
+   * same year as the invoice date.
    */
-  async validateSeries(tenantId: string, seriesId: string, expectedType?: SeriesType) {
+  async validateSeries(
+    tenantId: string,
+    seriesId: string,
+    expectedType: SeriesType,
+    issueDate: Date
+  ) {
     const series = await this.prisma.invoiceSeries.findFirst({
       where: { id: seriesId, tenantId },
     });
@@ -130,21 +151,26 @@ export class InvoiceNumberService {
       throw new NotFoundException('Serie de facturación no encontrada o no pertenece a tu cuenta');
     }
 
-    const currentYear = new Date().getFullYear();
-    if (series.year !== currentYear) {
-      throw new BadRequestException(
-        `La serie ${series.code} es del año ${series.year}. ` +
-          `Para el año ${currentYear} debes usar o crear una serie de ese año.`
-      );
-    }
-
-    if (expectedType && series.type !== expectedType) {
+    if (series.type !== expectedType) {
       throw new BadRequestException(
         `La serie ${series.code} es de tipo ${series.type} pero se esperaba ${expectedType}. ` +
           'Las facturas rectificativas deben usar series de tipo RECTIFICATIVE.'
       );
     }
 
+    this.assertSeriesMatchesDate(series, issueDate);
+
     return series;
+  }
+
+  /** An invoice dated in one year must be numbered with a series of that same year. */
+  assertSeriesMatchesDate(series: { code: string; year: number }, issueDate: Date): void {
+    const issueYear = issueDate.getUTCFullYear();
+    if (series.year === issueYear) return;
+
+    throw new BadRequestException(
+      `La fecha de emisión es de ${issueYear} pero la serie ${series.code} es de ${series.year}. ` +
+        `Elige una serie de ${issueYear} o cambia la fecha de emisión.`
+    );
   }
 }

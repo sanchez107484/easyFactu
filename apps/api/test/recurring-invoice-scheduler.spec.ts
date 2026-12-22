@@ -8,6 +8,7 @@ import {
   RecurringInvoiceService,
   RecurringRunClaim,
 } from '../src/modules/recurring-invoices/recurring-invoice.service';
+import { InvoiceSeriesYearService } from '../src/modules/invoice-series/invoice-series-year.service';
 import { InvoiceService } from '../src/modules/invoices/invoice.service';
 
 /**
@@ -189,12 +190,30 @@ describe('RecurringInvoiceGeneratorService', () => {
       confirm: jest.fn().mockResolvedValue(undefined),
       ...invoiceOverrides,
     };
+    const seriesYearService = {
+      resolveForYear: jest.fn().mockResolvedValue({ id: 'series-2027' }),
+    };
     const generator = new RecurringInvoiceGeneratorService(
       recurringService as unknown as RecurringInvoiceService,
-      invoiceService as unknown as InvoiceService
+      invoiceService as unknown as InvoiceService,
+      seriesYearService as unknown as InvoiceSeriesYearService
     );
-    return { generator, recurringService, invoiceService };
+    return { generator, recurringService, invoiceService, seriesYearService };
   }
+
+  it('uses the series of the year in which the invoice is issued', async () => {
+    jest.useFakeTimers({ now: new Date('2027-01-01T06:00:00Z') });
+    const { generator, invoiceService, seriesYearService } = setup();
+
+    await generator.generateForNextPeriod(buildRecurring('a', { seriesId: 'series-2026' }));
+    jest.useRealTimers();
+
+    expect(seriesYearService.resolveForYear).toHaveBeenCalledWith('tenant-1', 'series-2026', 2027);
+    expect(invoiceService.create.mock.calls[0]![2]).toMatchObject({
+      seriesId: 'series-2027',
+      issueDate: '2027-01-01',
+    });
+  });
 
   it('claims the period before creating the invoice', async () => {
     const { generator, recurringService, invoiceService } = setup();

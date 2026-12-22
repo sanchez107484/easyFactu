@@ -6,6 +6,8 @@ import {
   RecurringRunSource,
 } from './recurring-invoice.service';
 import { InvoiceService } from '../invoices/invoice.service';
+import { InvoiceSeriesYearService } from '../invoice-series/invoice-series-year.service';
+import { madridDate } from '../../common/utils/madrid-date';
 import { CreateInvoiceDto } from '../invoices/dto/create-invoice.dto';
 
 /** Minimal shape of a recurring invoice needed to generate an invoice from it. */
@@ -43,7 +45,8 @@ export class RecurringInvoiceGeneratorService {
 
   constructor(
     private readonly recurringInvoiceService: RecurringInvoiceService,
-    private readonly invoiceService: InvoiceService
+    private readonly invoiceService: InvoiceService,
+    private readonly seriesYearService: InvoiceSeriesYearService
   ) {}
 
   /** Manual trigger: generates the next period now, regardless of its nextRunDate. */
@@ -99,7 +102,7 @@ export class RecurringInvoiceGeneratorService {
       return await this.invoiceService.create(
         recurring.tenantId,
         null,
-        this.buildInvoiceDto(recurring)
+        await this.buildInvoiceDto(recurring)
       );
     } catch (error) {
       await this.recurringInvoiceService.releaseClaim(claim).catch((releaseError: unknown) => {
@@ -112,12 +115,27 @@ export class RecurringInvoiceGeneratorService {
     }
   }
 
-  private buildInvoiceDto(recurring: RecurringWithLines): CreateInvoiceDto {
-    const issueDate = new Date().toISOString().split('T')[0]!;
+  /** A template keeps the series it was created with; each invoice uses that year's one. */
+  private async resolveSeriesId(
+    recurring: RecurringWithLines,
+    issueDate: string
+  ): Promise<string | undefined> {
+    if (!recurring.seriesId) return undefined;
+    const issueYear = new Date(issueDate).getUTCFullYear();
+    const series = await this.seriesYearService.resolveForYear(
+      recurring.tenantId,
+      recurring.seriesId,
+      issueYear
+    );
+    return series.id;
+  }
+
+  private async buildInvoiceDto(recurring: RecurringWithLines): Promise<CreateInvoiceDto> {
+    const issueDate = madridDate(new Date());
 
     return {
       customerId: recurring.customerId,
-      seriesId: recurring.seriesId ?? undefined,
+      seriesId: await this.resolveSeriesId(recurring, issueDate),
       issueDate,
       invoiceType: 'standard',
       discountPercent: toOptionalNumber(recurring.discountPercent),

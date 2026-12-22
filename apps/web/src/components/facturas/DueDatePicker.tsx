@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { CalendarDays, X } from 'lucide-react';
+import { MAX_DUE_DATE, parseLocalDate } from '@/lib/invoice-dates';
 import { cn } from '@/lib/utils';
 
 // ==================== CONSTANTS ====================
@@ -16,15 +17,17 @@ const PRESETS = [
 
 // ==================== HELPERS ====================
 
-function addDays(dateStr: string, days: number): string {
-  // Use noon to avoid DST edge cases
-  const date = new Date(dateStr + 'T12:00:00');
+/** Undefined while the date is incomplete or out of range, e.g. as the user types the year. */
+function addDays(dateStr: string, days: number): string | undefined {
+  const date = parseLocalDate(dateStr);
+  if (!date) return undefined;
   date.setDate(date.getDate() + days);
   return date.toISOString().split('T')[0];
 }
 
 function formatDateSpanish(dateStr: string): string {
-  const date = new Date(dateStr + 'T12:00:00');
+  const date = parseLocalDate(dateStr);
+  if (!date) return '—';
   return date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
@@ -173,6 +176,7 @@ export function DueDatePicker({
             type="date"
             value={value ?? ''}
             min={issueDate}
+            max={MAX_DUE_DATE}
             onChange={handleCustomChange}
             className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           />

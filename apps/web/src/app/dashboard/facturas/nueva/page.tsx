@@ -25,7 +25,7 @@ import {
 import { InvoiceLineItem } from '@/components/facturas/InvoiceLineItem';
 import { ForeignCustomerTaxNotice } from '@/components/facturas/ForeignCustomerTaxNotice';
 import { useDefaultTemplate } from '@/hooks/use-invoice-templates';
-import { useInvoiceSeries } from '@/hooks/use-invoice-series';
+import { useSeriesForDate } from '@/hooks/use-series-for-date';
 import { useTenant } from '@/hooks/use-tenant';
 import { useInvoiceDefaults } from '@/hooks/use-invoice-defaults';
 import { useAuthStore } from '@/store/auth-store';
@@ -43,6 +43,7 @@ import {
 } from '@easyfactura/shared-types';
 import { EQUIVALENCE_SURCHARGE_RATES } from '@easyfactura/shared-constants';
 import { useCustomers, useSharedCustomerPool, useImportFromPool } from '@/hooks/use-customers';
+import { issueDateSchema } from '@/lib/invoice-dates';
 import { resolveUrl } from '@/lib/utils';
 import {
   buildPreviewInvoice,
@@ -85,7 +86,7 @@ const paymentDetailsSchema = z
 
 const formSchema = z.object({
   customerId: z.string().min(1, 'Selecciona un cliente'),
-  issueDate: z.string().min(1, 'La fecha es obligatoria'),
+  issueDate: issueDateSchema,
   dueDate: z.string().optional(),
   seriesId: z.string().optional().default(''),
   discountPercent: z.number().min(0).max(100).optional(),
@@ -158,7 +159,6 @@ function InvoiceForm({
 }: InvoiceFormProps) {
   const router = useRouter();
   const currentTenant = useAuthStore((s) => s.currentTenant);
-  const currentYear = new Date().getFullYear();
 
   const [invoiceType, setInvoiceType] = useState<InvoiceTypeOption>(
     initialInvoiceType ?? 'standard',
@@ -192,7 +192,6 @@ function InvoiceForm({
   });
   const { data: defaultTemplate } = useDefaultTemplate();
   const { data: tenantData } = useTenant();
-  const { data: seriesData } = useInvoiceSeries(currentYear);
   const createMutation = useCreateInvoice();
   const updateMutation = useUpdateInvoice();
   const confirmMutation = useConfirmInvoice();
@@ -222,22 +221,6 @@ function InvoiceForm({
   const showCompensacion = tenant?.taxRegime === TaxRegime.REAGYP;
   const isRectificativa = !!rectificativeInfo?.isRectificative;
 
-  const availableSeries = useMemo(
-    () =>
-      isProforma
-        ? []
-        : (seriesData?.data ?? []).filter(
-            (s) => s.type === (isRectificativa ? SeriesType.RECTIFICATIVE : SeriesType.INVOICE),
-          ),
-    [isProforma, isRectificativa, seriesData],
-  );
-
-  // Serie por defecto: la marcada como default o la primera. Fallback sin efectos ni refs.
-  const defaultSeriesId = useMemo(
-    () => (availableSeries.find((s) => s.isDefault) ?? availableSeries[0])?.id ?? '',
-    [availableSeries],
-  );
-
   const form = useForm<FormData>({
     resolver: zodResolver(useMemo(() => buildFormSchema(isRectificativa), [isRectificativa])),
     defaultValues,
@@ -258,9 +241,20 @@ function InvoiceForm({
 
   const watchedValues = form.watch();
 
-  // El seriesId efectivo: lo que haya seleccionado el usuario, o el por defecto
-  const effectiveSeriesId = watchedValues.seriesId || defaultSeriesId;
-  const selectedSeries = availableSeries.find((s) => s.id === effectiveSeriesId) ?? null;
+  const {
+    availableSeries,
+    effectiveSeriesId,
+    selectedSeries,
+    yearMismatchError,
+    missingSeriesError,
+  } = useSeriesForDate({
+    issueDate: watchedValues.issueDate,
+    type: isRectificativa ? SeriesType.RECTIFICATIVE : SeriesType.INVOICE,
+    selectedSeriesId: watchedValues.seriesId,
+    // Proformas have no series selector: the API assigns the one matching their date
+    enabled: !isProforma,
+  });
+  const seriesError = yearMismatchError ?? missingSeriesError;
   const selectedCustomer =
     customers.find((c) => c.id === watchedValues.customerId) ??
     (editDraftId ? (sourceCustomer ?? undefined) : undefined);
@@ -431,6 +425,10 @@ function InvoiceForm({
   };
 
   const handleSaveDraft = async (data: FormData) => {
+    if (seriesError) {
+      toast.error(seriesError);
+      return;
+    }
     try {
       const layoutOverride = {
         ...(simplifyTable
@@ -447,7 +445,7 @@ function InvoiceForm({
       };
       const input = buildCreateInput({
         ...data,
-        seriesId: data.seriesId || defaultSeriesId,
+        seriesId: effectiveSeriesId,
         invoiceType: invoiceType ?? 'standard',
         templateId: defaultTemplate?.id,
         layoutOverride,
@@ -472,6 +470,10 @@ function InvoiceForm({
       toast.error('Rellena todos los campos obligatorios antes de confirmar.');
       return;
     }
+    if (seriesError) {
+      toast.error(seriesError);
+      return;
+    }
     if (!isProforma && !effectiveSeriesId) {
       toast.error('Selecciona una serie de facturación.');
       return;
@@ -481,7 +483,7 @@ function InvoiceForm({
 
   const handleConfirmDialogConfirm = async () => {
     const data = form.getValues();
-    const resolvedData = { ...data, seriesId: data.seriesId || defaultSeriesId };
+    const resolvedData = { ...data, seriesId: effectiveSeriesId };
 
     if (isProforma) {
       try {
@@ -717,6 +719,7 @@ function InvoiceForm({
                 loadingShared={loadingShared}
                 availableSeries={availableSeries}
                 effectiveSeriesId={effectiveSeriesId}
+                seriesError={seriesError}
                 isProforma={isProforma}
                 tenantData={tenantData}
                 currentTenant={currentTenant}

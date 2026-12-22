@@ -208,12 +208,12 @@ function SeriesCreateConfirmDialog({
 
 interface CreateSeriesDialogProps {
   open: boolean;
+  year: number;
   onClose: () => void;
 }
 
-function CreateSeriesDialog({ open, onClose }: CreateSeriesDialogProps) {
+function CreateSeriesDialog({ open, year, onClose }: CreateSeriesDialogProps) {
   const createSeries = useCreateSeries();
-  const currentYear = new Date().getFullYear();
   const [pendingData, setPendingData] = useState<SeriesFormData | null>(null);
 
   const form = useForm<SeriesFormData>({
@@ -234,7 +234,7 @@ function CreateSeriesDialog({ open, onClose }: CreateSeriesDialogProps) {
         .toUpperCase()
         .slice(0, 10) || 'SERIE';
     createSeries.mutate(
-      { ...data, code, year: currentYear },
+      { ...data, code, year },
       {
         onSuccess: () => {
           form.reset();
@@ -256,7 +256,7 @@ function CreateSeriesDialog({ open, onClose }: CreateSeriesDialogProps) {
           <DialogHeader>
             <DialogTitle>Nueva serie de facturación</DialogTitle>
             <DialogDescription>
-              Crea una serie de numeración para tus facturas del año {currentYear}
+              Crea una serie de numeración para tus facturas del año {year}
             </DialogDescription>
           </DialogHeader>
 
@@ -295,11 +295,11 @@ function CreateSeriesDialog({ open, onClose }: CreateSeriesDialogProps) {
                 <p className="mt-1 text-xs text-muted-foreground">
                   Ej:{' '}
                   <span className="font-mono">
-                    {formatSeriesPreview(form.watch('prefix'), currentYear, 1)}
+                    {formatSeriesPreview(form.watch('prefix'), year, 1)}
                   </span>
                   ,{' '}
                   <span className="font-mono">
-                    {formatSeriesPreview(form.watch('prefix'), currentYear, 2)}
+                    {formatSeriesPreview(form.watch('prefix'), year, 2)}
                   </span>
                   ...
                 </p>
@@ -364,7 +364,7 @@ function CreateSeriesDialog({ open, onClose }: CreateSeriesDialogProps) {
           onClose={() => setPendingData(null)}
           onConfirm={() => submitData(pendingData)}
           data={pendingData}
-          year={currentYear}
+          year={year}
           isPending={createSeries.isPending}
         />
       )}
@@ -454,7 +454,8 @@ function EditSeriesDialog({ series, onClose }: EditSeriesDialogProps) {
 
 export default function AjustesFacturacionPage() {
   const currentYear = new Date().getFullYear();
-  const { data: seriesData, isLoading } = useInvoiceSeries(currentYear);
+  const [selectedYear, setSelectedYear] = useState(currentYear);
+  const { data: seriesData, isLoading } = useInvoiceSeries(selectedYear);
   const deleteSeries = useDeleteSeries();
   const [createOpen, setCreateOpen] = useState(false);
   const [editingSeries, setEditingSeries] = useState<InvoiceSeries | null>(null);
@@ -478,12 +479,32 @@ export default function AjustesFacturacionPage() {
             Series de Facturación
           </CardTitle>
           <CardDescription>
-            Define las series de numeración para tus facturas. Cada año tiene sus propias series.
+            Define las series de numeración para tus facturas. Cada año tiene sus propias series: al
+            empezar uno nuevo se crean solas a partir de las del año anterior.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">Año {currentYear}</p>
+            <div className="flex items-center gap-2">
+              <Label htmlFor="series-year" className="text-sm text-muted-foreground">
+                Año
+              </Label>
+              <Select
+                value={String(selectedYear)}
+                onValueChange={(year) => setSelectedYear(Number(year))}
+              >
+                <SelectTrigger id="series-year" className="w-24">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {[currentYear + 1, currentYear, currentYear - 1].map((year) => (
+                    <SelectItem key={year} value={String(year)}>
+                      {year}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             <Button className="gap-2" onClick={() => setCreateOpen(true)}>
               <Plus className="h-4 w-4" />
               Nueva serie
@@ -499,7 +520,7 @@ export default function AjustesFacturacionPage() {
           ) : series.length === 0 ? (
             <div className="rounded-lg border border-dashed py-10 text-center">
               <FileText className="mx-auto h-8 w-8 text-muted-foreground" />
-              <p className="mt-2 text-sm font-medium">No hay series para {currentYear}</p>
+              <p className="mt-2 text-sm font-medium">No hay series para {selectedYear}</p>
               <p className="text-sm text-muted-foreground">Crea tu primera serie de facturación</p>
               <Button className="mt-4 gap-2" onClick={() => setCreateOpen(true)}>
                 <Plus className="h-4 w-4" />
@@ -604,7 +625,7 @@ export default function AjustesFacturacionPage() {
       </Card>
 
       {/* Dialogs */}
-      <CreateSeriesDialog open={createOpen} onClose={() => setCreateOpen(false)} />
+      <CreateSeriesDialog open={createOpen} year={selectedYear} onClose={() => setCreateOpen(false)} />
       <EditSeriesDialog series={editingSeries} onClose={() => setEditingSeries(null)} />
 
       <AlertDialog

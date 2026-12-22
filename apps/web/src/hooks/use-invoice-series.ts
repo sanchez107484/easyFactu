@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { seriesApi } from '@/lib/api/series-api';
 import { CreateInvoiceSeriesInput, UpdateInvoiceSeriesInput } from '@easyfactura/shared-types';
@@ -12,12 +12,18 @@ export const seriesKeys = {
   list: (year?: number) => [...seriesKeys.lists(), { year }] as const,
 };
 
-export function useInvoiceSeries(year?: number) {
-  return useQuery({
+/** More series than any tenant has in a year, so the list is never cut by the page size. */
+const MAX_SERIES = 100;
+
+export const seriesQueryOptions = (year?: number) =>
+  queryOptions({
     queryKey: seriesKeys.list(year),
-    queryFn: () => seriesApi.getAll(year),
+    queryFn: () => seriesApi.getAll(year, MAX_SERIES),
     staleTime: 5 * 60_000,
   });
+
+export function useInvoiceSeries(year?: number) {
+  return useQuery(seriesQueryOptions(year));
 }
 
 /** Distinct series codes across all years (series are per year: "A" 2025, "A" 2026...). */

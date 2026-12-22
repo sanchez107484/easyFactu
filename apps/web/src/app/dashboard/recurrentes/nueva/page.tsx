@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm, useFieldArray } from 'react-hook-form';
@@ -22,7 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Plus, AlertCircle, RefreshCw, Calendar, Building2, Lock, Pencil } from 'lucide-react';
+import { Plus, RefreshCw, Calendar, Building2, Lock, Pencil } from 'lucide-react';
 import { InvoiceLineItem } from '@/components/facturas/InvoiceLineItem';
 import {
   PaymentDetailsFields,
@@ -33,7 +33,8 @@ import { CustomerCombobox } from '@/components/clientes/CustomerCombobox';
 import { InvoiceSplitLayout } from '@/components/common/InvoiceSplitLayout';
 import { extendedLineSchema, EMPTY_LINE, ExtendedLineData } from '@/lib/invoice-line-types';
 import { buildPreviewInvoice } from '@/lib/invoice-helpers';
-import { formatSeriesPreview } from '@easyfactura/shared-validators';
+import { ISSUE_DATE_LIMITS, MAX_DUE_DATE, issueDateSchema } from '@/lib/invoice-dates';
+import { InvoiceSeriesSelect } from '@/components/invoice-series/invoice-series-select';
 import {
   useCreateRecurringInvoice,
   useUpdateRecurringInvoice,
@@ -42,7 +43,7 @@ import {
 import { useCustomers, useSharedCustomerPool, useImportFromPool } from '@/hooks/use-customers';
 import { useDefaultTemplate } from '@/hooks/use-invoice-templates';
 import { useTenant } from '@/hooks/use-tenant';
-import { useInvoiceSeries } from '@/hooks/use-invoice-series';
+import { useRecurringSeries } from '@/hooks/use-recurring-series';
 import { useInvoiceDefaults } from '@/hooks/use-invoice-defaults';
 import { useInvoiceFormKeyDown } from '@/hooks/use-invoice-form-key-down';
 import { useDebounce } from '@/hooks/use-debounce';
@@ -52,14 +53,18 @@ import { useAuthStore } from '@/store/auth-store';
 import {
   Frequency,
   PaymentMethod,
-  SeriesType,
   Tenant,
   InvoiceDefaults,
   Customer,
   SharedPoolCustomer,
   TaxRegime,
 } from '@easyfactura/shared-types';
-import { FREQUENCY_OPTIONS, PAYMENT_METHOD_LABELS, EQUIVALENCE_SURCHARGE_RATES } from '@easyfactura/shared-constants';
+import {
+  FREQUENCY_OPTIONS,
+  PAYMENT_METHOD_LABELS,
+  EQUIVALENCE_SURCHARGE_RATES,
+  computeFirstRunDate,
+} from '@easyfactura/shared-constants';
 import { cn, resolveUrl } from '@/lib/utils';
 
 // ==================== SCHEMA ====================
@@ -84,7 +89,7 @@ const formSchema = z
       .number()
       .min(1, 'Mínimo 1')
       .max(28, 'Máximo 28 (compatible con todos los meses)'),
-    startDate: z.string().min(1, 'La fecha de inicio es obligatoria'),
+    startDate: issueDateSchema,
     hasEndDate: z.boolean(),
     endDate: z.string().optional(),
     autoConfirm: z.boolean(),
@@ -102,6 +107,14 @@ const formSchema = z
       return data.endDate >= data.startDate;
     },
     { message: 'La fecha de fin debe ser posterior a la fecha de inicio', path: ['endDate'] },
+  )
+  .refine(
+    (data) => {
+      const firstRun = getFirstRunDate(data.startDate, data.frequency, data.dayOfMonth);
+      if (!data.hasEndDate || !data.endDate || !firstRun) return true;
+      return new Date(data.endDate) >= firstRun;
+    },
+    { message: 'La fecha de fin es anterior a la primera generación', path: ['endDate'] },
   )
   .superRefine((data, ctx) => {
     data.lines.forEach((line, i) => {
@@ -130,29 +143,17 @@ function frequencyLabel(freq: Frequency): string {
   return FREQUENCY_OPTIONS.find((o) => o.value === freq)?.label ?? freq;
 }
 
-function computeFirstRunDate(startDate: string, dayOfMonth: number): Date {
-  const start = new Date(startDate + 'T00:00:00Z');
-  const now = new Date();
-  const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-
-  const base = start >= todayUtc ? start : todayUtc;
-  const lastDayBase = new Date(
-    Date.UTC(base.getUTCFullYear(), base.getUTCMonth() + 1, 0),
-  ).getUTCDate();
-  const candidate = new Date(
-    Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), Math.min(dayOfMonth, lastDayBase)),
-  );
-
-  if (candidate < todayUtc) {
-    const nextMonth = new Date(Date.UTC(todayUtc.getUTCFullYear(), todayUtc.getUTCMonth() + 1, 1));
-    const lastDayNext = new Date(
-      Date.UTC(nextMonth.getUTCFullYear(), nextMonth.getUTCMonth() + 1, 0),
-    ).getUTCDate();
-    nextMonth.setUTCDate(Math.min(dayOfMonth, lastDayNext));
-    return nextMonth;
-  }
-
-  return candidate;
+/** Null while the start date or the day are incomplete */
+function getFirstRunDate(
+  startDate: string | undefined,
+  frequency: Frequency,
+  dayOfMonth: number,
+): Date | null {
+  // The number input holds a string until the form is validated
+  const day = Number(dayOfMonth);
+  const start = new Date(`${startDate}T00:00:00Z`);
+  if (Number.isNaN(start.getTime()) || !day) return null;
+  return computeFirstRunDate(start, frequency, day);
 }
 
 // ==================== NEXT RUN SUMMARY ====================
@@ -172,9 +173,8 @@ function NextRunSummary({
   hasEndDate,
   endDate,
 }: NextRunSummaryProps) {
-  if (!startDate || !dayOfMonth) return null;
-
-  const firstRun = computeFirstRunDate(startDate, dayOfMonth);
+  const firstRun = getFirstRunDate(startDate, frequency, dayOfMonth);
+  if (!firstRun) return null;
   const fmt = (d: Date | string) =>
     (d instanceof Date ? d : new Date(d)).toLocaleDateString('es-ES', {
       day: 'numeric',
@@ -243,7 +243,6 @@ function RecurringInvoiceForm({
 }: RecurringInvoiceFormProps) {
   const router = useRouter();
   const currentTenant = useAuthStore((s) => s.currentTenant);
-  const currentYear = new Date().getFullYear();
   const today = new Date().toISOString().split('T')[0]!;
   const isEdit = !!editId;
 
@@ -262,7 +261,6 @@ function RecurringInvoiceForm({
   });
   const { data: defaultTemplate } = useDefaultTemplate();
   const { data: tenantData } = useTenant();
-  const { data: seriesData } = useInvoiceSeries(currentYear);
   const handleFormKeyDown = useInvoiceFormKeyDown();
 
   // ── Agency shared pool ───────────────────────────────────────────────────
@@ -282,17 +280,6 @@ function RecurringInvoiceForm({
   // ─────────────────────────────────────────────────────────────────────────
 
   const customers: Customer[] = customersData?.data ?? [];
-  const availableSeries = useMemo(
-    () => (seriesData?.data ?? []).filter((s) => s.type === SeriesType.INVOICE),
-    [seriesData],
-  );
-
-  // Serie por defecto: la marcada como default o la primera disponible
-  const defaultSeriesId = useMemo(
-    () => (availableSeries.find((s) => s.isDefault) ?? availableSeries[0])?.id ?? '',
-    [availableSeries],
-  );
-
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues,
@@ -306,8 +293,10 @@ function RecurringInvoiceForm({
   const watchedValues = form.watch();
   const errors = form.formState.errors;
 
-  // El seriesId efectivo: lo que haya seleccionado el usuario, o el por defecto
-  const effectiveSeriesId = watchedValues.seriesId || defaultSeriesId;
+  const { issueYear, availableSeries, selectedSeries } = useRecurringSeries(
+    getFirstRunDate(watchedValues.startDate, watchedValues.frequency, watchedValues.dayOfMonth),
+    watchedValues.seriesId,
+  );
 
   // ── Simplify-table toggle ────────────────────────────────────────────────
   const linesData = watchedValues.lines ?? [];
@@ -482,7 +471,7 @@ function RecurringInvoiceForm({
     } else {
       await createMutation.mutateAsync({
         customerId: data.customerId,
-        seriesId: data.seriesId || defaultSeriesId || undefined,
+        seriesId: selectedSeries?.id,
         frequency: data.frequency,
         dayOfMonth: data.dayOfMonth,
         startDate: data.startDate,
@@ -664,8 +653,9 @@ function RecurringInvoiceForm({
                     <Input
                       id="startDate"
                       type="date"
+                      {...ISSUE_DATE_LIMITS}
                       className={cn('h-9 w-[160px]', errors.startDate ? 'border-destructive' : '')}
-                      {...form.register('startDate')}
+                      {...form.register('startDate', { onBlur: () => form.trigger('startDate') })}
                     />
                   </div>
                 )}
@@ -681,6 +671,7 @@ function RecurringInvoiceForm({
                     {hasEndDate ? (
                       <Input
                         type="date"
+                        max={MAX_DUE_DATE}
                         className={cn('h-9 w-[160px]', errors.endDate ? 'border-destructive' : '')}
                         {...form.register('endDate')}
                       />
@@ -809,42 +800,21 @@ function RecurringInvoiceForm({
                   <ReadonlyField
                     label="Serie de facturación"
                     value={
-                      readonlySeriesName ??
-                      (availableSeries.find((s) => s.isDefault) ?? availableSeries[0])?.name ??
-                      '—'
+                      readonlySeriesName ?? selectedSeries?.name ?? '—'
                     }
                   />
                 ) : (
                   <>
                     <Label>Serie de facturación</Label>
-                    <Select
-                      value={effectiveSeriesId}
-                      onValueChange={(v) => form.setValue('seriesId', v, { shouldDirty: true })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecciona una serie" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {availableSeries.map((s) => (
-                          <SelectItem key={s.id} value={s.id}>
-                            {s.name}
-                            {' — '}
-                            <span className="font-mono text-xs">
-                              {formatSeriesPreview(s.prefix, s.year, s.nextNumber)}
-                            </span>
-                            {s.isDefault && (
-                              <span className="ml-1 text-[10px] text-primary">(por defecto)</span>
-                            )}
-                          </SelectItem>
-                        ))}
-                        {availableSeries.length === 0 && (
-                          <div className="p-3 text-sm text-muted-foreground flex gap-2 items-start">
-                            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                            No hay series activas.
-                          </div>
-                        )}
-                      </SelectContent>
-                    </Select>
+                    <InvoiceSeriesSelect
+                      series={availableSeries}
+                      value={selectedSeries?.id ?? ''}
+                      onChange={(v) => form.setValue('seriesId', v, { shouldDirty: true })}
+                      emptyMessage={`No hay series de ${issueYear}.`}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Cada factura usará la serie del año en que se genere.
+                    </p>
                   </>
                 )}
               </section>

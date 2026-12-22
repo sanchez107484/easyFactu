@@ -15,6 +15,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { IsIssueDate } from '../../../common/validators/is-issue-date.validator';
 import { Type } from 'class-transformer';
 import { Frequency, PaymentMethod } from '@easyfactura/shared-types';
 import { VALID_TAX_RATES } from '@easyfactura/shared-constants';
@@ -89,7 +90,7 @@ export class CreateRecurringInvoiceDto {
   })
   dayOfMonth?: number;
 
-  @IsDateString({}, { message: 'La fecha de inicio debe tener formato YYYY-MM-DD' })
+  @IsIssueDate({ message: 'La fecha de inicio no es válida: el año debe estar entre 2000 y el próximo' })
   startDate!: string;
 
   @IsOptional()

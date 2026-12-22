@@ -5,6 +5,7 @@ export * from './invoice-status';
 export * from './countries';
 export * from './units';
 export * from './frequencies';
+export * from './recurring-schedule';
 export * from './reports';
 export * from './agency';
 export * from './legal-notes';

@@ -10,13 +10,18 @@ import { UpdateInvoiceSeriesDto } from './dto/update-invoice-series.dto';
 import { QueryInvoiceSeriesDto } from './dto/query-invoice-series.dto';
 import { SeriesType } from '@easyfactura/shared-types';
 import { Prisma } from '@prisma/client';
+import { InvoiceSeriesYearService } from './invoice-series-year.service';
+import { madridYear } from '../../common/utils/madrid-date';
 
 @Injectable()
 export class InvoiceSeriesService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private readonly seriesYearService: InvoiceSeriesYearService
+  ) {}
 
   async create(tenantId: string, dto: CreateInvoiceSeriesDto) {
-    const year = dto.year ?? new Date().getFullYear();
+    const year = dto.year ?? madridYear(new Date());
 
     // Check if series with same code and year already exists
     const existing = await this.prisma.invoiceSeries.findUnique({
@@ -33,12 +38,13 @@ export class InvoiceSeriesService {
       throw new ConflictException(`Ya existe una serie con código ${dto.code} para el año ${year}`);
     }
 
-    // If isDefault is true, unset other defaults of the same type
+    // If isDefault is true, unset other defaults of the same type and year
     if (dto.isDefault) {
       await this.prisma.invoiceSeries.updateMany({
         where: {
           tenantId,
           type: dto.type,
+          year,
           isDefault: true,
         },
         data: { isDefault: false },
@@ -59,6 +65,9 @@ export class InvoiceSeriesService {
   async findAll(tenantId: string, query: QueryInvoiceSeriesDto) {
     const { page = 1, limit = 20, type, year, isDefault } = query;
     const skip = (page - 1) * limit;
+
+    // On a new year the series do not exist until someone needs them
+    await this.seriesYearService.ensureYear(tenantId, year ?? madridYear(new Date()));
 
     const where: Prisma.InvoiceSeriesWhereInput = { tenantId };
 
@@ -115,12 +124,13 @@ export class InvoiceSeriesService {
   async update(tenantId: string, id: string, dto: UpdateInvoiceSeriesDto) {
     const series = await this.findOne(tenantId, id);
 
-    // If trying to set as default, unset other defaults of the same type
+    // If trying to set as default, unset other defaults of the same type and year
     if (dto.isDefault === true && !series.isDefault) {
       await this.prisma.invoiceSeries.updateMany({
         where: {
           tenantId,
           type: series.type,
+          year: series.year,
           isDefault: true,
         },
         data: { isDefault: false },
@@ -184,7 +194,7 @@ export class InvoiceSeriesService {
     tenantId: string,
     tx: Prisma.TransactionClient | PrismaService = this.prisma
   ): Promise<void> {
-    const currentYear = new Date().getFullYear();
+    const currentYear = madridYear(new Date());
 
     const defaultSeries = [
       {
@@ -216,48 +226,21 @@ export class InvoiceSeriesService {
   }
 
   /**
-   * Creates series for a new year based on existing series from previous year
-   * Called when a tenant starts operating in a new year
+   * Creates the series of a new year from the tenant's latest earlier ones.
+   * Normally not needed: they are created on first use (see InvoiceSeriesYearService).
    */
   async createSeriesForNewYear(tenantId: string, newYear: number): Promise<void> {
-    const currentYear = new Date().getFullYear();
+    const currentYear = madridYear(new Date());
 
-    if (newYear < currentYear) {
-      throw new BadRequestException('No se pueden crear series para años anteriores');
+    if (newYear !== currentYear && newYear !== currentYear + 1) {
+      throw new BadRequestException('Solo se pueden crear series para el año actual o el siguiente');
     }
 
-    if (newYear > currentYear + 1) {
-      throw new BadRequestException('No se pueden crear series para más de un año adelante');
+    await this.seriesYearService.ensureYear(tenantId, newYear);
+
+    const created = await this.prisma.invoiceSeries.count({ where: { tenantId, year: newYear } });
+    if (created === 0) {
+      throw new NotFoundException('No hay series de años anteriores para replicar');
     }
-
-    // Get all series from the previous year
-    const previousYearSeries = await this.prisma.invoiceSeries.findMany({
-      where: {
-        tenantId,
-        year: newYear - 1,
-      },
-    });
-
-    if (previousYearSeries.length === 0) {
-      throw new NotFoundException(`No hay series en el año ${newYear - 1} para replicar`);
-    }
-
-    // Create new series for the new year
-    const newSeries = previousYearSeries.map((series: any) => ({
-      tenantId,
-      code: series.code,
-      name: series.name,
-      type: series.type,
-      prefix: series.prefix.replace(`${newYear - 1}`, `${newYear}`),
-      digits: series.digits,
-      year: newYear,
-      isDefault: series.isDefault,
-      nextNumber: 1,
-    }));
-
-    await this.prisma.invoiceSeries.createMany({
-      data: newSeries,
-      skipDuplicates: true,
-    });
   }
 }
