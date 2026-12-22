@@ -44,7 +44,7 @@ export const novafacturaBrandConfig = {
   },
   auth: {
     testimonial: {
-      text: 'Llevaba meses preocupada por VeriFactu. Con NovaFactura me despreocupé en 10 minutos. Lo mejor es que es completamente gratis.',
+      text: 'Es muy intuitivo y fácil de usar, y de un primer vistazo ves todas tus cuentas.',
       author: 'Laura García',
       role: 'Diseñadora freelance',
       rating: 5,
