@@ -23,6 +23,7 @@ import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { PaymentMethod } from '@easyfactura/shared-types';
 import { VALID_TAX_RATES } from '@easyfactura/shared-constants';
+import { IsIssueDate } from '../../../common/validators/is-issue-date.validator';
 
 export class CreateInvoiceLineDto {
   @ApiPropertyOptional({
@@ -142,7 +143,7 @@ export class CreateInvoiceDto {
   customerId!: string;
 
   @ApiProperty({ description: 'Fecha de emisión (YYYY-MM-DD)' })
-  @IsDateString()
+  @IsIssueDate()
   issueDate!: string;
 
   @ApiPropertyOptional({ description: 'Fecha de vencimiento (YYYY-MM-DD)' })

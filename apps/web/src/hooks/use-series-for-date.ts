@@ -3,6 +3,7 @@
 import { useQueries } from '@tanstack/react-query';
 import { InvoiceSeries, SeriesType } from '@easyfactura/shared-types';
 import { seriesQueryOptions } from '@/hooks/use-invoice-series';
+import { isValidIssueYear } from '@/lib/invoice-dates';
 
 interface UseSeriesForDateParams {
   /** Issue date as YYYY-MM-DD. It decides the year the series must belong to. */
@@ -16,8 +17,8 @@ interface UseSeriesForDateParams {
 
 /** Year of a YYYY-MM-DD date. While the user types it, partial years fall back to today's. */
 function getIssueYear(issueDate: string | undefined): number {
-  const year = Number(issueDate?.slice(0, 4));
-  return year >= 2000 && year <= 2100 ? year : new Date().getFullYear();
+  const year = Number(issueDate?.split('-')[0]);
+  return isValidIssueYear(year) ? year : new Date().getFullYear();
 }
 
 function findDefaultForYear(series: InvoiceSeries[], year: number): InvoiceSeries | undefined {
@@ -58,6 +59,7 @@ export function useSeriesForDate({
   const isMissing = enabled && !effectiveSeriesId && queries.every((query) => query.isSuccess);
 
   return {
+    issueYear,
     availableSeries,
     effectiveSeriesId,
     selectedSeries,

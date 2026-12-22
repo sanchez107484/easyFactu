@@ -43,6 +43,7 @@ import {
 } from '@easyfactura/shared-types';
 import { EQUIVALENCE_SURCHARGE_RATES } from '@easyfactura/shared-constants';
 import { useCustomers, useSharedCustomerPool, useImportFromPool } from '@/hooks/use-customers';
+import { issueDateSchema } from '@/lib/invoice-dates';
 import { resolveUrl } from '@/lib/utils';
 import {
   buildPreviewInvoice,
@@ -85,7 +86,7 @@ const paymentDetailsSchema = z
 
 const formSchema = z.object({
   customerId: z.string().min(1, 'Selecciona un cliente'),
-  issueDate: z.string().min(1, 'La fecha es obligatoria'),
+  issueDate: issueDateSchema,
   dueDate: z.string().optional(),
   seriesId: z.string().optional().default(''),
   discountPercent: z.number().min(0).max(100).optional(),

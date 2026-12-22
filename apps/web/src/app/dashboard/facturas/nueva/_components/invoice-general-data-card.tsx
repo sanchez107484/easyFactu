@@ -19,6 +19,7 @@ import {
   PaymentDetailsFields,
   PaymentDetailsValues,
 } from '@/components/facturas/PaymentDetailsFields';
+import { ISSUE_DATE_LIMITS } from '@/lib/invoice-dates';
 import { PAYMENT_METHOD_LABELS } from '@easyfactura/shared-constants';
 import {
   PaymentMethod,
@@ -168,7 +169,12 @@ export function InvoiceGeneralDataCard({
             <Label htmlFor="issueDate">
               Fecha emisión <span className="text-destructive">*</span>
             </Label>
-            <Input id="issueDate" type="date" {...form.register('issueDate')} />
+            <Input
+              id="issueDate"
+              type="date"
+              {...ISSUE_DATE_LIMITS}
+              {...form.register('issueDate', { onBlur: () => form.trigger('issueDate') })}
+            />
             {form.formState.errors.issueDate && (
               <p className="text-sm text-destructive">{form.formState.errors.issueDate.message}</p>
             )}

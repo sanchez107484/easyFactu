@@ -40,6 +40,7 @@ import {
   Tenant,
   TaxRegime,
 } from '@easyfactura/shared-types';
+import { ISSUE_DATE_LIMITS, issueDateSchema } from '@/lib/invoice-dates';
 import { resolveUrl } from '@/lib/utils';
 import { PAYMENT_METHOD_LABELS, EQUIVALENCE_SURCHARGE_RATES } from '@easyfactura/shared-constants';
 import {
@@ -77,7 +78,7 @@ const paymentDetailsSchema = z
 
 const formSchema = z.object({
   customerId: z.string().min(1, 'Selecciona un cliente'),
-  issueDate: z.string().min(1, 'La fecha es obligatoria'),
+  issueDate: issueDateSchema,
   dueDate: z.string().optional(),
   seriesId: z.string().optional().default(''),
   discountPercent: z.number().min(0).max(100).optional(),
@@ -178,7 +179,7 @@ function QuoteForm({ defaultValues, editId }: QuoteFormProps) {
 
   const watchedValues = form.watch();
 
-  const { availableSeries, effectiveSeriesId, selectedSeries, yearMismatchError } =
+  const { issueYear, availableSeries, effectiveSeriesId, selectedSeries, yearMismatchError } =
     useSeriesForDate({
       issueDate: watchedValues.issueDate,
       type: SeriesType.QUOTE,
@@ -419,7 +420,12 @@ function QuoteForm({ defaultValues, editId }: QuoteFormProps) {
                       <Label htmlFor="issueDate">
                         Fecha emisión <span className="text-destructive">*</span>
                       </Label>
-                      <Input id="issueDate" type="date" {...form.register('issueDate')} />
+                      <Input
+                        id="issueDate"
+                        type="date"
+                        {...ISSUE_DATE_LIMITS}
+                        {...form.register('issueDate', { onBlur: () => form.trigger('issueDate') })}
+                      />
                       {form.formState.errors.issueDate && (
                         <p className="text-sm text-destructive">
                           {form.formState.errors.issueDate.message}
@@ -454,7 +460,10 @@ function QuoteForm({ defaultValues, editId }: QuoteFormProps) {
                       disabled={!!editId}
                       emptyMessage={
                         <>
-                          Se usará la serie <span className="font-mono font-medium">PRE-</span>{' '}
+                          Se usará{' '}
+                          <span className="font-mono font-medium">
+                            PRE-{issueYear}-
+                          </span>{' '}
                           automáticamente. Puedes crear una serie personalizada en{' '}
                           <Link
                             href="/dashboard/ajustes/facturacion"
@@ -468,7 +477,10 @@ function QuoteForm({ defaultValues, editId }: QuoteFormProps) {
                     />
                     <p className="text-xs text-muted-foreground">
                       Recomendamos usar una serie con prefijo{' '}
-                      <span className="font-mono font-medium">PRE-</span> para diferenciar
+                      <span className="font-mono font-medium">
+                        PRE-{issueYear}-
+                      </span>{' '}
+                      para diferenciar
                       presupuestos de facturas.
                     </p>
                   </section>
