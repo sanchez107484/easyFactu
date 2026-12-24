@@ -1054,7 +1054,8 @@ export default function NuevaFacturaPage() {
       initialInvoiceType={
         editId
           ? ((sourceInvoice?.invoiceType as InvoiceTypeOption) ?? undefined)
-          : initialTypeFromParam
+          : (initialTypeFromParam ??
+            (sourceInvoice?.invoiceType === 'proforma' ? 'proforma' : undefined))
       }
       invoiceDefaults={invoiceDefaults ?? null}
       initialShowQr={sourceInvoice?.layoutOverride?.footer?.showVerifactuQr ?? undefined}

@@ -132,6 +132,11 @@ function isOverdue(invoice: Invoice): boolean {
   return new Date(invoice.dueDate) < new Date();
 }
 
+// Proformas are saved as PROFORMA; older ones may still be DRAFT
+function isDraftOrProforma(invoice: Invoice): boolean {
+  return invoice.status === InvoiceStatus.DRAFT || invoice.status === InvoiceStatus.PROFORMA;
+}
+
 // ==================== SUB-COMPONENTS ====================
 
 function TableSkeleton() {
@@ -241,7 +246,7 @@ function QuickActionButton({
     );
   }
 
-  if (invoice.status === InvoiceStatus.DRAFT && isProforma) {
+  if (isDraftOrProforma(invoice) && isProforma) {
     return (
       <Button
         size="sm"
@@ -466,7 +471,7 @@ function InvoiceCardRow({
                 Ver detalle
               </Link>
             </DropdownMenuItem>
-            {invoice.status === InvoiceStatus.DRAFT && (
+            {isDraftOrProforma(invoice) && (
               <DropdownMenuItem asChild>
                 <Link href={`/dashboard/facturas/nueva?edit=${invoice.id}`}>
                   <Pencil className="mr-2 h-4 w-4" />
@@ -480,7 +485,7 @@ function InvoiceCardRow({
                 Confirmar factura
               </DropdownMenuItem>
             )}
-            {invoice.status === InvoiceStatus.DRAFT && isProforma && (
+            {isDraftOrProforma(invoice) && isProforma && (
               <DropdownMenuItem onClick={onConvert}>
                 <ArrowRightLeft className="mr-2 h-4 w-4" />
                 Convertir a factura oficial
@@ -504,7 +509,7 @@ function InvoiceCardRow({
                 Deshacer pago
               </DropdownMenuItem>
             )}
-            {invoice.number && (
+            {(invoice.number || isProforma) && (
               <DropdownMenuItem onClick={download} disabled={downloadLoading}>
                 <Download className="mr-2 h-4 w-4" />
                 {downloadLoading ? 'Generando PDF...' : 'Descargar PDF'}
@@ -539,8 +544,7 @@ function InvoiceCardRow({
                 </DropdownMenuItem>
               </>
             )}
-            {(invoice.status === InvoiceStatus.DRAFT ||
-              invoice.status === InvoiceStatus.PROFORMA) && (
+            {isDraftOrProforma(invoice) && (
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
@@ -1339,7 +1343,7 @@ export default function FacturasPage() {
                                         Ver detalle
                                       </Link>
                                     </DropdownMenuItem>
-                                    {invoice.status === InvoiceStatus.DRAFT && (
+                                    {isDraftOrProforma(invoice) && (
                                       <DropdownMenuItem asChild>
                                         <Link href={`/dashboard/facturas/nueva?edit=${invoice.id}`}>
                                           <Pencil className="mr-2 h-4 w-4" />
@@ -1362,7 +1366,7 @@ export default function FacturasPage() {
                                         Confirmar factura
                                       </DropdownMenuItem>
                                     )}
-                                    {invoice.status === InvoiceStatus.DRAFT && isProforma && (
+                                    {isDraftOrProforma(invoice) && isProforma && (
                                       <DropdownMenuItem onClick={() => setConvertId(invoice.id)}>
                                         <ArrowRightLeft className="mr-2 h-4 w-4" />
                                         Convertir a factura oficial
@@ -1395,7 +1399,7 @@ export default function FacturasPage() {
                                         Deshacer pago
                                       </DropdownMenuItem>
                                     )}
-                                    {invoice.number && (
+                                    {(invoice.number || isProforma) && (
                                       <DownloadDropdownItem invoiceId={invoice.id} />
                                     )}
                                     <DropdownMenuItem
@@ -1441,8 +1445,7 @@ export default function FacturasPage() {
                                         </DropdownMenuItem>
                                       </>
                                     )}
-                                    {(invoice.status === InvoiceStatus.DRAFT ||
-                                      invoice.status === InvoiceStatus.PROFORMA) && (
+                                    {isDraftOrProforma(invoice) && (
                                       <>
                                         <DropdownMenuSeparator />
                                         <DropdownMenuItem
