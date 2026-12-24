@@ -69,7 +69,8 @@ export function InvoiceLinesCard({ invoice, template, highlightLineId }: Invoice
   return (
     <div className="rounded-xl border bg-card p-5">
       <SectionLabel icon={FileText}>Líneas de factura</SectionLabel>
-      <table className="w-full text-sm">
+      <div className="overflow-x-auto">
+      <table className="w-full min-w-[24rem] sm:min-w-0 text-sm">
         <thead>
           <tr className="border-b">
             <th className="text-left pb-2 font-medium text-muted-foreground text-xs">
@@ -145,8 +146,9 @@ export function InvoiceLinesCard({ invoice, template, highlightLineId }: Invoice
           ))}
         </tbody>
       </table>
+      </div>
 
-      <div className="mt-4 pt-4 border-t ml-auto w-64 space-y-1.5">
+      <div className="mt-4 pt-4 border-t ml-auto w-full sm:w-64 space-y-1.5">
         <DataRow label="Base imponible" value={formatCurrency(invoice.subtotal)} />
         {parseNum(invoice.discountPercent) > 0 && (
           <div className="flex justify-between items-baseline py-1">

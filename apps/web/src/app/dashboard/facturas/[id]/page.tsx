@@ -295,17 +295,17 @@ export default function FacturaDetailPage() {
   // ==================== RENDER ====================
 
   return (
-    <div className="flex flex-col" style={{ height: 'calc(100vh - 64px)' }}>
+    <div className="flex flex-col lg:h-[calc(100vh-64px)]">
       {/* ── Header ── */}
-      <div className="flex items-center justify-between px-6 py-3 border-b bg-background shrink-0">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-2 px-3 sm:px-6 py-3 border-b bg-background shrink-0">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
           <Link href="/dashboard/facturas">
             <Button variant="ghost" size="icon" className="h-8 w-8">
               <ArrowLeft className="h-4 w-4" />
             </Button>
           </Link>
-          <span className="text-sm text-muted-foreground">Facturas</span>
-          <span className="text-muted-foreground/40">/</span>
+          <span className="hidden sm:inline text-sm text-muted-foreground">Facturas</span>
+          <span className="hidden sm:inline text-muted-foreground/40">/</span>
           <span className="text-sm font-medium">
             {isProforma ? 'Proforma' : (invoice.number ?? 'Borrador')}
           </span>
@@ -324,7 +324,7 @@ export default function FacturaDetailPage() {
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {/* Hacer recurrente — visible para facturas confirmadas */}
           {(isConfirmed || isSent || invoice.status === InvoiceStatus.PAID) && !isProforma && (
             <button
@@ -333,7 +333,7 @@ export default function FacturaDetailPage() {
               className="flex items-center gap-1.5 rounded-lg border border-dashed border-muted-foreground/30 px-3 py-1.5 text-xs font-medium text-muted-foreground transition-all duration-150 hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
             >
               <RefreshCw className="h-3 w-3" />
-              Hacer recurrente
+              <span className="sr-only sm:not-sr-only">Hacer recurrente</span>
             </button>
           )}
 
@@ -435,10 +435,10 @@ export default function FacturaDetailPage() {
       </div>
 
       {/* ── Split panel ── */}
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-col lg:flex-row lg:flex-1 lg:overflow-hidden">
         {/* LEFT */}
-        <div className="w-[60%] overflow-y-auto border-r">
-          <div className="px-6 py-5 space-y-4">
+        <div className="w-full lg:w-[60%] lg:overflow-y-auto lg:border-r">
+          <div className="px-3 sm:px-6 py-5 space-y-4">
             {/* ZONA A — Hero de estado */}
             <InvoiceStatusHero
               invoice={invoice}
@@ -635,12 +635,12 @@ export default function FacturaDetailPage() {
                       ];
                       if (!value) return null;
                       return (
-                        <div key={field.key} className="flex items-baseline gap-2">
+                        <div key={field.key} className="flex flex-col sm:flex-row sm:items-baseline sm:gap-2">
                           <span className="text-xs text-muted-foreground w-28 shrink-0">
                             {field.label}
                           </span>
                           {field.type === 'iban' || field.type === 'bic' ? (
-                            <span className="font-mono text-sm font-medium tracking-wider">
+                            <span className="font-mono text-sm font-medium sm:tracking-wider break-all">
                               {value}
                             </span>
                           ) : (
@@ -704,7 +704,7 @@ export default function FacturaDetailPage() {
         </div>
 
         {/* RIGHT — Preview */}
-        <div className="w-[40%] flex flex-col overflow-hidden">
+        <div className="w-full h-[32rem] border-t lg:w-[40%] lg:h-auto lg:border-t-0 flex flex-col overflow-hidden">
           <LiveInvoicePreview
             invoice={invoice}
             template={previewTemplate}

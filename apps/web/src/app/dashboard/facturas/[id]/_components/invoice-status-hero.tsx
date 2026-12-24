@@ -78,7 +78,7 @@ export function InvoiceStatusHero({
 
   return (
     <div className={cn('rounded-xl border p-5', statusCfg.bg, statusCfg.border)}>
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className={cn('h-2 w-2 rounded-full', statusCfg.dot)} />
@@ -119,7 +119,7 @@ export function InvoiceStatusHero({
             )}
           </p>
         </div>
-        <div className="flex flex-col gap-2 items-end shrink-0">
+        <div className="flex flex-col gap-2 sm:items-end shrink-0">
           {isDraft && (
             <Button
               size="sm"
@@ -201,7 +201,7 @@ export function InvoiceStatusHero({
               {unmarkPaidPending ? 'Procesando...' : 'Deshacer pago'}
             </Button>
           )}
-          {(() => {
+          {(isConfirmed || isSent || isPaid) && (() => {
             const t = parseNum(invoice.total);
             const paid = parseNum(invoice.amountPaid);
             const isCreditNote = t < 0;
@@ -223,7 +223,7 @@ export function InvoiceStatusHero({
           )}
         </div>
       </div>
-      <div className="flex items-center gap-4 mt-4 pt-4 border-t border-current/10">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-4 pt-4 border-t border-current/10">
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Hash className="h-3 w-3" />
           <span>{invoice.number}</span>
